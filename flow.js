@@ -5,7 +5,7 @@ let closing=false;
 function openLayer(dialog){
  if(dialog.open)return;
  const trigger=document.activeElement;
- history.pushState({alaLayer:dialog.id},'',location.href);
+ history.pushState({alaLayer:dialog.id},'',dialog.id==='captures'?'#captures':location.href);
  layers.push({dialog,trigger,x:window.scrollX,y:window.scrollY});
  dialog.showModal();
 }
@@ -47,7 +47,7 @@ window.addEventListener('popstate',e=>{
  requestAnimationFrame(activeTab);
 });
 if(history.state?.alaLayer)history.replaceState(null,'',location.href);
-const toc=[['market','01　竞品官网分析'],['paths','五家首屏与长图'],['matrix','横向总结与 ALA 借鉴'],['ala','02　ALA 官网改版'],['scope','现网与新版对照表'],['insights','三个评审问题'],['journey','新版首页的五处改动'],...changes.map(c=>[c[0],c[1]]),['gallery','八张双语设计稿'],['check','发布前待核事项'],['launch','建议发布顺序'],['measure','上线后如何验证']];
+const toc=[['market','01　竞品官网分析'],['paths','五家官网与六类页面对照'],['matrix','横向总结与 ALA 借鉴'],['ala','02　ALA 官网改版'],['scope','现网与新版对照表'],['insights','三个评审问题'],['journey','新版首页的五处改动'],...changes.map(c=>[c[0],c[1]]),['gallery','八张双语设计稿'],['check','发布前待核事项'],['launch','建议发布顺序'],['measure','上线后如何验证']];
 $('#toc').innerHTML=toc.map(([id,t])=>'<a class="'+(['market','ala'].includes(id)?'major':'')+'" href="#'+id+'">'+t+'</a>').join('');
 $('#menu').onclick=()=>openLayer($('#drawer'));
 $('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('#full').hidden=true}};
@@ -115,4 +115,7 @@ setupMarket();
 const openDesign=setupDesign();
 window.addEventListener('scroll',activeTab,{passive:true});activeTab();
 const target=document.getElementById(location.hash.slice(1));
-if(target)requestAnimationFrame(()=>{target.scrollIntoView();activeTab()});
+if(target===$('#captures')){
+  history.replaceState(null,'','#paths');
+  requestAnimationFrame(()=>{goSection('paths');openLayer(target)});
+}else if(target)requestAnimationFrame(()=>{target.scrollIntoView();activeTab()});

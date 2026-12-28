@@ -20,12 +20,12 @@ const ref={
 };
 const scope=[
 ['用户要找的答案','现网快照','12 月设计稿','改动','对标与判断'],
-['最多能借多少','100 至 50,000 比索，两个商店入口','额度与下载保留，人物手里的手机展示应用界面','保留','DiDi 在网页收手机号。ALA 继续引导下载，能否减少填表步骤还要看 App 流程。'],
-['每期还多少','介绍可分期，列出申请步骤','日历画出一期账单，申请末步提醒核对总额与日期','补充说明','参考 DiDi 的算例。还缺同一笔借款的完整还款表。'],
+['最多能借多少','100 至 50,000 比索，两个商店入口','额度与下载保留，人物手里的手机展示应用界面','保留','Baubap 把申请条件和额度放在一起。ALA 也应说明个人额度要经审核。'],
+['每期还多少','介绍可分期，列出申请步骤','日历画出一期账单，申请末步提醒核对总额与日期','补充说明','日历能看到首期，看不到其余各期和总额。建议补一笔完整示例。'],
 ['由谁运营','公司答疑里写有 Quantum Wealth Solutions','首页增加公司名、登记编号和 SIPRES 查询按钮','入口前移','参考 Duxi，把查公司与举报冒名行为分开。'],
 ['评价从哪来','下载量、评分和满意度在首屏','数据移到首屏后，新增地图短评和媒体报道区','重新排序','参考 Nu，媒体链接与公司登记分开。评分要写明来源。'],
 ['已还款，余额没变','催款答疑中已有处理办法','帮助中心把余额问题列在第一项，另设 WhatsApp 入口','换标题与位置','参考 Tala，打开后还要交代何时联系、带什么凭证。'],
-['哪里看公司公告','首页已有博客入口和推荐文章','新闻和博客各有列表、详情页','新增新闻模板','Nu 提供持卡优惠。ALA 可先更新借款答疑，有公告时再发新闻。']
+['哪里看公司公告','首页已有博客入口和推荐文章','新闻和博客各有列表、详情页','新增新闻模板','Tala 把媒体报道和金融知识分开。ALA 的公告注明生效日期，媒体报道链接原文。']
 ];
 const walk=[
  ['额度与下载','同样的额度，首屏换了什么','额度、应用界面与下载入口','现网把下载量、评分和满意度放在下载按钮下方。新版把这组数字移到下一屏，右侧换成手持 ALA 的手机。','建议把“实际额度以审核结果为准”留在金额旁。手机画面上的最高额容易被当成个人获批结果。',0,1280,'ala.jpg','看现网首屏'],
@@ -37,7 +37,7 @@ const walk=[
 const changes=[
  ['apply','申请与还款','申请说明从四步变三步，最后一步提醒核对还款总额',
  '现网分开写下载、注册，第四步说明获批后入账。新版把前两步合并，结尾提醒用户选择期限、核对还款总额和日期。这只能说明页面合并了步骤。真实申请耗时还得看 App 数据。',
- 'DiDi 的例子写明借 2,000 比索，3 个月合计还 2,429 比索。ALA 的日历只露出首期。建议用一笔真实可用的方案，列全各期和总额。',
+ 'Baubap 的问答把能借多少、多久还清分开讲。ALA 的日历还可以再往前走一步，用同一笔借款列出每期金额、日期和合计，让读者能核对整笔账。',
  'oldsteps.jpg','前 3 步，第四步见下方',[1,6200,7772],'第 3 步核对方案后再确认',ala,'现网申请步骤',
  [['oldsteps4.jpg','现网第四步'],['ala.jpg','现网首屏'],[[1,0],'新版首屏'],[[1,2860],'到账与额度'],[[1,4740],'还款与客服']]],
  ['trust','公司登记','把 ALA 和登记用的公司名放在一起',
@@ -84,13 +84,13 @@ html+='<div id="journey"><div class="journey-head">'+field('walk-title','沿着�
  '<div class="waypoints" role="group" aria-label="选择首页区域">'+walk.map(([n],i)=>'<button aria-pressed="'+(i===0)+'" aria-controls="walk-'+i+'" data-step="'+i+'"><span>0'+(i+1)+'</span>'+field('walk-tab'+i,n)+'</button>').join('')+'</div>'+
  '<div class="frames">'+walk.map(([n,title,cap,desc,choice,from,to,link,name],i)=>'<div id="walk-'+i+'" class="walkshow" '+(i?'hidden':'')+'><figure>'+picture([1,from,to],cap)+field('walk-cap'+i,cap,'figcaption')+'</figure><div class="walkcopy">'+field('walk-h'+i,title,'h4')+field('walk-main'+i,desc,'p')+field('walk-why'+i,choice,'p')+viewButton(link,name)+'</div></div>').join('')+'</div></div>';
 const caseStudy='<div class="case-study">'+field('payment-title','已经还了款，下一步该查什么','h4')+
- [['Tala 帮助文章','超过 24 小时仍未显示，文章提醒不要重复付款。准备交易号、金额和时间，再通过表单或邮件联系。',marketProfiles[1].proof[3],'查看 Tala 原文'],
+ [['Tala 帮助文章','超过 24 小时仍未显示，文章提醒不要重复付款。准备交易号、金额和时间，再通过表单或邮件联系。',marketProfiles.find(p=>p.key==='tala').proof[3],'查看 Tala 原文'],
  ['ALA 已有答疑','催款答疑写明通常约 2 小时更新。超过 24 小时未收到确认，或已入账仍收到催款通知，可提交凭证联系核查。',ref.help,'查看 ALA 原文'],
  ['ALA 新版建议','把现有答疑改成用户会搜的问题。先提醒核实状态、避免重复付款，再说明何时找客服。各渠道时限由支付和客服共同确认。',ref.delay,'查看防重复付款说明']].map(([a,b,url,n],i)=>'<div>'+field('payment-h'+i,a,'b')+field('payment-p'+i,b,'p')+ext(url,n+' ↗')+'</div>').join('')+'</div>';
 for(const [i,[key,group,title,desc,thought,old,before,now,after,url,link,more]] of changes.entries()){
  html+='<article id="'+key+'" class="change"><div class="row"><b>0'+(i+1)+'　'+field(key+'-group',group)+'</b>'+ext(url,link+' ↗')+'</div>'+field(key+'-title',title,'h3')+
  '<div class="pair">'+[old,now].map((f,j)=>'<figure><figcaption><b>'+(j?'新版':'现网')+'</b>'+field(key+'-cap'+j,j?after:before)+'</figcaption>'+(j?picture(now,after):shot(old,before))+'</figure>').join('')+
- '</div><div class="explain"><div><b>页面变化</b>'+field(key+'-desc',desc,'p')+'</div><div><b>评审建议</b>'+field(key+'-thought',thought,'p')+'</div></div><div class="more">'+more.map(([f,name],j)=>viewButton(f,name,key+'-more'+j)).join('')+'</div>'+(key==='support'?caseStudy:key==='apply'?'<div class="case-links">'+ext(marketProfiles[4].url,'DiDi 官网还款算例 ↗')+ext(ref.dates,'ALA 现网还款计划说明 ↗')+'</div>':'')+'</article>';
+ '</div><div class="explain"><div><b>页面变化</b>'+field(key+'-desc',desc,'p')+'</div><div><b>评审建议</b>'+field(key+'-thought',thought,'p')+'</div></div><div class="more">'+more.map(([f,name],j)=>viewButton(f,name,key+'-more'+j)).join('')+'</div>'+(key==='support'?caseStudy:key==='apply'?'<div class="case-links">'+ext('https://www.baubap.com/preguntas-frecuentes','Baubap 额度与期限问答 ↗')+ext(ref.dates,'ALA 现网还款计划说明 ↗')+'</div>':'')+'</article>';
 }
 const galleryOrder=[1,2,7,8,3,5,4,6];
 html+='<div id="gallery">'+label('gallery-title','八张完整设计稿','点开可切换语言、定位模块或对照原稿')+
@@ -105,5 +105,5 @@ html+='<div id="launch">'+label('launch-h','首页先上线，前提是点进去
  '<div id="measure">'+field('end-title','改版是否有用，先看用户能不能独立完成任务','h3')+
  field('end','补齐账单示例后，请新用户说出总额和首期还款日，再独立查到运营公司。让老用户找出还款未更新时的下一步。新旧版使用同一组任务，记录完成率和卡住的位置。','p')+
  field('measure-limit','下载点击还要按设备和流量来源分开看。投放活动会改变来访人群，单看点击量无法判断改版效果。','p')+
- '<div class="sources">'+ext(ala,'ALA 现网 ↗')+ext(ref.company,'运营主体 ↗')+ext(ref.help,'还款答疑 ↗')+ext(marketProfiles[1].proof[3],'Tala 还款指引 ↗')+'</div></div>'+renderDesignViewer()+'</section>';
+ '<div class="sources">'+ext(ala,'ALA 现网 ↗')+ext(ref.company,'运营主体 ↗')+ext(ref.help,'还款答疑 ↗')+ext(marketProfiles.find(p=>p.key==='tala').proof[3],'Tala 还款指引 ↗')+'</div></div>'+renderDesignViewer()+'</section>';
 $('#report').innerHTML=html;
