@@ -222,3 +222,14 @@
  .page-extra{font-size:1em}
  #gallery .label{display:block}#gallery .label small{margin-top:.5em}
 }
+
+@media screen and (min-width:1100px) and (max-height:860px), screen and (min-width:1100px) and (min-aspect-ratio:17/10){
+ #ala{padding-top:1em}
+ #ala>.chapter{margin-bottom:.4em}
+ #ala>p{margin-top:.4em}
+ .issue-map{margin-top:1.05em}
+ .issue-heading h3{padding-block:.57em}
+ .issue-line .issue-side,.issue-line .issue-id{padding-block:.66em}
+ .issue-side p{margin-top:.24em}
+ .issue-side.response .review-link{margin-top:.28em}
+}

@@ -262,3 +262,21 @@
  .brand-strip{row-gap:.36em}
 }
 @media(max-width:370px){.topic-tabs button{font-size:12px;letter-spacing:-.04em}.topic-tabs button span{width:1.4em;height:1.4em}}
+
+/* On a projector keep all five covers in view, even with the browser chrome. */
+#view-home:not(.show-full) .cover{grid-column:1;grid-row:2}
+#view-home:not(.show-full) .page-sub{grid-column:1;grid-row:3;margin:0;padding:0;border:0}
+@media screen and (min-width:1100px) and (max-height:860px), screen and (min-width:1100px) and (min-aspect-ratio:17/10){
+ :root{--nav:clamp(58px,7.3vh,72px)}
+ #market{padding-top:1em}
+ #market>.chapter{margin-bottom:.18em}
+ #paths{margin-top:.5em}
+ .bench-lead{padding-bottom:.52em}
+ .brand-strip{padding:.78em 0 .86em;row-gap:.33em}
+ .brand-head{margin-bottom:.24em}
+ .topic-tabs button{padding:.6em .15em}
+ .page-heading{padding-top:.72em}
+ .topic-view{padding-top:.45em}
+ .page-points{gap:.36em}
+ #view-home:not(.show-full) .topic-cell>.cover{margin-top:.2em}
+}
