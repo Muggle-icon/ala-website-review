@@ -10,17 +10,17 @@ const compare=(id,arr)=>'<div class="scroll" role="region" tabindex="0" aria-lab
 const label=(id,title,note='')=>'<div class="row label">'+field(id,title,'h3')+(note?field(id+'-note',note,'small'):'')+'</div>';
 const chapter=(n,name,date)=>'<div class="row chapter"><b>'+n+'<em></em>'+field('part-'+n,name)+'</b><small>'+field('date-'+n,date)+'</small></div>';
 const brands=[
-['Nu','nu','https://nubank.com.mx/','用银行身份带动注册','开始注册','¡Ya somos banco!','我们已经是银行了','https://nubank.com.mx/promociones/','注册之后，权益给了用户回访的理由','首页借银行身份介绍信用卡和账户，输入邮箱即可开始注册。进入活动页，现有用户可以按消费场景找优惠，例如 Cinépolis 电影票买一送一。','ALA 可把新客申请和老客查规则分开，为已有用户提供值得回访的内容。','查看权益页'],
+['Nu','nu','https://nubank.com.mx/','用银行身份带动注册','开始注册','¡Ya somos banco!','我们已经是银行了','https://nubank.com.mx/promociones/','注册之后，权益给了用户回访的理由','首页先让新用户注册，再用卡与账户、用户规模和安全说明建立信任。活动页给老用户一个回访理由，例如 Cinépolis 电影票买一送一。','ALA 保留新客下载入口，把公司查询和还款帮助留给需要核实信息的用户。','查看权益页'],
 ['Tala','tala','https://talamobile.mx/','让用户看到信用成长路径','查看成长路径','Su futuro sigue creciendo','你的未来持续成长','https://talamexico.zendesk.com/hc/es-mx/articles/49451023594644--Por-qu%C3%A9-no-se-refleja-mi-pago','首页讲成长，帮助中心讲处理步骤','首页轮播引导用户了解信用成长或下载申请。还款未更新时，帮助文章解释不同渠道的入账差异，提醒避免重复付款，并给出提交凭证的办法。','ALA 可用用户的说法做标题，再写清先查什么、找谁处理、需要准备什么。','查看还款指引'],
-['Duxi','duxi','https://www.duxifinanzas.com/','把安全和费用说在前面','前往应用商店','Préstamo seguro y conveniente','安全、便捷的借款','https://www.duxifinanzas.com/#/regulation','先讲安全，再解释机构职责','产品轮播先讲安全便利，借款上限放在小字里。后续内容说明费用、额度成长和无需预付，安全页再分别解释金融机构的职责。','ALA 可把安全承诺变成核验动作，告诉用户查哪家公司、遇到可疑联系人找谁。','查看安全说明'],
+['Duxi','duxi','https://www.duxifinanzas.com/','把安全和费用说在前面','前往应用商店','Préstamo seguro y conveniente','安全、便捷的借款','https://www.duxifinanzas.com/#/regulation','把安全和费用放在申请步骤之前','个人顾问、还款方式和费用说明都排在三步申请之前。用户评价之后，还能分别查看机构登记、安全保护和防诈指引。','ALA 可把安全承诺变成核验动作，告诉用户查哪家公司、遇到可疑联系人找谁。','查看安全说明'],
 ['Credmex','cred','https://credmex.mx/','用节日场景带出额度与分期','选择商店下载','Esta Navidad, cuenta con Credmex','这个圣诞节，Credmex 在你身边','https://credmex.mx/antiFraud','场景引导下载，真假对照帮助防诈','圣诞场景带出最高 5 万比索和灵活还款，紧接着是应用商店。防诈页示范如何辨认仿冒应用并提供举报渠道，邀请活动则面向已有用户。','ALA 可在下载入口附近提示如何辨认官方应用，先帮用户找对渠道。','查看防诈页']
 ];
 const mx=[
 ['对比维度','Nu','Tala','Duxi','Credmex'],
-['首屏主张','银行身份与两款核心产品','借款与信用成长','安全便利，兼顾生活场景','圣诞场景、额度与灵活还款'],
+['首屏主张','银行身份、信用卡与账户','借款与信用成长','安全便利，兼顾生活场景','圣诞场景、额度与灵活还款'],
 ['主要行动','输入邮箱，开始注册','查看成长路径或下载申请','下载应用，活动帧另设参与入口','选择应用商店下载'],
 ['首页前三组内容','银行身份与注册 → App 管理 → 信用卡与账户','成长与借款轮播 → 用户规模与防诈提醒 → 到账与额度','活动与产品轮播 → 产品优势 → 申请步骤','节日借款与参数 → 产品优势 → 申请步骤'],
-['信任依据','银行身份、产品条件和安全信息','使用规模、官方渠道与防诈提醒','费用说明、无需预付与机构职责','用户规模、商店评分与防诈示例'],
+['信任依据','产品展示后接用户规模、安全透明说明和媒体报道','使用规模、官方渠道与防诈提醒','先讲安全和费用，再提供登记、防诈与客服入口','用户规模、商店评分与防诈示例'],
 ['遇到问题','按产品查帮助，转联系渠道','按问题查文章，提交凭证求助','在帮助页查申请、还款与安全说明','比对真假应用，通过官方渠道举报'],
 ['再次访问的理由','查优惠条件与适用商户','查还款入账说明与信用成长规则','核对费用、还款渠道与额度规则','查活动、邀请规则或核验渠道']
 ];
@@ -34,22 +34,22 @@ const scope=[
 ['哪里看公司动态','已有公司介绍、博客入口，本次未找到同结构新闻频道','新闻、博客分栏，各有列表与详情页','新增页面模板','借鉴 Nu 的持续更新机制，按公司动态和用户问题分工']
 ];
 const homepages={
- nu:['nu-long.jpg','产品与注册','银行身份 → 产品选择 → 安全与服务'],
- tala:['tala-long.webp','借款与服务','借款优势 → 信用成长 → 用户故事'],
- duxi:['duxi-long.jpg','借款安全','安全与费用 → 申请步骤 → 机构说明'],
- cred:['cred-long.webp','场景与转化','节日借款 → 申请下载 → 防诈与邀请']
+ nu:['nu-long.webp','先明确身份，再给信任依据','银行与注册 → 卡与账户 → 用户规模 → 安全与媒体 → 问答和帮助'],
+ tala:['tala-long.webp','先讲借款体验，再讲信用成长','借款与掌控 → 信用成长 → 客服与安全 → 真实故事栏目 → 新闻'],
+ duxi:['duxi-long.webp','先解释费用，再引导申请','安全与费用 → 还款和成长 → 申请步骤 → 评价与防诈 → 问答'],
+ cred:['cred-long.webp','用节日场景引出借款需求','额度与分期 → 申请步骤 → 用户评价 → 防诈与邀请 → 博客及问答']
 };
-const moreImage=(src,name)=>'<button class="viewlong" data-src="images/'+src+'" data-label="'+escapeText(name)+'">'+name+' <span aria-hidden="true">↗</span></button>';
+const moreImage=(src,name)=>'<button class="viewlong" data-src="images/'+src+'" data-label="'+escapeText(name==='长图'?({nu:'Nu',tala:'Tala',duxi:'Duxi',cred:'Credmex'})[src.split('-')[0]]+' 墨西哥官网长图':name)+'">'+name+' <span aria-hidden="true">↗</span></button>';
 let html='<section id="market">'+chapter('01','竞品官网分析','墨西哥市场　 |　 2026.12.28')+
 '<div class="row intro">'+field('headline','四家官网，四种沟通策略','h1')+
 '<div class="segments" aria-label="竞品对比方式"><button aria-pressed="true" data-look="hero">首屏对比</button><button aria-pressed="false" data-look="long">全页对比</button></div></div>'+
 field('summary','ALA 保留额度和下载入口，把用户决定借款前要核实的信息、还款后要找的答案，放到更容易找到的位置。','p');
-html+='<div class="longonly source-note">'+field('long-note','Nu、Duxi 为官网采集，Tala、Credmex 为项目参考图。轮播及活动版本可能不同，点击长图可查看细节。')+'</div>';
+html+='<div class="longonly source-note">'+field('long-note','以下为四家墨西哥官网参考长图，按从上到下的顺序阅读。首屏对比采用当日网站截图，轮播内容和统计数字可能不同。')+'</div>';
 html+='<div class="brands">'+brands.map(([name,key,url,title,action,es,cn])=>{
 const [file,role,route]=homepages[key];
-return '<article class="brand-'+key+'"><div class="row">'+field(key+'-name',name,'h4')+ext(url,globe+'官网')+'</div>'+
+return '<article class="brand-'+key+'"><div class="row">'+field(key+'-name',name,'h4')+'<div class="brandlinks">'+moreImage(file,'长图')+ext(url,globe+'官网')+'</div>'+'</div>'+
 '<div class="firstonly">'+shot(key+'.jpg',name+' 墨西哥官网首屏',key+'.jpg',true)+field(key+'-claim',title,'h5')+'<div class="act">'+pointer+field(key+'-act',action)+'</div></div>'+
-'<div class="longonly">'+field(key+'-role',role,'h5')+field(key+'-route',route,'small')+shot(file,name+' 官网长图')+'</div></article>'
+'<div class="longonly"><div class="route-head">'+field(key+'-role',role,'h5')+field(key+'-route',route,'small')+'</div>'+shot(file,name+' 官网长图')+'</div></article>'
 }).join('')+'</div>';
 html+='<div id="matrix">'+label('table-title','从第一眼到再次访问','对比首屏、申请、信任和服务')+compare('mx',mx)+field('note','2026 年 12 月 28 日桌面端采集。轮播内容会变化，首屏以采集时可见画面为准。','small')+'</div>';
 html+='<div id="paths">'+label('cases','官网还能帮用户做什么','从官网入口到具体任务')+'<div class="cases">'+brands.map(([name,key,url,title,action,es,cn,src,head,fact,choice,link])=>'<article><div class="row">'+field(key+'-case',name,'b')+ext(src,link+' ↗')+'</div>'+field(key+'-head',head,'h4')+'<div class="path-body">'+shot(key+'-detail.jpg',link)+'<div>'+field(key+'-fact',fact,'p')+'</div></div><div class="take">'+field(key+'-choice',choice)+'</div><div class="truth">'+field(key+'-quote',es+'　/　'+cn,'small')+moreImage(homepages[key][0],name+' 全页')+'</div></article>').join('')+'</div></div>';
@@ -65,7 +65,7 @@ html+='<div id="insights" class="insights">'+insight.map(([a,b,c],i)=>'<article>
 const walk=[
 ['首屏认知','先讲额度，也让人看到产品','m01.jpg','额度、产品界面和下载入口同屏','上轮反馈中，生活场景更容易让人感到亲切，清晰的应用界面有助于理解产品。新版让人物直接展示手机，并把额度和商店入口留在同一屏。','Credmex 用消费场景引入需求，DiDi 让用户直接注册。ALA 保留 App 申请路径。',0,18,'ala.jpg','对照现网首屏'],
 ['理解借款','用户需要看懂每一期怎么还','m05.jpg','还款安排和服务时间','先解释到账、额度、分期和客服，再说明如何申请。日历把金额和还款日放在一起，帮助用户对照自己的用款安排。','Duxi 先回应费用顾虑。ALA 的下一步是核对期数示例和总成本，避免把示意金额看成承诺。',18,49,'m04.jpg','查看到账与额度'],
-['建立信任','从看到品牌，到查到运营主体','m07.jpg','公司名称、登记信息和查询入口','首页先展示能独立查询的公司信息，再给媒体与用户评价。读者可以通过登记入口查公司，进一步阅读技术保护说明。','参考 Duxi 对机构职责的解释。品牌名和登记名不同，明确告诉用户用哪个名称查询。',49,78,'m08.jpg','查看媒体报道'],
+['建立信任','从看到品牌，到查到运营主体','m07.jpg','公司名称、登记信息和查询入口','首页先展示能独立查询的公司信息，再给媒体与用户评价。读者可以通过登记入口查公司，进一步阅读技术保护说明。','Nu 先展示规模，再给出安全说明和媒体报道。ALA 进一步标出公司登记名，让用户知道去哪里查、查什么。',49,78,'m08.jpg','查看媒体报道'],
 ['解决疑虑','用用户遇到的事情来组织答案','m11.png','按主题查看常见问题，保留求助入口','首页回答常见问题，帮助中心集中处理具体情形。用户知道自己已经付款，未必知道该去哪个栏目找答案。','借鉴 Tala 的问答方式。还款异常应说明先查哪里、何时求助、准备什么材料。',78,86,'page-08.jpg','查看帮助中心'],
 ['再次下载','看完解释，往下就能继续申请','m12.jpg','页尾再次提供下载渠道','首页顶部服务已有明确意向的人。愿意继续了解的用户读完产品、安全和常见问题后，也可以从当前位置进入商店。','Credmex 在下半页再次介绍产品。ALA 收尾只保留下载选择，页脚继续提供核验与联系入口。',86,100,'m13.png','查看页脚']
 ];
@@ -95,16 +95,16 @@ html+='<div id="check">' +label('confirm','上线前还需确认四组信息','�
 ].map(([n,t],i)=>'<div>'+field('team-'+i,n,'b')+field('action-'+i,t,'p')+'</div>').join('')+'</div>'+
 field('end-title','上线后，用三项任务验证改版价值','h3')+field('end','保留申请入口，补足核验与还款求助。上线后分别观察下载入口点击率、受测用户独立完成公司核验的比例、还款答疑后的同问题重复咨询率。先建立可比基线，再判断变化。','p')+'<div class="sources">'+ext(ala,'ALA 现网 ↗')+ext(ala+'channel/about-ala','公司介绍 ↗')+ext(ala+'channel/help-center','帮助中心 ↗')+ext(brands[1][7],'Tala 还款指引 ↗')+'</div></div></section>';
 $('#report').innerHTML=html;
-for(const btn of $('[data-look]'))btn.onclick=()=>{
+for(const btn of $$('[data-look]'))btn.onclick=()=>{
  const full=btn.dataset.look==='long';
  $('#market').classList.toggle('show-long',full);
- for(const b of $('[data-look]'))b.setAttribute('aria-pressed',String(b===btn));
+ for(const b of $$('[data-look]'))b.setAttribute('aria-pressed',String(b===btn));
 };
-for(const btn of $('[data-step]'))btn.onclick=e=>{
+for(const btn of $$('[data-step]'))btn.onclick=e=>{
  if(e.target.closest('[contenteditable]'))return;
  const step=btn.dataset.step;
- for(const b of $('[data-step]'))b.setAttribute('aria-pressed',String(step===b.dataset.step));
- $('.walkshow').forEach((f,i)=>f.hidden=String(i)!==step);
+ for(const b of $$('[data-step]'))b.setAttribute('aria-pressed',String(step===b.dataset.step));
+ $$('.walkshow').forEach((f,i)=>f.hidden=String(i)!==step);
 };
 
 const toc=[['market','01　竞品官网分析'],['matrix','首页内容对比'],['paths','四条代表路径'],['didi','补充案例 · DiDi'],['ala','02　ALA 官网改版'],['insights','本地用户的顾虑'],['journey','首页五个设计选择'],['scope','改版范围'],...changes.map(c=>[c[0],c[1]]),['gallery','完整设计稿'],['launch','上线顺序建议'],['check','上线前核对']];
