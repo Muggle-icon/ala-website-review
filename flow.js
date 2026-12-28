@@ -23,6 +23,7 @@ function unwind(){
 }
 function goSection(id){
  const target=document.getElementById(id);if(!target)return;
+ const parent=target.closest('details');if(parent&&target!==parent)parent.open=true;
  if(location.hash!=='#'+id)history.pushState(null,'','#'+id);
  target.scrollIntoView({block:'start'});
  target.setAttribute('tabindex','-1');target.focus({preventScroll:true});
@@ -47,7 +48,7 @@ window.addEventListener('popstate',e=>{
  requestAnimationFrame(activeTab);
 });
 if(history.state?.alaLayer)history.replaceState(null,'',location.href);
-const toc=[['market','01　竞品官网分析'],['paths','五家官网与七类页面对照'],['matrix','横向总结与 ALA 借鉴'],['ala','02　ALA 官网改版'],['priorities','四个问题与四项调整'],['gallery','按页面看本次改动'],['scope','现网与新版对照表'],['insights','三个评审问题'],['journey','新版首页的五处改动'],...changes.map(c=>[c[0],c[1]]),['check','发布前待核事项'],['launch','建议发布顺序'],['measure','上线后如何验证']];
+const toc=[['market','01　竞品官网分析'],['paths','五家官网与七类页面对照'],['matrix','横向总结与 ALA 借鉴'],['ala','02　ALA 官网改版'],['priorities','四个问题与四项调整'],['gallery','按页面看本次改动'],['scope','现网与新版对照表'],['journey','新版首页的五处改动'],['check','发布前待核事项'],['measure','上线后如何验证']];
 $('#toc').innerHTML=toc.map(([id,t])=>'<a class="'+(['market','ala'].includes(id)?'major':'')+'" href="#'+id+'">'+t+'</a>').join('');
 $('#menu').onclick=()=>openLayer($('#drawer'));
 $('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('#full').hidden=true}};
@@ -118,4 +119,4 @@ const target=document.getElementById(location.hash.slice(1));
 if(target===$('#captures')){
   history.replaceState(null,'','#paths');
   requestAnimationFrame(()=>{goSection('paths');openLayer(target)});
-}else if(target)requestAnimationFrame(()=>{target.scrollIntoView();activeTab()});
+}else if(target)requestAnimationFrame(()=>goSection(target.id));

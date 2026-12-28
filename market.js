@@ -1,8 +1,8 @@
 'use strict';
-// The preview and the annotated bands share an original file and its pixel coordinates.
+// Web previews use smaller, proportional copies. Annotations use full-resolution source coordinates.
 function cropInFlow(p,top,bottom,cover=false){
-  const h=p.h||2048;
-  return '<span class="'+(cover?'fold':'sliver')+'" style="aspect-ratio:'+p.w+'/'+(bottom-top)+'"><img alt="'+p.name+' '+p.topicName+(cover?'首屏':'局部')+'" width="'+p.w+'" height="'+h+'" src="images/'+(p.file||p.key+'-long.webp')+'" draggable="false" style="transform:translateY(-'+top/h*100+'%)"></span>';
+  const h=p.h;
+  return '<span class="'+(cover?'fold':'sliver')+'" style="aspect-ratio:'+p.w+'/'+(bottom-top)+'"><img loading="lazy" decoding="async" alt="'+p.name+' '+p.topicName+(cover?'预览':'局部')+'" width="'+p.w+'" height="'+h+'" src="images/'+(cover?p.preview:p.file)+'" draggable="false" style="transform:translateY(-'+top/h*100+'%)"></span>';
 }
 const ordinal=n=>String(n+1).padStart(2,'0');
 function brandColumn(p){
@@ -12,30 +12,24 @@ function brandColumn(p){
     field(p.key+'-name',p.name,'h3')+field(p.key+'-region',b.tag,'small')+'</div>'+
     b.points.map((value,i)=>'<div class="brand-point"><i aria-hidden="true">'+(i+1)+'</i>'+field(p.key+'-point-'+i,value)+'</div>').join('')+'</article>';
 }
+function imageButton(id,label){
+  const p=getPage(id);
+  return '<button data-open-profile="'+p.key+'">'+(label||p.topicName)+'</button>';
+}
 function topicCell(t,b){
-  const e=t.entries[b.key],home=t.id==='home',key=pageKey(t.id,b.key);
-  const p=readerPages.find(item=>item.key===key);
+  const e=t.entries[b.key],home=t.id==='home',p=getPage(e.image);
   const topicKey=home?b.key:b.key+'-'+t.id;
   const lines=e.points.map((line,i)=>'<li>'+field(topicKey+(i?'-detail-'+i:'-claim'),line)+'</li>').join('');
-  const note=home?field(b.key+'-act',e.subtitle):e.verified?e.label:e.status;
-  const source=ext(e.url,(e.verified?'原页':e.label)+' ↗');
-  const extra=e.aux?ext(e.aux[0],e.aux[1]+' ↗'):'';
-  let cover,foot;
-  if(p){
-    const label=p.partial?'查看'+p.partial+'标注':'查看长图与标注';
-    const original='<img alt="" class="compare-full" width="'+p.w+'" height="'+(p.h||2048)+'" src="images/'+(p.file||p.key+'-long.webp')+'">';
-    cover='<button class="cover" data-open-profile="'+key+'" aria-label="'+b.name+' '+t.name+' · '+label+'">'+
-      cropInFlow(p,0,p.hero,true)+(home?original:'')+'<span class="open-cue"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></span></button>';
-    foot='<button class="open-text" data-open-profile="'+key+'">'+label+'<span>'+(p.partial?'待补长图':p.modules.length+' 段')+'</span></button>';
-  }else if(e.verified){
-    const action=e.detail?'<button class="sample-shot" data-src="images/'+e.detail+'" data-label="'+b.name+' · '+e.detailLabel+'（局部）" aria-label="放大'+b.name+e.detailLabel+'局部"><img alt="'+e.detailLabel+'" src="images/'+e.detail+'"><span>局部图 ↗</span></button>':'';
-    cover=action||'<a class="need-image" href="'+e.url+'" target="_blank" rel="noreferrer"><b>查看'+e.label+' ↗</b><span>'+new URL(e.url).hostname.replace(/^www\./,'')+'</span></a>';
-    foot='<div class="awaiting"><span>待补整页图</span>'+extra+'</div>';
-  }else{
-    cover='<div class="not-counted"><b>未核实独立页面</b><span>本栏不计数</span></div>';
-    foot='<div class="awaiting">'+extra+'</div>';
-  }
-  return '<article class="topic-cell" aria-label="'+b.name+' · '+t.name+'"><ol class="page-points">'+lines+'</ol><div class="page-sub"><span>'+note+'</span>'+source+'</div>'+cover+foot+'</article>';
+  const note=home?field(b.key+'-act',e.subtitle):e.verified?e.label:'关联页 · '+e.status;
+  const source=ext(e.url,(p?'官网':e.label)+' ↗');
+  const extra=(e.more||[]).map(id=>imageButton(id)).join('')+(e.aux?ext(e.aux[0],e.aux[1]+' ↗'):'');
+  const cover=p?'<button class="cover" data-open-profile="'+p.key+'" aria-label="'+b.name+' '+t.name+' · 查看长图与标注">'+
+    cropInFlow(p,0,Math.min(p.h,Math.round(p.w*2.65)),true)+
+    '<img loading="lazy" alt="" class="compare-full" width="'+p.w+'" height="'+p.h+'" src="images/'+p.preview+'">'+
+    '<span class="open-cue"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></span></button>':'';
+  const links=p?'<div class="page-sub"><span>'+note+'</span>'+source+'</div>':
+    '<div class="source-only"><small>'+(e.verified?'官网原页':'相关内容 · 未计入')+'</small>'+source+'</div>';
+  return '<article class="topic-cell'+(p?'':' text-only')+'" aria-label="'+b.name+' · '+t.name+'"><ol class="page-points">'+lines+'</ol>'+cover+links+(extra?'<div class="extra-books">'+extra+'</div>':'')+'</article>';
 }
 function topicTab(t,i){
   const total=topicEntries(t).filter(e=>e.verified).length;
@@ -45,32 +39,31 @@ function topicView(t,i){
   return '<div class="topic-view" id="view-'+t.id+'" role="tabpanel" tabindex="0" aria-labelledby="topic-'+t.id+'"'+(i?' hidden':'')+'>'+marketProfiles.map(b=>topicCell(t,b)).join('')+'</div>';
 }
 function captureList(){
-  let total=0;
   const groups=marketProfiles.map(b=>{
-    const marks=topics.filter(t=>missingCaptures(t).includes(t.entries[b.key]));
-    if(!marks.length)return '';
-    const name=b.name+(['tala','nu'].includes(b.key)?' México':'');
-    const links=marks.map(t=>{
-      const e=t.entries[b.key];
-      const index=ordinal(total++);
-      const title=t.id==='home'?'首页完整长图':e.label;
-      return '<a class="ext" rel="noreferrer" target="_blank" href="'+e.url+'" aria-label="'+index+' '+name+' · '+title+'"><i>'+index+'</i><span>'+title+' ↗</span></a>';
-    }).join('');
-    return '<div class="capture-group"><h4>'+name+'<small>'+marks.length+' 张</small></h4><div>'+links+'</div></div>';
+    const pages=readerPages.filter(p=>p.brand===b.key&&p.id!=='nu-group');
+    const links=pages.sort((p,q)=>Number(q.topic==='home')-Number(p.topic==='home')).map(p=>imageButton(p.id)).join('');
+    return '<div class="capture-group"><h4>'+b.name+'<small>'+pages.length+' 张</small></h4><div>'+links+'</div></div>';
   }).join('');
-  return '<dialog id="captures" aria-labelledby="capture-title"><div class="row capture-head"><h3 id="capture-title">待补整页截图 · '+total+' 张</h3><button data-close aria-label="关闭清单">×</button></div>'+
-   '<p>按品牌分组，点击蓝色页名直达墨西哥站。使用桌面端西语版，每页从页头截到页脚，可按编号传图。</p>'+
-   groups+'<small>Nu 的公司动态和品牌介绍取自墨西哥业务栏目及银行转型专题。Credmex 如显示英文，请切到 ES。长名录可分段截图，前后保留少量重叠。</small></dialog>';
+  const others=marketProfiles.map(b=>{
+    const missing=topics.filter(t=>missingCaptures(t).includes(t.entries[b.key]));
+    if(!missing.length)return '';
+    const links=missing.map(t=>ext(t.entries[b.key].url,t.entries[b.key].label+' ↗')).join('');
+    return '<div class="capture-group"><h4>'+b.name+'</h4><div>'+links+'</div></div>';
+  }).join('');
+  return '<dialog id="captures" aria-labelledby="capture-title"><div class="row capture-head"><h3 id="capture-title">截图与官网来源</h3><button data-close aria-label="关闭清单">×</button></div>'+
+    '<p>墨西哥站材料 · '+(readerPages.length-1)+' 张。点击名称查看原图和分段解读。</p>'+groups+
+    '<div class="capture-group"><h4>另存材料</h4><div>'+imageButton('nu-group','Nu 集团介绍（不计入）')+'</div></div>'+
+    (others?'<p>已核对官网，附件未含对应截图 · '+topics.flatMap(missingCaptures).length+' 页</p>'+others:'')+'</dialog>';
 }
 function renderBench(){
-  return '<div id="paths"><div class="bench-lead"><b>官网总结</b><div class="matrix-hint bench-hint" hidden>横滑查看五家 ↔</div>'+
-    '<span class="business-key">① 客户需求　② 产品特点　③ 老客经营　④ 服务与信任</span><button data-list>补图清单 ↗</button><a href="#matrix">横向总结 ↓</a></div>'+
+  return '<div id="paths"><div class="bench-lead"><b>官网总结</b><div class="matrix-hint bench-hint" hidden>左右滑动对比五家</div>'+
+    '<span class="business-key">客户需求　／　产品条件　／　老客户权益　／　服务与保障</span><button data-list>截图与来源</button><a href="#matrix">横向总结 ↓</a></div>'+
     '<div class="bench-rail" role="region" aria-label="五家官网并排对照">'+
     '<div class="brand-strip">'+marketProfiles.map(brandColumn).join('')+'</div>'+
     '<div class="topic-tabs" role="tablist" aria-label="官网页面类型">'+topics.map(topicTab).join('')+'</div>'+
-    '<div class="page-heading"><b>页面特点</b><span>标签数字为设有独立页面的品牌数</span><button id="lengthView" aria-controls="view-home" aria-pressed="false">并排看长图 ↓</button></div>'+topics.map(topicView).join('')+'</div>'+
-    '<div class="bench-notes"><small>'+field('market-standfirst','全部取自墨西哥市场。全球、拉美等标签仅为品牌分组。* 中资沿用项目分类，股权未独立核实。Credmex 为圣诞版截图。')+'</small>'+
-    '<details><summary>计数说明</summary><p>每家在每类最多计一次。安全类含防诈、应急及监管保护专题，常见问题含帮助中心。公司动态含业务动态、新闻室和媒体报道列表。Nu 的公司动态取自墨西哥业务文章列表，关于我们取自当地银行转型专题。两者均为墨西哥站的独立栏目。催收只计独立专题或机构名录。单篇问答、PDF 文件、其他页面内的段落、转到客服的入口均不计。缺图不影响计数。</p></details></div></div>'+captureList();
+    '<div class="page-heading"><b>页面特点</b><span>数字为设有独立页面的品牌数，点击图片查看长图和标注</span><button id="lengthView" aria-controls="view-home" aria-pressed="false">展开完整首页 ↓</button></div>'+topics.map(topicView).join('')+'</div>'+
+    '<div class="bench-notes"><small>'+field('market-standfirst','仅比较墨西哥站。星号为项目内部品牌分组，未独立核实股权。截图反映采集时的版本，活动、额度和条款可能调整。')+'</small>'+
+    '<details><summary>统计口径</summary><p>一个品牌在同一类最多计一次。安全类含应急、防骗与监管保护专题。公司动态统计独立媒体或新闻列表。常见问题包括帮助中心，催收只计独立专题或名录。独立页面有原文链接即可核对，不以截图数量计。单篇文章、PDF、页内模块和跳转到客服的入口不计。Nu 的墨西哥行为准则、银行转型专题与集团简介均不计为当地公司简介。未核实不代表没有。</p></details></div></div>'+captureList();
 }
 function setupTopics(){
   const buttons=$$('.topic-tabs button'),rail=$('.bench-rail'),hint=$('.bench-hint');
@@ -85,7 +78,7 @@ function setupTopics(){
   function setLength(flag){
     home.classList.toggle('show-full',flag);
     lengthView.setAttribute('aria-pressed',String(flag));
-    lengthView.textContent=flag?'收起长图 ↑':'并排看长图 ↓';
+    lengthView.textContent=flag?'收起长图 ↑':'展开完整首页 ↓';
   }
   lengthView.onclick=()=>setLength(!home.classList.contains('show-full'));
   const more=$('#matrixRows');
@@ -121,14 +114,14 @@ function setupTopics(){
 
 function fieldMatrix(){
   const proof={
-    tala:[['信用成长计划','https://talamobile.mx/crece-con-tala/'],['帮助中心',topics[5].entries.tala.url]],
-    nu:[['用卡权益','https://nubank.com.mx/promociones/'],['银行转型',topics[4].entries.nu.url]],
-    baubap:[['申请与奖励',topics[0].entries.baubap.url],['客户保护',topics[1].entries.baubap.url]],
-    cred:[['试算与再借',topics[5].entries.cred.url],['邀请奖励',topics[0].entries.cred.url]],
-    duxi:[['运营公司',topics[4].entries.duxi.url],['借款服务',topics[5].entries.duxi.url]]
+    tala:[['借款条件',pictures['tala-loan'].url],['额度成长',pictures['tala-growth'].url],['推荐条件',pictures['tala-share'].url],['帮助中心',topics[5].entries.tala.url]],
+    nu:[['用卡权益','https://nubank.com.mx/promociones/'],['银行转型',topics[4].entries.nu.aux[0]],['催收名录',topics[6].entries.nu.url]],
+    baubap:[['贷款说明',pictures['baubap-loan'].url],['返现条款','https://www.baubap.com/va-de-vuelta-terminos-y-condiciones'],['推荐条件',pictures['baubap-share'].url],['客户保护',topics[1].entries.baubap.url]],
+    cred:[['申请与试算',topics[5].entries.cred.url],['邀请奖励',topics[0].entries.cred.url]],
+    duxi:[['运营公司',topics[4].entries.duxi.url],['借款服务',topics[5].entries.duxi.url],['登记资料',topics[1].entries.duxi.url]]
   };
   const evidence='<tr class="business-proof"><th scope="row">内容依据</th>'+marketProfiles.map(p=>'<td><div>'+proof[p.key].map(([title,url])=>ext(url,title+' ↗')).join('')+'</div></td>').join('')+'</tr>';
-  const rows=[['首屏摘录','quote'],['首屏操作','action'],['页面顺序','order'],['信任信息','trust'],['后续服务','service'],['业务侧重','priority'],['ALA 可借鉴','lesson']];
+  const rows=[['首屏摘录','quote'],['首屏操作','action'],['页面顺序','order'],['信任信息','trust'],['后续服务','service'],['业务侧重（解读）','priority'],['ALA 建议','lesson']];
   return '<div class="matrix-hint" hidden>左右滑动表格，查看全部五家 <span aria-hidden="true">↔</span></div><div class="scroll" role="region" tabindex="0" aria-label="五家官网横向对照"><table id="comparison" class="five-matrix"><thead><tr><th scope="col">'+field('mx-0-0','对比维度')+'</th>'+
   marketProfiles.map((p,i)=>'<th scope="col"><button data-open-profile="'+p.key+'" aria-label="打开 '+p.name+' 首页解读"><i style="background:'+p.color+'"></i>'+field('mx-0-'+brandNotes[p.key].column,p.name)+'<span aria-hidden="true">↗</span></button></th>').join('')+'</tr></thead><tbody>'+
   rows.map(([name,prop],i)=>(prop==='lesson'?evidence:'')+'<tr><th scope="row">'+field('mx-'+(i+1)+'-0',name)+'</th>'+
@@ -156,20 +149,20 @@ function sheet(p) {
   return '<div class="sheet" data-profile="'+key+'" style="--tone:'+p.color+'" hidden>'+
     '<aside class="chapter-jumps"><small>模块导航</small>'+menu+'<button class="jump conclude" data-jump="end"><span>↓</span><span>给 ALA 的建议</span></button></aside>'+
     '<div class="sheet-inner"><div class="sheet-heading">'+field(key+'-premise',p.premise,'h3')+ext(p.url,p.name+' '+p.topicName+' ↗')+'</div>'+
-    (p.partial?'<div class="partial-warning">当前仅有'+p.partial+'截图，完整长图待补。</div>':'')+'<div class="continuous">'+blocks+'</div><div class="original" hidden><img alt="'+p.name+' '+p.topicName+(p.partial||'整页')+'" width="'+p.w+'" height="'+(p.h||2048)+'" src="images/'+(p.file||key+'-long.webp')+'"></div>'+
+    (p.note?'<div class="partial-warning">'+escapeText(p.note)+'</div>':'')+'<div class="continuous">'+blocks+'</div><div class="original" hidden><img loading="lazy" alt="'+p.name+' '+p.topicName+(p.id==='cred-blog'?'列表截取':'原图')+'" width="'+p.w+'" height="'+(p.h||2048)+'" src="images/'+(p.file)+'"></div>'+
     '<div class="insight-end" data-band="end">'+deepProof(p)+'<div class="brand-lesson">'+field(key+'-takeaway-title','给 ALA 的建议','b')+field(key+'-choice',p.choice,'p')+'</div></div>'+
     '<div class="reader-end">'+(next?'<button data-overview>查看五家横向总结 ↓</button><button class="primary" data-switch="'+next.key+'">下一家　'+next.name+' →</button>':'<button class="primary" data-overview>查看五家横向总结 →</button>')+
     '</div></div></div>';
 }
 function renderMarket(){
-  return '<section id="market">'+chapter('01','竞品官网分析','仅比较墨西哥站　 |　 2026.12.28')+
-    field('headline','五家金融官网如何吸引新客户、服务老客户','h1')+
+  return '<section id="market">'+chapter('01','竞品官网分析','墨西哥　 /　 2026.12.28')+
+    field('headline','墨西哥五家金融官网内容对比','h1')+
     renderBench()+
-    '<div id="matrix">'+label('table-title','ALA 应先讲清借款成本、谁在放款、遇到问题找谁','点击品牌名查看首页，蓝色链接直达墨西哥官网')+'<button id="matrixRows" aria-expanded="false" aria-controls="comparison">展开 5 项首页细节 ↓</button>'+fieldMatrix()+
-    field('note','官网内容能说明品牌强调什么。要判断哪个渠道带来更多新客、复借或更少投诉，还要对照实际业务数据。Baubap 首屏后的顺序依据官网整理。','small')+'</div>'+
+    '<div id="matrix">'+label('table-title','ALA 应先讲清借款成本、放款主体和还款异常处理办法','横向总结')+'<button id="matrixRows" aria-expanded="false" aria-controls="comparison">展开 5 项首页细节 ↓</button>'+fieldMatrix()+
+    field('note','Nu 同时经营存款和信用卡，与单一贷款产品的使用频率不同。仅凭官网内容，无法判断各家的获客成本、复借率或客服效率。','small')+'</div>'+
     '<div class="decision"><b>'+field('market-verdict','ALA 的选择')+'</b><div>'+field('summary','ALA 保留额度和下载入口，让用户借款前能看懂条件、核实公司，遇到还款问题时能找到求助入口。','p')+
-    field('market-decision','Nu 有存款和日常刷卡场景，ALA 更值得优先投入的是借款和还款服务。先统一官网、App 和客服对费用、时限和异常处理的说法，再用申请完成率和重复咨询率验证效果。','p')+'</div></div>'+
-    '<div class="market-next"><a class="primary" href="#ala">对照 ALA 现网与新版 →</a></div>'+
+    field('market-decision','建议上线前先请用户试做三件事。算清一笔借款的总还款额，查到运营公司，找到还款未入账的处理办法。上线后按同类问题跟踪重复咨询率，同时看投诉量，避免把找不到客服误判成问题减少。','p')+'</div></div>'+
+    ''+
     '<dialog id="reader" aria-label="竞品页面逐段解读"><div class="reader-bar"><div class="reader-brands" role="group" aria-label="切换竞品">'+readerPages.map(p=>'<button data-switch="'+p.key+'" style="--tone:'+p.color+'">'+p.name+'</button>').join('')+
     '</div><div class="reader-options"><select id="readerSection" aria-label="跳到当前品牌的指定模块"></select><button id="rawMode" aria-pressed="false">只看原图</button><button class="quick-matrix" data-overview>横向总结</button><button data-close aria-label="关闭长图">×</button></div></div>'+
     '<div class="reader-line" aria-hidden="true"><i></i></div><div id="readerViewport" tabindex="0" aria-label="上下滚动查看长图与模块标注">'+readerPages.map(sheet).join('')+'</div></dialog></section>';
@@ -305,7 +298,7 @@ function setupMarket(){
     if(!page||dlg.open&&profile===page)return;
     if(dlg.open)remember();
     else positions.clear();
-    if(current)current.hidden=true;
+    if(current){current.hidden=true;current.querySelector('[aria-current]')?.removeAttribute('aria-current')}
     profile=page;
     current=dlg.querySelector('[data-profile="'+key+'"]');
     current.hidden=false;

@@ -72,10 +72,10 @@ const viewButton=(target,t,key,raw=false)=>'<button class="review-link" '+target
 const picture=(arr,caption)=>'<button class="shot localized" '+targetAttr(arr)+' aria-label="查看新版'+escapeText(caption)+'">'+artboard(...arr)+'</button>';
 // Present each problem and its matching design response on the same line.
 const priorities=[
-  ['内容','申请流程分四步讲，还款异常却藏在催款答疑里。','首页列了提前还款，没单列“已经还钱，余额没变”。','把还款、放款和登录问题放到帮助中心首屏。','首项直写“已还款，余额为什么没变”，下面保留人工联系入口。',[8,0],'看帮助中心'],
-  ['设计','首屏同时讲借款条件和用户口碑，主次不清。','额度、下载按钮、评分和满意度挤在同一屏。','首屏突出额度和下载，把评分和评价往后放。','右侧换成手持 App 的画面。评分、下载量和用户短评独立成段。',[1,0],'看首屏顺序'],
-  ['信息披露','写了“灵活分期”，却看不到每期要还多少钱。','分期介绍没用同一笔借款列出各期日期、金额和合计。','用日历展示首期还款日和金额，确认前提醒核对总额。','目前只画了第一期。要算清这笔账，还需补齐后续各期和合计。',[1,4740],'看分期示例'],
-  ['品牌与公司','想核实 ALA 的登记信息，首页没说该搜哪家公司。','运营公司全称写在公司问答里，和首页的安全说明分开了。','把 ALA、运营公司全称和登记查询入口放在同一处。','可复制公司名称去查登记，媒体报道和评价另列。',[1,7772],'看公司登记']
+  ['内容','已还款却没更新，首页问答没有直接入口。','站内已有说明，收在“还款后仍收到催款消息”的答疑里。','帮助中心首屏直接列出还款、放款和登录问题。','首项直写“已还款，余额为什么没变”，下面保留人工联系入口。',[8,0],'看帮助中心'],
+  ['设计','首屏同时展示申请入口和多组口碑数据。','额度旁同时列下载量、评分和满意度，申请条件要继续往下找。','首屏突出额度和下载，把评分和评价往后放。','下载量和评分移到下一屏，用户评价放在公司登记和媒体报道之后。',[1,0],'看首屏顺序'],
+  ['信息披露','写了“灵活分期”，却看不到每期要还多少钱。','分期介绍没用同一笔借款列出各期日期、金额和合计。','新增首期还款日和金额示例，申请步骤提醒核对总额。','尚缺同一笔借款后续各期的日期、金额与合计。仅看首期，无法比较不同期限的总成本。',[1,4740],'看分期示例'],
+  ['品牌与公司','想核实 ALA 的登记信息，首页没说该搜哪家公司。','运营公司全称写在公司问答里，和首页的安全说明分开了。','把 ALA、运营公司全称和登记查询入口放在同一处。','用户可复制 Quantum Wealth Solutions 查询登记。媒体报道与评价单列，方便区分信息来源。',[1,7772],'看公司登记']
 ];
 function problemPairs(){
   return '<div id="priorities" class="issue-map"><div class="issue-heading"><h3>'+field('issue-title','现网的四个问题')+'</h3><h3>'+field('response-title','新版做了哪些调整')+'</h3></div>'+
@@ -111,25 +111,25 @@ function designColumn([id,kind,task,points,dest,link]){
   const name=pages[id-1][0],article=[5,6].includes(dest[0]),key='page-note-'+id+'-';
   return '<article class="ala-topic" id="design-'+id+'"><div class="topic-name">'+field('page-'+(id-1),name,'h4')+field(key+'kind',kind,'small')+'</div>'+
     field('mission-'+(id-1),task,'h5')+'<ul>'+points.map((txt,i)=>'<li>'+field(key+i,txt)+'</li>').join('')+'</ul>'+
-    picture([id,0,id===2||id===4?1240:1570],name)+
+    picture([id,0,Math.min(pages[id-1][1],3940)],name)+
     '<div class="page-extra">'+viewButton([id,0],'整页设计稿')+
     viewButton(dest,link,article?'page-'+(dest[0]-1):null)+'</div>'+
     (article?field('mission-'+(dest[0]-1),id===3?'详情示例 · 一周预算':'详情示例 · 授权公告','small'):'')+'</article>';
 }
 function galleryOverview(){
-  return '<div id="gallery">'+label('gallery-title','七个页面分别解决什么问题','本轮 8 张设计稿含两张文章详情，催收沿用前期专题')+
+  return '<div id="gallery">'+label('gallery-title','七类页面及主要改动','本轮 8 张设计稿含两张文章详情，催收沿用前期专题')+
     '<div class="ala-pages">'+pageNotes.slice(0,4).map(designColumn).join('')+'</div>'+
     '<div class="ala-pages extra-pages">'+pageNotes.slice(4).map(designColumn).join('')+collectionExample()+'</div>'+
     '<small class="gallery-note">'+field('gallery-note','催收专题展示前期方案节选，可打开西语演示。它与本轮设计稿分开交付，实际发布状态待核。')+'</small></div>';
 }
 let html=renderMarket();
 html+='<section id="ala">'+chapter('02','ALA 官网改版','现网快照与设计稿　 /　 2026.12.28')+
- field('ala-head','借款前能查公司，还款后能找答案','h2')+
- field('ala-lead','新版保留额度和下载，把公司登记放在媒体报道之前，把还款异常的处理入口放到帮助中心首屏。','p')+
+ field('ala-head','ALA 官网改版，补齐借款前后的关键信息','h2')+
+ field('ala-lead','新版保留额度和下载入口，把公司登记前移，单列还款异常。当前设计仍缺一笔完整的分期账单示例。','p')+
  problemPairs()+
  '<div class="langbar"><div><b>新版设计稿</b><small>中西文为评审建议，原稿保留原文</small></div>'+langButtons()+'</div>'+
  galleryOverview()+
- '<div class="ala-shortcuts"><a href="#scope">对照现网和新版 ↓</a><a href="#journey">逐段看首页 ↓</a><a href="#check">上线前待核对 ↓</a></div><div id="scope">'+label('range','从六个用户问题看新旧差别','点击问题定位到对应画面')+
+ '<details id="appendix"><summary>查看现网对照、上线核对项与验证方法</summary><div class="ala-shortcuts"><a href="#scope">对照现网和新版 ↓</a><a href="#journey">逐段看首页 ↓</a><a href="#check">上线前待核对 ↓</a></div><div id="scope">'+label('range','从六个用户问题看新旧差别','点击问题定位到对应画面')+
  compare('scope',scope).replace(/<th><span data-key="scope-([1-6])-0">([^<]*)<\/span><\/th>/g,(_,i,t)=>'<th><a '+(i<=2?'data-walk-link="'+(i-1)+'" ':'')+'href="#'+['journey','journey','trust','trust','support','content'][i-1]+'">'+field('scope-'+i+'-0',t)+' ↓</a></th>')+
  field('scope-footnote','现网栏只记录本次核对到的内容。右栏描述设计稿，尚未验证按钮是否接通、用户是否找得到。','small')+'</div>';
 html+='<div id="insights"><div class="insights">'+insights.map(([a,b,c],i)=>'<article>'+field('insight-k'+i,a,'b')+field('insight-h'+i,b,'h4')+field('insight-p'+i,c,'p')+'</article>').join('')+'</div>'+
@@ -157,5 +157,5 @@ html+='<div id="launch">'+label('launch-h','首页先上线，前提是点进去
  '<div id="measure">'+field('end-title','改版是否有用，先看用户能不能独立完成任务','h3')+
  field('end','补齐账单示例后，请新用户说出总额和首期还款日，再独立查到运营公司。让老用户找出还款未更新时的下一步。新旧版使用同一组任务，记录完成率和卡住的位置。','p')+
  field('measure-limit','下载点击还要按设备和流量来源分开看。投放活动会改变来访人群，单看点击量无法判断改版效果。','p')+
- '<div class="sources">'+ext(ala,'ALA 现网 ↗')+ext(ref.company,'运营主体 ↗')+ext(ref.help,'还款答疑 ↗')+ext(marketProfiles.find(p=>p.key==='tala').proof[3],'Tala 还款指引 ↗')+'</div></div>'+renderDesignViewer()+'</section>';
+ '<div class="sources">'+ext(ala,'ALA 现网 ↗')+ext(ref.company,'运营主体 ↗')+ext(ref.help,'还款答疑 ↗')+ext(marketProfiles.find(p=>p.key==='tala').proof[3],'Tala 还款指引 ↗')+'</div></div></details>'+renderDesignViewer()+'</section>';
 $('#report').innerHTML=html;
