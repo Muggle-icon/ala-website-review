@@ -1,0 +1,4 @@
+title: ALA 官网改版汇报
+baseurl: /ala-website-review
+url: https://muggle-icon.github.io
+exclude: [README.md, AGENTS.md, test, scripts]

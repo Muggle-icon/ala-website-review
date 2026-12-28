@@ -1,0 +1,1 @@
+后续所有汇报更新均使用 Muggle-icon/ala-website-review 的 main 分支，GitHub Pages 从根目录发布到 https://muggle-icon.github.io/ala-website-review/ 。用户明确要求前不得更换仓库或链接。每次更新先同步远端，检查 revisions 和当前线上文字，保留其他人的修改与历史。只改汇报项目，勿覆盖官网或其他 Demo。保留 2026-12-28 快照原件。提交前检查公开内容，切勿提交密钥、私密草稿及设计源包。
