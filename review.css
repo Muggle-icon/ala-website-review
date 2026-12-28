@@ -346,3 +346,94 @@
 #reader .sheet-heading h3{flex:1 1 22em}
 #reader .sheet-heading a{white-space:normal;text-align:left}
 #paths .brand-point span,.page-points li span{text-wrap:pretty}
+
+/* Natural-height points. A column only reserves space for its own content. */
+#paths .brand-strip,#paths .topic-view{grid-template-rows:auto auto;row-gap:.8em}
+#paths :is(.brand-column,.topic-cell){grid-row:span 2;grid-template-rows:subgrid}
+#paths .brand-head{margin:0}
+#paths .brand-strip{padding-block:1.05em 1.1em}
+#paths .topic-view{padding-block:.7em 0;border-bottom:none;row-gap:1.1em}
+#paths .page-heading{padding-top:1em}
+#lengthView{font-size:1em}
+#lengthView[aria-pressed=true]{color:var(--blue)}
+.point-list{font-size:clamp(13px,.96vw,17px);line-height:1.56;color:#2b3646;min-width:0;white-space:normal}
+.point-list ul{list-style:none;display:grid;gap:.58em;padding:0;margin:0}
+.point-list li{position:relative;padding-left:.9em;min-width:0}
+.point-list li:before{content:'';position:absolute;top:.65em;left:0;background:#8b97a8;width:.28em;height:.28em;border-radius:50%}
+.point-list [data-item]{display:block;min-width:0;text-wrap:pretty;white-space:pre-wrap;overflow-wrap:anywhere}
+.point-list button{display:none}
+.writing .point-list li{padding-right:1.7em}
+.writing .point-list button{display:inline-flex}
+.writing [data-item]{min-height:1.55em;white-space:pre-wrap}
+.writing [data-item]:empty:before{content:'输入观点';pointer-events:none;color:#8390a3}
+.writing .point-list [data-remove]{position:absolute;right:0;top:0;font:400 18px/1 Arial;width:1.2em;height:1.2em;color:#737f92}
+.writing .point-list [data-remove]:hover{background:#fff1ee;color:#ba3135}
+.writing .point-list [data-add]{margin-top:.6em;color:var(--blue);font-size:.93em;padding:.22em .35em}
+.writing .point-list [data-add]:hover{background:#f1f5ff}
+#paths .full-scroll{grid-column:1;grid-row:2;align-self:start;width:100%;min-width:0}
+#paths .full-scroll .cover{display:block;width:100%;margin:0;aspect-ratio:auto;overflow:hidden;border-radius:0;cursor:zoom-in}
+.full-scroll .cover img{display:block;width:100%;height:auto}
+#paths .full-scroll .open-cue{top:8px;bottom:auto}
+#paths .compact-shots .full-scroll{max-height:clamp(340px,68dvh,900px);overflow-y:auto;scrollbar-width:none;overscroll-behavior:auto;position:relative}
+#paths .compact-shots .full-scroll::-webkit-scrollbar{display:none}
+#paths .compact-shots .full-scroll:after{position:absolute;content:"";pointer-events:none;right:2px;top:0;width:4px;height:var(--size,0);transform:translateY(var(--pos,0));border-radius:3px;background:#1d294960;box-shadow:0 0 0 1px #fff7}
+#paths .compact-shots .full-scroll:is(:hover,:focus-within):after{background:#1d2949ab}
+@media(forced-colors:active){#paths .compact-shots .full-scroll{scrollbar-width:auto}}
+@media print{#paths .compact-shots .full-scroll:after{display:none}}
+#paths .compact-shots .full-scroll:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+#paths .compact-shots .full-scroll .cover:focus-visible{outline:0}
+.support-materials{margin:1em 1.65em;border-top:1px solid var(--line)}
+.support-materials summary{padding:.9em 0;cursor:pointer;color:#294373}
+#captures .support-materials .capture-group{margin:0}
+#captures .support-materials .bench-notes{display:block}
+#captures .support-materials .bench-notes summary{padding-top:.5em}
+#matrix{padding-top:1.55em;margin-top:2em;border-top:1px solid #b7c1cf}
+#matrix>.label{margin:0 0 .7em}
+#matrix .five-matrix tbody tr:nth-last-child(2) td{font-weight:550;color:#1b2434}
+#market-limits{font-size:.89em;color:#4d5c70;margin-top:1.1em}
+#market-limits summary{cursor:pointer;display:list-item;width:fit-content}
+#market-limits :is(p,small){font-size:1em;padding-top:.4em}
+#reader .jump>span:first-child{color:inherit;font-size:1em;min-width:0}
+#reader .jump.conclude>span:first-child{display:none}
+#reader .jump[aria-current]{font-weight:650}
+#reader .jump{padding-left:0}
+#reader .label-line{margin-bottom:.5em}
+#ala>.chapter{margin-bottom:.5em}
+.balance,.delta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:3em}
+.balance{margin:1.2em 0 2.5em;padding-top:1.1em;border-top:1px solid #253549}
+.balance h3,.delta h4{font-size:1.05em;margin-bottom:.7em;letter-spacing:0}
+.balance .point-list,.delta p{font-size:clamp(14px,1.06vw,18px);line-height:1.65}
+.balance>div+div,.delta>div+div{position:relative}
+.balance>div+div:before,.delta>div+div:before{content:'';position:absolute;left:-1.5em;top:0;bottom:0;width:1px;background:var(--line)}
+#demo,#priorities,#balance{scroll-margin-top:0}
+.demo-line{display:flex;justify-content:space-between;gap:.75em;align-items:center;margin-bottom:1.05em}
+.demo-line h3{font-size:clamp(21px,1.6vw,30px)}
+.demo-line a{color:#43577a;font-weight:500;font-size:.88em}
+.demo-tabs{border-block:1px solid #b6c0cd;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.demo-tabs button{padding:.77em .4em;font-size:.97em;line-height:1.45;color:#384253;font-weight:550;position:relative}
+.demo-tabs button:hover{background:#f5f8fc}
+.demo-tabs [aria-selected=true]{color:var(--blue);font-weight:650}
+.demo-tabs [aria-selected=true]:after{content:'';position:absolute;bottom:-1px;height:2px;background:currentColor;left:12%;right:12%}
+.delta{padding-block:1.3em 1.45em}
+.delta h4{font-size:.97em;margin-bottom:.42em}
+.delta>div+div h4{color:var(--blue)}
+.delta p{margin:0}
+.demo-stage{width:100%;background:#f8faff;outline:1px solid #dae1ec}
+#live-demo{display:block;border:0;width:100%;height:clamp(510px,79dvh,1080px);background:white}
+#appendix>p{font-size:.9em}
+#appendix #design-issues{margin-top:1.1em}
+#appendix .waypoints button>span:first-child{font:inherit;margin:0}
+@media(max-width:750px){
+ .balance,.delta{grid-template-columns:minmax(0,1fr);row-gap:1.15em}
+ .balance>div+div:before,.delta>div+div:before{display:none}
+ .balance{margin-bottom:1.8em}
+ .balance h3,.delta h4{margin-bottom:.36em}
+ .demo-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .demo-tabs button{font-size:.91em;min-height:42px}
+ .delta{padding-block:1.1em}
+ #live-demo{height:73dvh}
+ #paths .point-list{font-size:14px}
+ .support-materials{margin:1em}
+ .writing .point-list [data-remove]{font-size:20px}
+}
+@media print{#paths .compact-shots .full-scroll{overflow:visible;max-height:none}#lengthView,.point-list button{display:none!important}}

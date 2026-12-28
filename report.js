@@ -8,7 +8,7 @@ const pointer='<svg viewBox="0 0 24 24"><path d="M8 8l13 5-6 2-2 6zM3 3l2 2m4-4v
 const shot=(file,alt,full=file,hot=false)=>'<button class="shot" data-src="images/'+full+'" aria-label="放大查看 '+escapeText(alt)+'"><img src="images/'+file+'" alt="'+escapeText(alt)+'" loading="'+(hot?'eager':'lazy')+'"></button>';
 const compare=(id,arr)=>'<div class="scroll" role="region" tabindex="0" aria-label="对比表"><table class="'+id+'">'+arr.map((row,i)=>'<tr>'+row.map((t,j)=>{let tag=i&&j?'td':'th';return '<'+tag+'>'+(i===0&&j&&id==='mx'?'<i></i>':'')+field(id+'-'+i+'-'+j,t)+'</'+tag+'>'}).join('')+'</tr>').join('')+'</table></div>';
 const label=(id,title,note='')=>'<div class="row label">'+field(id,title,'h3')+(note?field(id+'-note',note,'small'):'')+'</div>';
-const chapter=(n,name,date)=>'<div class="row chapter"><b>'+n+'<em></em>'+field('part-'+n,name)+'</b><small>'+field('date-'+n,date)+'</small></div>';
+const chapter=(n,name,date)=>'<div class="row chapter"><b>'+field('part-'+n,name)+'</b><small>'+field('date-'+n,date)+'</small></div>';
 const ala='https://www.alaprestamo.com/';
 const ref={
  company:ala+'article/que-empresa-opera-ala',
@@ -78,10 +78,10 @@ const priorities=[
   ['品牌与公司','想核实 ALA 的登记信息，首页没说该搜哪家公司。','运营公司全称写在公司问答里，和首页的安全说明分开了。','把 ALA、运营公司全称和登记查询入口放在同一处。','用户可复制 Quantum Wealth Solutions 查询登记。媒体报道与评价单列，方便区分信息来源。',[1,7772],'看公司登记']
 ];
 function problemPairs(){
-  return '<div id="priorities" class="issue-map"><div class="issue-heading"><h3>'+field('issue-title','现网的四个问题')+'</h3><h3>'+field('response-title','新版做了哪些调整')+'</h3></div>'+
+  return '<div id="design-issues" class="issue-map"><div class="issue-heading"><h3>'+field('issue-title','现网问题')+'</h3><h3>'+field('response-title','设计稿调整')+'</h3></div>'+
     priorities.map(([theme,a,b,c,d,dest,name],i)=>{
       const line='priority-'+i+'-';
-      return '<article class="issue-line"><div class="issue-id"><span>'+ordinal(i)+'</span>'+field(line+'theme',theme,'b')+'</div>'+
+      return '<article class="issue-line"><div class="issue-id">'+field(line+'theme',theme,'b')+'</div>'+
         '<div class="issue-side"><small>现网问题</small>'+field(line+'observation',a,'h4')+field(line+'context',b,'p')+'</div>'+
         '<div class="issue-side response"><small>新版调整</small>'+field(line+'change',c,'h4')+field(line+'detail',d,'p')+viewButton(dest,name)+'</div></article>';
     }).join('')+'</div>';
@@ -123,27 +123,29 @@ function galleryOverview(){
     '<small class="gallery-note">'+field('gallery-note','催收专题展示前期方案节选，可打开西语演示。它与本轮设计稿分开交付，实际发布状态待核。')+'</small></div>';
 }
 let html=renderMarket();
-html+='<section id="ala">'+chapter('02','ALA 官网改版','现网快照与设计稿　 /　 2026.12.28')+
- field('ala-head','ALA 官网改版，补齐借款前后的关键信息','h2')+
- field('ala-lead','新版保留额度和下载入口，把公司登记前移，单列还款异常。当前设计仍缺一笔完整的分期账单示例。','p')+
+html+='<section id="ala">'+chapter('02','ALA 官网改版','墨西哥　 /　 2026.12.28')+
+ field('ala-head','ALA 现网优势与不足','h2')+
+ overview()+demoPanel()+
+ '<details id="appendix"><summary>设计原稿、现网对照与上线核对</summary>'+
+ field('ala-lead','以下为设计评审时的原稿与对照记录。当前演示内容以页面上方的新版官网 Demo 为准。','p')+
  problemPairs()+
- '<div class="langbar"><div><b>新版设计稿</b><small>中西文为评审建议，原稿保留原文</small></div>'+langButtons()+'</div>'+
+ '<div class="langbar"><div><b>设计稿存档</b><small>中文与西语为评审文案，原稿保留原文</small></div>'+langButtons()+'</div>'+
  galleryOverview()+
- '<details id="appendix"><summary>查看现网对照、上线核对项与验证方法</summary><div class="ala-shortcuts"><a href="#scope">对照现网和新版 ↓</a><a href="#journey">逐段看首页 ↓</a><a href="#check">上线前待核对 ↓</a></div><div id="scope">'+label('range','从六个用户问题看新旧差别','点击问题定位到对应画面')+
+ '<div class="ala-shortcuts"><a href="#scope">对照现网和新版 ↓</a><a href="#journey">逐段看首页 ↓</a><a href="#check">上线前待核对 ↓</a></div><div id="scope">'+label('range','从六个用户问题看新旧差别','点击问题定位到对应画面')+
  compare('scope',scope).replace(/<th><span data-key="scope-([1-6])-0">([^<]*)<\/span><\/th>/g,(_,i,t)=>'<th><a '+(i<=2?'data-walk-link="'+(i-1)+'" ':'')+'href="#'+['journey','journey','trust','trust','support','content'][i-1]+'">'+field('scope-'+i+'-0',t)+' ↓</a></th>')+
  field('scope-footnote','现网栏只记录本次核对到的内容。右栏描述设计稿，尚未验证按钮是否接通、用户是否找得到。','small')+'</div>';
 html+='<div id="insights"><div class="insights">'+insights.map(([a,b,c],i)=>'<article>'+field('insight-k'+i,a,'b')+field('insight-h'+i,b,'h4')+field('insight-p'+i,c,'p')+'</article>').join('')+'</div>'+
  field('research-base','5 月本地访谈中，有人提到借款条件看不清，也有人质疑评价的真实性。上面三项是结合访谈和页面提出的评审问题，先后顺序不代表用户需求占比。','small')+'</div>';
 
 html+='<div id="journey"><div class="journey-head">'+field('walk-title','沿着首页，查看五处关键改动','h3')+viewButton([1,0],'查看完整首页')+'</div>'+
- '<div class="waypoints" role="group" aria-label="选择首页区域">'+walk.map(([n],i)=>'<button aria-pressed="'+(i===0)+'" aria-controls="walk-'+i+'" data-step="'+i+'"><span>0'+(i+1)+'</span>'+field('walk-tab'+i,n)+'</button>').join('')+'</div>'+
+ '<div class="waypoints" role="group" aria-label="选择首页区域">'+walk.map(([n],i)=>'<button aria-pressed="'+(i===0)+'" aria-controls="walk-'+i+'" data-step="'+i+'">'+field('walk-tab'+i,n)+'</button>').join('')+'</div>'+
  '<div class="frames">'+walk.map(([n,title,cap,desc,choice,from,to,link,name],i)=>'<div id="walk-'+i+'" class="walkshow" '+(i?'hidden':'')+'><figure>'+picture([1,from,to],cap)+field('walk-cap'+i,cap,'figcaption')+'</figure><div class="walkcopy">'+field('walk-h'+i,title,'h4')+field('walk-main'+i,desc,'p')+field('walk-why'+i,choice,'p')+viewButton(link,name)+'</div></div>').join('')+'</div></div>';
 const caseStudy='<div class="case-study">'+field('payment-title','已经还了款，下一步该查什么','h4')+
  [['Tala 帮助文章','超过 24 小时仍未显示，文章提醒不要重复付款。准备交易号、金额和时间，再通过表单或邮件联系。',marketProfiles.find(p=>p.key==='tala').proof[3],'查看 Tala 原文'],
  ['ALA 已有答疑','催款答疑写明通常约 2 小时更新。超过 24 小时未收到确认，或已入账仍收到催款通知，可提交凭证联系核查。',ref.help,'查看 ALA 原文'],
  ['ALA 新版建议','把现有答疑改成用户会搜的问题。先提醒核实状态、避免重复付款，再说明何时找客服。各渠道时限由支付和客服共同确认。',ref.delay,'查看防重复付款说明']].map(([a,b,url,n],i)=>'<div>'+field('payment-h'+i,a,'b')+field('payment-p'+i,b,'p')+ext(url,n+' ↗')+'</div>').join('')+'</div>';
 for(const [i,[key,group,title,desc,thought,old,before,now,after,url,link,more]] of changes.entries()){
- html+='<article id="'+key+'" class="change"><div class="row"><b>0'+(i+1)+'　'+field(key+'-group',group)+'</b>'+ext(url,link+' ↗')+'</div>'+field(key+'-title',title,'h3')+
+ html+='<article id="'+key+'" class="change"><div class="row"><b>'+field(key+'-group',group)+'</b>'+ext(url,link+' ↗')+'</div>'+field(key+'-title',title,'h3')+
  '<div class="pair">'+[old,now].map((f,j)=>'<figure><figcaption><b>'+(j?'新版':'现网')+'</b>'+field(key+'-cap'+j,j?after:before)+'</figcaption>'+(j?picture(now,after):shot(old,before))+'</figure>').join('')+
  '</div><div class="explain"><div><b>页面变化</b>'+field(key+'-desc',desc,'p')+'</div><div><b>评审建议</b>'+field(key+'-thought',thought,'p')+'</div></div><div class="more">'+more.map(([f,name],j)=>viewButton(f,name,key+'-more'+j)).join('')+'</div>'+(key==='support'?caseStudy:key==='apply'?'<div class="case-links">'+ext('https://www.baubap.com/preguntas-frecuentes','Baubap 额度与期限问答 ↗')+ext(ref.dates,'ALA 现网还款计划说明 ↗')+'</div>':'')+'</article>';
 }

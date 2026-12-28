@@ -1,14 +1,41 @@
 'use strict';
 (()=>{
 const repo='https://github.com/Muggle-icon/ala-website-review';
-const nodes=$$('[data-key]'), refs=Object.fromEntries(nodes.map(e=>[e.dataset.key,e])), snapshot=()=>Object.fromEntries(nodes.map(e=>[e.dataset.key,e.textContent]));
+const nodes=$$('[data-key]'), refs=Object.fromEntries(nodes.map(e=>[e.dataset.key,e]));
+const isList=el=>el?.classList.contains('point-list');
+const lists=nodes.filter(isList);
+const valueOf=el=>isList(el)?Array.from(el.querySelectorAll('[data-item]'),p=>p.textContent.trim()).filter(Boolean).join('\n'):el.textContent;
+const snapshot=()=>Object.fromEntries(nodes.map(e=>[e.dataset.key,valueOf(e)]));
+const legacy=new Map();
+for(const el of lists)el.dataset.legacy.split(' ').forEach((key,i)=>{if(key)legacy.set(key,[el.dataset.key,i])});
+function migrate(copy,parent){
+ const result={...copy};
+ for(const [key,[id,i]] of legacy){
+   if(copy[key]===undefined||copy[key]===parent[key]||copy[id]!==undefined)continue;
+   const lines=(result[id]??initial[id]).split('\n');
+   lines[i]=copy[key];result[id]=lines.filter(Boolean).join('\n');
+ }
+ return result;
+}
+function setEditable(el,on){
+ if(on)el.setAttribute('contenteditable','plaintext-only');else el.removeAttribute('contenteditable');
+}
+function renderList(group,value){
+ group.querySelector('ul').innerHTML=value?value.split('\n').filter(t=>t.trim()).map(pointRow).join(''):'';
+ for(const el of group.querySelectorAll('[data-item]'))setEditable(el,mode==='edit');
+}
 const initial=snapshot(), draftKey='ala-mx-review/draft-v1';
 let versions=[],live={...initial},working={...initial},undo=[],mode='read',timer,busy=false;
 let base='base',seen={},conflicts=[];
 function notify(message){const t=$('#toast');clearTimeout(timer);t.hidden=false;t.textContent=message;timer=setTimeout(()=>t.hidden=true,4900)}
 function show(title,content){$('#topic').textContent=title;$('#body').innerHTML=content;if(!$('#panel').open)$('#panel').showModal()}
 function close(){$('#panel').close()}
-function apply(doc){for(const [id,el] of Object.entries(refs))if(el.textContent!==doc[id])el.textContent=doc[id]}
+function apply(doc){
+ for(const [id,el] of Object.entries(refs)){
+   if(isList(el)){renderList(el,doc[id]);continue}
+   if(el.textContent!==doc[id])el.textContent=doc[id];
+ }
+}
 const diff=(a,b)=>Object.keys(b).filter(k=>Object.hasOwn(initial,k)&&a[k]!==b[k]);
 const fetchFile=async url=>{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('版本未同步');return r.text()};
 const dateText=key=>new Date(Number(key.slice(0,13))).toLocaleString('zh-CN',{hour12:false});
@@ -33,12 +60,15 @@ for(const v of docs){
 let next={...data},invalid=false;
 for(const entry of v.list){
 const {key,parent,lines}=entry;
-if(!Object.hasOwn(initial,key))continue;
-if((stamp[key]||'base')!==parent||!lines.join('').trim()){invalid=true;break}
-next[key]=lines.join('\n')
+const [id,index]=legacy.get(key)||[key,-1];
+if(!Object.hasOwn(initial,id))continue;
+if((stamp[key]||'base')!==parent||(!isList(refs[id])&&!lines.join('').trim())){invalid=true;break}
+if(index>=0){
+ const prior=next[id].split('\n');prior[index]=lines.join(' ');next[id]=prior.join('\n');
+}else next[id]=lines.join('\n');
 }
 if(invalid){rejects.push(v.name);continue}
-for(const e of v.list)if(Object.hasOwn(initial,e.key))stamp[e.key]=v.id;
+for(const e of v.list)if(Object.hasOwn(initial,e.key)||legacy.has(e.key))stamp[e.key]=v.id;
 data=next;history.push({name:dateText(v.id)+'　·　'+v.list.length+' 处修订',data})
 }
 return {data,stamp,history,rejects,id:selected.at(-1)||'base'};
@@ -51,8 +81,13 @@ $('#undo').disabled=!undo.length;$('#publish').disabled=!num||busy;
 }
 function switchMode(to){
 mode=to;
-for(const el of nodes){if(to==='edit')el.setAttribute('contenteditable','plaintext-only');else el.removeAttribute('contenteditable')}
+document.body.classList.toggle('writing',to==='edit');
+for(const el of nodes){
+ if(isList(el)){renderList(el,working[el.dataset.key]);continue}
+ setEditable(el,to==='edit');
+}
 $('#bar').hidden=to==='read';$('#edit span').textContent=to==='read'?'编辑文案':'结束编辑';
+$('#edit').setAttribute('aria-label',$('#edit span').textContent);
 $('#preview').textContent=to==='preview'?'继续编辑':'预览';
 document.documentElement.style.scrollPaddingTop=($('header').offsetHeight+20)+'px';mark();
 }
@@ -82,26 +117,114 @@ if(busy)return;busy=true;
 try{
 const now=await readAll();setLive(now);apply(live);working={...live};undo=[];let saved;
 try{saved=JSON.parse(localStorage.getItem(draftKey))}catch{}
+if(saved?.parent&&saved?.data){
+ saved.data=migrate(saved.data,saved.parent);
+ for(const el of lists)if(saved.parent[el.dataset.key]===undefined)saved.parent[el.dataset.key]=initial[el.dataset.key];
+}
 if(saved?.parent&&saved?.data&&diff(live,merge(saved.parent,saved.data,live).data).length){
 show('发现本机草稿','<p>继续上次的改稿，或从当前公开版本开始。</p><div class="row"><button id="discard">放弃草稿</button><button id="resume" class="primary">继续改稿</button></div>');
 $('#discard').onclick=()=>{close();switchMode('edit');persist()};$('#resume').onclick=()=>conflictFlow(saved.parent,saved.data);
-}else{switchMode('edit');persist();notify(conflicts.length?'有并发修订待核对，请查看历史版本。':'点击标题、表格或正文即可修改。草稿仅保存在本机。')}
+}else{switchMode('edit');persist();notify(conflicts.length?'有并发修订待核对，请查看历史版本。':'点击文字改稿，回车新增一条，点 × 删除。草稿仅存本机。')}
 }catch{notify('暂时无法读取线上版本，为防止覆盖改稿，请联网后重试。')}finally{busy=false;mark()}
 }
-function exit(){if(mode==='read')return;const ok=persist();if(!ok&&diff(live,working).length&&!confirm('浏览器无法保存草稿，确认退出并放弃修改？'))return;apply(live);switchMode('read');undo=[];if(diff(live,working).length)notify('已切回公开版本，本机草稿已保留。')}
+function exit(){if(mode==='read')return;const ok=persist();if(!ok&&diff(live,working).length&&!confirm('浏览器无法保存草稿，确认退出并放弃修改？'))return;const hadDraft=diff(live,working).length;working={...live};apply(live);switchMode('read');undo=[];if(hadDraft)notify('已切回公开版本，本机草稿已保留。')}
 $('#edit').onclick=()=>mode==='read'?openEditor():exit();$('#exit').onclick=exit;
 $('#preview').onclick=()=>switchMode(mode==='edit'?'preview':'edit');
 $('#save').onclick=()=>notify(persist()?'草稿已保存在此浏览器，发布后才会同步给其他人。':'此浏览器无法保存草稿。');
-$('#undo').onclick=()=>{if(undo.length){working=undo.pop();apply(working);mark();persist()}};
-let lastFocus='';
-$('#report').addEventListener('focusin',e=>{if(e.target.dataset.key)lastFocus=''});
-$('#report').addEventListener('input',e=>{
-const el=e.target.closest('[data-key]');if(!el||mode!=='edit')return;
-const k=el.dataset.key;if(lastFocus!==k){undo.push({...working});if(undo.length>150)undo.shift();lastFocus=k}
-working[k]=el.innerText.replaceAll('\r','').trimEnd();mark();persist();
+$('#undo').onclick=()=>{if(undo.length){lastFocus=null;working=undo.pop();apply(working);mark();persist()}};
+const report=$('#report');
+let lastFocus=null;
+function record(key,value,token){
+ if(working[key]===value)return;
+ if(lastFocus!==token){undo.push({...working});if(undo.length>150)undo.shift();lastFocus=token}
+ working[key]=value;mark();persist();
+}
+function placeCaret(el,offset=0){
+ el.focus();
+ const sel=window.getSelection();
+ if(sel&&el.firstChild)sel.collapse(el.firstChild,Math.min(offset,el.firstChild.length));
+}
+function insertRow(group,after,text=''){
+ const list=group.querySelector('ul');
+ if(after)after.insertAdjacentHTML('afterend',pointRow(text));else list.insertAdjacentHTML('beforeend',pointRow(text));
+ const el=(after?after.nextElementSibling:list.lastElementChild).querySelector('[data-item]');
+ setEditable(el,true);return el;
+}
+function removeRow(li,move){
+ const group=li.closest('.point-list');
+ const next=(li.nextElementSibling||li.previousElementSibling)?.querySelector('[data-item]');
+ li.remove();
+ record(group.dataset.key,valueOf(group),li);
+ if(move){if(next)placeCaret(next,next.textContent.length);else group.querySelector('[data-add]').focus()}
+}
+report.addEventListener('focusin',e=>{if(e.target.matches('[data-key],[data-item]'))lastFocus=null});
+report.addEventListener('input',e=>{
+ const group=e.target.closest('[data-key]');if(!group||mode!=='edit')return;
+ record(group.dataset.key,isList(group)?valueOf(group):group.innerText.replaceAll('\r','').trimEnd(),e.target);
 });
-$('#report').addEventListener('focusout',e=>{const el=e.target.closest('[data-key]');if(!el||mode!=='edit')return;const k=el.dataset.key;
-if(!working[k].trim()){working[k]=live[k];notify('文案不能为空，已恢复这一段。')}el.textContent=working[k];mark();persist()});
+report.addEventListener('focusout',e=>{
+ if(mode!=='edit')return;
+ const el=e.target;
+ if(el.matches('[data-item]')){
+   const li=el.closest('li');if(!li)return;
+   if(!el.textContent.trim()){
+     // Let the adjacent remove button receive its click before discarding an empty row.
+     requestAnimationFrame(()=>{if(li.isConnected&&!el.textContent.trim()&&!li.contains(document.activeElement))removeRow(li,false)});
+   }else el.textContent=el.textContent.trim();
+   return;
+ }
+ if(!el.matches('[data-key]')||isList(el))return;
+ const k=el.dataset.key;
+ if(!working[k].trim()){working[k]=live[k];notify('文案不能为空，已恢复这一段。')}
+ el.textContent=working[k];mark();persist();
+});
+report.addEventListener('click',e=>{
+ const btn=e.target.closest('[data-add],[data-remove]');
+ if(!btn||mode!=='edit')return;
+ const group=btn.closest('.point-list');
+ if(btn.hasAttribute('data-remove'))removeRow(btn.closest('li'),false);
+ else placeCaret(insertRow(group));
+});
+function splitPoint(el,parts){
+ const group=el.closest('.point-list'),selection=window.getSelection();
+ const range=selection.rangeCount?selection.getRangeAt(0):null;
+ let left=el.textContent,right='';
+ if(range&&el.contains(range.commonAncestorContainer)){
+   const head=document.createRange(),tail=document.createRange();
+   head.selectNodeContents(el);head.setEnd(range.startContainer,range.startOffset);
+   tail.selectNodeContents(el);tail.setStart(range.endContainer,range.endOffset);
+   left=head.toString();right=tail.toString();
+ }
+ el.textContent=left+parts[0];
+ let dest=el;
+ for(const t of parts.slice(1))dest=insertRow(group,dest.closest('li'),t);
+ const offset=dest.textContent.length;
+ dest.textContent+=right;
+ record(group.dataset.key,valueOf(group),parts);
+ placeCaret(dest,offset);
+}
+report.addEventListener('keydown',e=>{
+ if(mode!=='edit'||!e.target.matches('[data-item]')||e.isComposing||e.keyCode===229)return;
+ if(e.key==='Enter'){
+   e.preventDefault();
+   if(e.target.textContent.trim())splitPoint(e.target,['','']);
+ }else if(e.key==='Backspace'&&!e.target.textContent.trim()){
+   e.preventDefault();removeRow(e.target.closest('li'),true);
+ }
+});
+report.addEventListener('beforeinput',e=>{
+ if(mode==='edit'&&e.target.matches('[data-item]')&&!e.isComposing&&['insertParagraph','insertLineBreak'].includes(e.inputType)){
+  e.preventDefault();if(e.target.textContent.trim())splitPoint(e.target,['','']);
+ }
+});
+report.addEventListener('paste',e=>{
+ if(mode!=='edit'||!e.target.matches('[data-item]'))return;
+ const raw=e.clipboardData?.getData('text/plain');
+ if(raw&&/[\r\n]/.test(raw)){
+  e.preventDefault();const parts=raw.split(/\r?\n|\r/).map(s=>s.trim()).filter(Boolean);
+  if(parts.length)splitPoint(e.target,parts);
+ }
+});
 $('#history').onclick=()=>{
 show('已发布版本','<p>选取一个版本恢复到编辑区。再次发布后才会更新公开页面。</p>'+versions.map((v,i)=>'<button class="revision" data-number="'+i+'">'+escapeText(v.name)+(i===versions.length-1?'　·　当前':'')+'</button>').reverse().join('')+
 (conflicts.length?'<p>以下修订与前一版本冲突，未覆盖正文。请对照原文重新提交。</p>'+conflicts.map(f=>'<a target="_blank" rel="noreferrer" href="'+repo+'/blob/main/revisions/'+f+'">'+f+'</a>').join(''):'')+
@@ -118,7 +241,7 @@ const url=repo+'/new/main?'+params.toString();
 const short=url.length<=7000;
 if(oldObjectUrl)URL.revokeObjectURL(oldObjectUrl);oldObjectUrl=URL.createObjectURL(new Blob([note],{type:'text/plain;charset=utf-8'}));
 const alt='<p>下载修订文件，原名上传到已指定的文件夹。点击 GitHub 的 Commit changes 确认。</p><div class="row"><a download="'+name+'" href="'+oldObjectUrl+'">下载修订文件</a><a target="_blank" rel="noreferrer" href="'+repo+'/upload/main/revisions">前往上传 ↗</a></div>';
-show('发布 '+keys.length+' 处改动','<p>发布后所有访客都能看到。请使用有写入权限的 GitHub 账号确认。无需向本页提供账号或密钥。</p><div class="diff">'+keys.map(k=>'<div><small>'+escapeText(live[k])+'</small>'+escapeText(working[k])+'</div>').join('')+'</div>'+
+show('发布 '+keys.length+' 处改动','<p>发布后所有访客都能看到。请使用有写入权限的 GitHub 账号确认。无需向本页提供账号或密钥。</p><div class="diff">'+keys.map(k=>'<div><small>'+escapeText(live[k])+'</small>'+escapeText(working[k]||'（删除本组全部观点）')+'</div>').join('')+'</div>'+
 (short?'<div class="row"><a id="confirmGit" class="primary" target="_blank" rel="noreferrer" href="'+escapeText(url)+'">在 GitHub 确认发布 ↗</a><button id="copy">复制修订内容</button></div><p>新窗口会预填修订。确认文字齐全后，点击 Commit changes，直接提交到 main。若内容为空，可复制后粘贴。</p><details><summary>改用修订文件上传</summary>'+alt+'</details>':alt)+
 '<div class="row"><button id="checkLive">检查公开版本</button></div><small id="syncInfo">GitHub 部署需要一些时间。确认完成后，在此检查同步状态。</small>');
 if($('#copy'))$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(note);$('#copy').textContent='已复制'}catch{$('#syncInfo').textContent='剪贴板不可用，请改用修订文件上传。'}};
