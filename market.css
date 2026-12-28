@@ -116,7 +116,7 @@
 .five-matrix thead button>span:last-child{color:#8893a5;font-size:.82em}
 .five-matrix tbody td{vertical-align:top}
 .five-matrix td small{color:#5b687c;font-size:.86em;font-family:Arial,sans-serif;margin-bottom:.35em}
-.five-matrix tbody tr:nth-last-child(2) td{font-weight:600;color:#1b2434}
+.five-matrix tbody tr:nth-last-child(3) td{font-weight:550;color:#1b2434}
 .five-matrix tbody tr:last-child>*{background:#f1f5ff;color:#183d99;border-bottom-color:#c6d4ff}
 .decision{display:grid;grid-template-columns:15% 1fr;align-items:baseline;margin-top:2.25em;padding:1.65em 0 0;border-top:1px solid #adb9cf}
 .decision b{color:var(--blue);font-size:1.08em}.decision p:first-child{font-size:1.25em;line-height:1.54;font-weight:650;color:var(--ink)}.decision p+p{margin-top:.65em}
@@ -279,4 +279,35 @@
  .topic-view{padding-top:.45em}
  .page-points{gap:.36em}
  #view-home:not(.show-full) .topic-cell>.cover{margin-top:.2em}
+}
+
+/* Keep business observations, page evidence and the screenshot worklist distinct. */
+#paths .brand-point:nth-child(2){font-weight:620;color:var(--ink)}
+.page-heading>span{margin-right:auto;margin-left:1.3em;font-size:.93em;color:var(--gray)}
+.business-proof td div{display:flex;flex-wrap:wrap;gap:.26em .9em}
+.business-proof a{font-weight:520;color:var(--blue);font-size:.88em}
+.business-proof a:hover{text-decoration:underline}
+#captures{width:min(96vw,940px);max-height:92dvh;overflow-y:auto;overscroll-behavior:contain}
+#captures .capture-head{position:sticky;top:0;background:white}
+#captures .capture-group{grid-template-columns:9rem 1fr;padding:1em 0}
+.capture-group>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8em .7em;align-items:baseline}
+.capture-group a{flex-direction:row;align-items:baseline;justify-content:start;gap:.52em;font-size:.92em;text-align:left}
+.capture-group i{font:500 .83em/1.2 Arial;color:#6b7484}
+@media (max-width:920px){
+ .capture-group>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #captures .capture-group{grid-template-columns:8rem auto}
+}
+@media (max-width:660px){
+ .bench-lead .business-key{grid-column:1/-1;grid-row:2;justify-self:start;font-size:.95em}
+ .bench-lead b{grid-column:1;grid-row:1}
+ .bench-lead button{grid-column:2;grid-row:1}
+ .bench-lead a{grid-column:3;grid-row:1}
+ .bench-lead .bench-hint{grid-column:1/-1;grid-row:3}
+ .page-heading>span{display:none}
+ .topic-tabs:before{content:'圆圈数字为设有独立页面的品牌数';font-size:.82em;color:var(--gray);grid-column:1/-1;text-align:right;padding-right:.5em}
+ .capture-group>div{grid-template-columns:1fr;gap:.65em}
+ #captures .capture-group{grid-template-columns:minmax(5em,31%) 1fr;gap:.5em}
+ #captures .capture-group h4{font-size:.94em}
+ #captures .capture-head{padding:1em .88em}
+ #captures h3{font-size:1.15em}
 }

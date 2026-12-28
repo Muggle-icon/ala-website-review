@@ -2,34 +2,34 @@
 // Old table identifiers stay with their brand, even when the columns are reordered.
 const brandNotes={
   tala:{column:2,tag:'全球',points:[
-    '借款前能查还款期限和费用',
-    '解释按时还款与提额的关系',
-    '还款没入账时列出所需凭证',
-    '问题没解决可以提交工单'
+    "家庭应急和小生意周转",
+    "借款人可以选择还款期限",
+    "按时还款有机会提高额度",
+    "申请到还款都有自助答疑"
   ]},
   nu:{column:1,tag:'拉美',points:[
-    '信用卡和账户分开介绍',
-    '新用户填邮箱就能开始申请',
-    '持卡人能查商户和当月优惠',
-    '接到催收电话能查机构和人员'
+    "覆盖储蓄、消费和借款",
+    "信用卡免年费，储蓄有收益",
+    "用商户优惠鼓励日常刷卡",
+    "说明存款保障和防骗措施"
   ]},
   baubap:{column:'baubap',tag:'本土',points:[
-    '先打消没有信用记录的顾虑',
-    '解释如何用手机信息评估申请',
-    '按时还款、邀请朋友都有奖励',
-    '遇到威胁可在防骗页举报'
+    "没有信用记录也能申请",
+    "用手机数据评估借款申请",
+    "按时还款和推荐朋友有奖励",
+    "承诺不骚扰，也受理举报"
   ]},
   cred:{column:4,tag:'中资*',points:[
-    '圣诞活动直接引导下载',
-    '先看方案，再确认借款',
-    '另设邀请奖励，老客也有入口',
-    '用相似图标教人识别假应用'
+    "用分期缓解一次还清的压力",
+    "自选金额和期数，先看利息",
+    "结清可再申请，推荐有奖励",
+    "提醒客户在应用内核实优惠"
   ]},
   duxi:{column:3,tag:'中资*',points:[
-    '把安全和收费放在申请步骤前',
-    '申请前就能看到顾问服务时间',
-    '公司登记和防骗指南分开查',
-    '还款问答覆盖转账和门店缴费'
+    "线上借款也有专人答疑",
+    "借之前说明费用和还款条件",
+    "按时还款有机会提额降息",
+    "公开运营公司和登记信息"
   ]}
 };
 // A standalone topic page counts once. An article, PDF, embedded block or redirect
@@ -73,9 +73,9 @@ const topics=[
   }},
   {id:'press',name:'公司动态',entries:{
     tala:sitePage('https://talamobile.mx/press/','媒体报道',[
-      '先列出代表性报道，再按篇展示','标题旁写媒体名称和发布时间','点标题可直接读外部原文']),
-    nu:sitePage('https://nu.com/es/sala-de-prensa','集团新闻室',[
-      '集团新闻按日期排列，可查近期公告','媒体能直接下载标志、产品图和照片','页首给出采访联络邮箱']),
+      '用第三方报道介绍墨西哥借贷市场','当地小商家如何用贷款经营是其中一个选题','标明媒体和时间，可点开原报道']),
+    nu:sitePage('https://blog.nu.com.mx/nu-mexico-una-financeira-solida-y-regulada-acerca-de-nu/','墨西哥业务动态',[
+      '把墨西哥客户调研拆成几篇独立报道','分别讲谁在用、现金使用和储蓄习惯','调研数据来自客户自述，不能代替交易记录'],{aux:['https://blog.nu.com.mx/acerca-de-nu/prensa/','墨西哥媒体栏目']}),
     baubap:related('报道放在防骗页','https://www.baubap.com/sos','看报道出处',[
       '防骗页收录三篇外部报道','选题集中在问题借贷应用，未见独立新闻列表']),
     cred:related('大事记在公司介绍里','https://credmex.mx/about-us','看公司介绍',[
@@ -85,13 +85,13 @@ const topics=[
   }},
   {id:'about',name:'关于我们',entries:{
     tala:sitePage('https://talamobile.mx/nosotros/','公司与团队',[
-      '开头说明服务哪些难以获得信贷的人','再讲用手机数据评估申请的做法','最后交代为什么做这项业务、由谁来做']),
-    nu:sitePage('https://nu.com/es/sobre-nosotros','集团介绍',[
-      '先用视频和业务覆盖介绍集团','列出奖项、团队和不同市场','页面数字是集团口径，不能当作墨西哥用户数']),
+      '说明信用记录有限的人也能申请','介绍如何用手机数据评估申请','用团队和普惠金融目标交代业务背景']),
+    nu:sitePage('https://blog.nu.com.mx/nubank/','墨西哥银行转型专题',[
+      '介绍 Nu 在墨西哥如何成为银行','解释老客户的账户和用卡有什么变化','单列存款保护、信息安全和常见疑问'],{aux:['https://nubank.com.mx/gobierno-corporativo/','墨西哥公司治理']}),
     baubap:related('公司介绍在问答里','https://www.baubap.com/preguntas-frecuentes','查品牌问答',[
       '常见问题先介绍公司和服务','想看团队介绍要去招聘站，未核实独立的公司介绍页'],{aux:['https://careers.baubap.com/','看招聘站']}),
     cred:sitePage('https://credmex.mx/about-us','品牌介绍',[
-      '先讲做事原则，再展示运营数据','服务人数、最长借款期限和商店好评分开列','用大事记介绍品牌发展']),
+      '公布品牌做事原则和经营数据','服务人数、最长借款期限和商店好评分开列','用大事记介绍品牌发展']),
     duxi:sitePage('https://www.duxifinanzas.com/#/about','品牌故事',[
       '交代由哪家墨西哥公司推出 Duxi','用品牌视频和团队介绍补充公司背景'])
   }},

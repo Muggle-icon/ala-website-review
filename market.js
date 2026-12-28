@@ -45,28 +45,32 @@ function topicView(t,i){
   return '<div class="topic-view" id="view-'+t.id+'" role="tabpanel" tabindex="0" aria-labelledby="topic-'+t.id+'"'+(i?' hidden':'')+'>'+marketProfiles.map(b=>topicCell(t,b)).join('')+'</div>';
 }
 function captureList(){
-  const total=topics.reduce((sum,t)=>sum+missingCaptures(t).length,0);
-  const groups=topics.map(t=>{
-    const list=marketProfiles.filter(b=>missingCaptures(t).includes(t.entries[b.key]));
-    if(!list.length)return '';
-    return '<div class="capture-group"><h4>'+t.name+'<small>'+list.length+' 张</small></h4><div>'+list.map(b=>{
+  let total=0;
+  const groups=marketProfiles.map(b=>{
+    const marks=topics.filter(t=>missingCaptures(t).includes(t.entries[b.key]));
+    if(!marks.length)return '';
+    const name=b.name+(['tala','nu'].includes(b.key)?' México':'');
+    const links=marks.map(t=>{
       const e=t.entries[b.key];
-      return ext(e.url,'<b>'+b.name+'</b><span>'+e.label+' ↗</span>');
-    }).join('')+'</div></div>';
+      const index=ordinal(total++);
+      const title=t.id==='home'?'首页完整长图':e.label;
+      return '<a class="ext" rel="noreferrer" target="_blank" href="'+e.url+'" aria-label="'+index+' '+name+' · '+title+'"><i>'+index+'</i><span>'+title+' ↗</span></a>';
+    }).join('');
+    return '<div class="capture-group"><h4>'+name+'<small>'+marks.length+' 张</small></h4><div>'+links+'</div></div>';
   }).join('');
   return '<dialog id="captures" aria-labelledby="capture-title"><div class="row capture-head"><h3 id="capture-title">待补整页截图 · '+total+' 张</h3><button data-close aria-label="关闭清单">×</button></div>'+
-   '<p>点击名称打开对应原页。请用桌面端西语版，从页头截到页脚。每页一张长图，首屏会从中截取。</p>'+
-   groups+'<small>仅列已核实且缺整页图的页面。Nu 的新闻室和公司介绍来自集团西语站。已有局部图仍需补整页。</small></dialog>';
+   '<p>按品牌分组，点击蓝色页名直达墨西哥站。使用桌面端西语版，每页从页头截到页脚，可按编号传图。</p>'+
+   groups+'<small>Nu 的公司动态和品牌介绍取自墨西哥业务栏目及银行转型专题。Credmex 如显示英文，请切到 ES。长名录可分段截图，前后保留少量重叠。</small></dialog>';
 }
 function renderBench(){
   return '<div id="paths"><div class="bench-lead"><b>官网总结</b><div class="matrix-hint bench-hint" hidden>横滑查看五家 ↔</div>'+
-    '<span>圈内数字为设有独立页面的品牌数</span><button data-list>补图清单 ↗</button><a href="#matrix">横向总结 ↓</a></div>'+
+    '<span class="business-key">① 客户需求　② 产品特点　③ 老客经营　④ 服务与信任</span><button data-list>补图清单 ↗</button><a href="#matrix">横向总结 ↓</a></div>'+
     '<div class="bench-rail" role="region" aria-label="五家官网并排对照">'+
     '<div class="brand-strip">'+marketProfiles.map(brandColumn).join('')+'</div>'+
     '<div class="topic-tabs" role="tablist" aria-label="官网页面类型">'+topics.map(topicTab).join('')+'</div>'+
-    '<div class="page-heading"><b>页面特点</b><button id="lengthView" aria-controls="view-home" aria-pressed="false">并排看长图 ↓</button></div>'+topics.map(topicView).join('')+'</div>'+
-    '<div class="bench-notes"><small>'+field('market-standfirst','* 本土、中资等沿用项目分组，股权归属未逐家核验。首页按所给截图分析，Credmex 为圣诞版。')+'</small>'+
-    '<details><summary>计数说明</summary><p>每家在每类最多计一次。安全类含防诈、应急及监管保护专题，常见问题含帮助中心。公司动态含新闻室和媒体报道列表。Nu 有两项来自集团西语站。催收只计独立专题或机构名录。单篇问答、PDF 文件、其他页面内的段落、转到客服的入口均不计。缺图不影响计数。</p></details></div></div>'+captureList();
+    '<div class="page-heading"><b>页面特点</b><span>标签数字为设有独立页面的品牌数</span><button id="lengthView" aria-controls="view-home" aria-pressed="false">并排看长图 ↓</button></div>'+topics.map(topicView).join('')+'</div>'+
+    '<div class="bench-notes"><small>'+field('market-standfirst','全部取自墨西哥市场。全球、拉美等标签仅为品牌分组。* 中资沿用项目分类，股权未独立核实。Credmex 为圣诞版截图。')+'</small>'+
+    '<details><summary>计数说明</summary><p>每家在每类最多计一次。安全类含防诈、应急及监管保护专题，常见问题含帮助中心。公司动态含业务动态、新闻室和媒体报道列表。Nu 的公司动态取自墨西哥业务文章列表，关于我们取自当地银行转型专题。两者均为墨西哥站的独立栏目。催收只计独立专题或机构名录。单篇问答、PDF 文件、其他页面内的段落、转到客服的入口均不计。缺图不影响计数。</p></details></div></div>'+captureList();
 }
 function setupTopics(){
   const buttons=$$('.topic-tabs button'),rail=$('.bench-rail'),hint=$('.bench-hint');
@@ -116,10 +120,18 @@ function setupTopics(){
 }
 
 function fieldMatrix(){
-  const rows=[['首屏摘录','quote'],['首屏操作','action'],['页面顺序','order'],['信任信息','trust'],['后续服务','service'],['侧重判断','priority'],['ALA 可借鉴','lesson']];
+  const proof={
+    tala:[['信用成长计划','https://talamobile.mx/crece-con-tala/'],['帮助中心',topics[5].entries.tala.url]],
+    nu:[['用卡权益','https://nubank.com.mx/promociones/'],['银行转型',topics[4].entries.nu.url]],
+    baubap:[['申请与奖励',topics[0].entries.baubap.url],['客户保护',topics[1].entries.baubap.url]],
+    cred:[['试算与再借',topics[5].entries.cred.url],['邀请奖励',topics[0].entries.cred.url]],
+    duxi:[['运营公司',topics[4].entries.duxi.url],['借款服务',topics[5].entries.duxi.url]]
+  };
+  const evidence='<tr class="business-proof"><th scope="row">内容依据</th>'+marketProfiles.map(p=>'<td><div>'+proof[p.key].map(([title,url])=>ext(url,title+' ↗')).join('')+'</div></td>').join('')+'</tr>';
+  const rows=[['首屏摘录','quote'],['首屏操作','action'],['页面顺序','order'],['信任信息','trust'],['后续服务','service'],['业务侧重','priority'],['ALA 可借鉴','lesson']];
   return '<div class="matrix-hint" hidden>左右滑动表格，查看全部五家 <span aria-hidden="true">↔</span></div><div class="scroll" role="region" tabindex="0" aria-label="五家官网横向对照"><table id="comparison" class="five-matrix"><thead><tr><th scope="col">'+field('mx-0-0','对比维度')+'</th>'+
   marketProfiles.map((p,i)=>'<th scope="col"><button data-open-profile="'+p.key+'" aria-label="打开 '+p.name+' 首页解读"><i style="background:'+p.color+'"></i>'+field('mx-0-'+brandNotes[p.key].column,p.name)+'<span aria-hidden="true">↗</span></button></th>').join('')+'</tr></thead><tbody>'+
-  rows.map(([name,prop],i)=>'<tr><th scope="row">'+field('mx-'+(i+1)+'-0',name)+'</th>'+
+  rows.map(([name,prop],i)=>(prop==='lesson'?evidence:'')+'<tr><th scope="row">'+field('mx-'+(i+1)+'-0',name)+'</th>'+
     marketProfiles.map((p,j)=>'<td>'+(prop==='quote'?field(p.key+'-quote',p.quote,'small')+field('mx-1-'+brandNotes[p.key].column,p.translation):field('mx-'+(i+1)+'-'+brandNotes[p.key].column,p[prop]))+'</td>').join('')+'</tr>').join('')+
   '</tbody></table></div>';
 }
@@ -150,13 +162,13 @@ function sheet(p) {
     '</div></div></div>';
 }
 function renderMarket(){
-  return '<section id="market">'+chapter('01','竞品官网分析','墨西哥市场　 |　 2026.12.28')+
-    field('headline','五家官网对比：从申请借款到核实催收来电','h1')+
+  return '<section id="market">'+chapter('01','竞品官网分析','仅比较墨西哥站　 |　 2026.12.28')+
+    field('headline','五家金融官网如何吸引新客户、服务老客户','h1')+
     renderBench()+
-    '<div id="matrix">'+label('table-title','五家官网各有侧重，ALA 可以借鉴什么','点击品牌名回看首页标注')+'<button id="matrixRows" aria-expanded="false" aria-controls="comparison">展开 5 项首页细节 ↓</button>'+fieldMatrix()+
-    field('note','首屏文案与操作以截图为准。Baubap 首屏之后的顺序参考官网。侧重和建议为设计判断，页面顺序无法证明转化效果。','small')+'</div>'+
+    '<div id="matrix">'+label('table-title','ALA 应先讲清借款成本、谁在放款、遇到问题找谁','点击品牌名查看首页，蓝色链接直达墨西哥官网')+'<button id="matrixRows" aria-expanded="false" aria-controls="comparison">展开 5 项首页细节 ↓</button>'+fieldMatrix()+
+    field('note','官网内容能说明品牌强调什么。要判断哪个渠道带来更多新客、复借或更少投诉，还要对照实际业务数据。Baubap 首屏后的顺序依据官网整理。','small')+'</div>'+
     '<div class="decision"><b>'+field('market-verdict','ALA 的选择')+'</b><div>'+field('summary','ALA 保留额度和下载入口，让用户借款前能看懂条件、核实公司，遇到还款问题时能找到求助入口。','p')+
-    field('market-decision','先补齐一笔完整账单，再把“还款未到账”直接连到处理步骤。遇到可疑来电，用户还要能找到核验和投诉渠道。','p')+'</div></div>'+
+    field('market-decision','Nu 有存款和日常刷卡场景，ALA 更值得优先投入的是借款和还款服务。先统一官网、App 和客服对费用、时限和异常处理的说法，再用申请完成率和重复咨询率验证效果。','p')+'</div></div>'+
     '<div class="market-next"><a class="primary" href="#ala">对照 ALA 现网与新版 →</a></div>'+
     '<dialog id="reader" aria-label="竞品页面逐段解读"><div class="reader-bar"><div class="reader-brands" role="group" aria-label="切换竞品">'+readerPages.map(p=>'<button data-switch="'+p.key+'" style="--tone:'+p.color+'">'+p.name+'</button>').join('')+
     '</div><div class="reader-options"><select id="readerSection" aria-label="跳到当前品牌的指定模块"></select><button id="rawMode" aria-pressed="false">只看原图</button><button class="quick-matrix" data-overview>横向总结</button><button data-close aria-label="关闭长图">×</button></div></div>'+
