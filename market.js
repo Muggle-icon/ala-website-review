@@ -16,23 +16,26 @@ function topicCell(t,b){
   const e=t.entries[b.key],home=t.id==='home',key=pageKey(t.id,b.key);
   const p=readerPages.find(item=>item.key===key);
   const topicKey=home?b.key:b.key+'-'+t.id;
-  const title=field(topicKey+'-claim',e.feature,'h4');
-  const access=home?field(b.key+'-act',e.subtitle):e.verified?e.label:e.status;
+  const lines=e.points.map((line,i)=>'<li>'+field(topicKey+(i?'-detail-'+i:'-claim'),line)+'</li>').join('');
+  const note=home?field(b.key+'-act',e.subtitle):e.verified?e.label:e.status;
   const source=ext(e.url,(e.verified?'原页':e.label)+' ↗');
+  const extra=e.aux?ext(e.aux[0],e.aux[1]+' ↗'):'';
   let cover,foot;
   if(p){
     const label=p.partial?'查看'+p.partial+'标注':'查看长图与标注';
+    const original='<img alt="" class="compare-full" width="'+p.w+'" height="'+(p.h||2048)+'" src="images/'+(p.file||p.key+'-long.webp')+'">';
     cover='<button class="cover" data-open-profile="'+key+'" aria-label="'+b.name+' '+t.name+' · '+label+'">'+
-      cropInFlow(p,0,p.hero,true)+'<span class="open-cue"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></span></button>';
+      cropInFlow(p,0,p.hero,true)+(home?original:'')+'<span class="open-cue"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></span></button>';
     foot='<button class="open-text" data-open-profile="'+key+'">'+label+'<span>'+(p.partial?'待补长图':p.modules.length+' 段')+'</span></button>';
   }else if(e.verified){
-    cover='<a class="need-image" href="'+e.url+'" target="_blank" rel="noreferrer"><b>'+e.label+' ↗</b><span>'+new URL(e.url).hostname.replace(/^www\./,'')+'</span></a>';
-    foot='<div class="awaiting"><span>待补整页截图</span>'+(e.detail?'<button data-src="images/'+e.detail+'" data-label="'+b.name+' · '+e.detailLabel+'（局部）">看局部图</button>':'')+'</div>';
+    const action=e.detail?'<button class="sample-shot" data-src="images/'+e.detail+'" data-label="'+b.name+' · '+e.detailLabel+'（局部）" aria-label="放大'+b.name+e.detailLabel+'局部"><img alt="'+e.detailLabel+'" src="images/'+e.detail+'"><span>局部图 ↗</span></button>':'';
+    cover=action||'<a class="need-image" href="'+e.url+'" target="_blank" rel="noreferrer"><b>查看'+e.label+' ↗</b><span>'+new URL(e.url).hostname.replace(/^www\./,'')+'</span></a>';
+    foot='<div class="awaiting"><span>待补整页图</span>'+extra+'</div>';
   }else{
-    cover='<div class="not-counted"><b>'+e.status+'</b><span>未计入独立页面</span></div>';
-    foot='';
+    cover='<div class="not-counted"><b>未核实独立页面</b><span>本栏不计数</span></div>';
+    foot='<div class="awaiting">'+extra+'</div>';
   }
-  return '<article class="topic-cell" aria-label="'+b.name+' · '+t.name+'">'+title+'<div class="page-sub"><span>'+(e.verified?access:'相关内容')+'</span>'+source+'</div>'+cover+foot+'</article>';
+  return '<article class="topic-cell" aria-label="'+b.name+' · '+t.name+'"><ol class="page-points">'+lines+'</ol><div class="page-sub"><span>'+note+'</span>'+source+'</div>'+cover+foot+'</article>';
 }
 function topicTab(t,i){
   const total=topicEntries(t).filter(e=>e.verified).length;
@@ -56,14 +59,14 @@ function captureList(){
    groups+'<small>仅列已核实且缺整页图的页面。Nu 的新闻室和公司介绍来自集团西语站。已有局部图仍需补整页。</small></dialog>';
 }
 function renderBench(){
-  return '<div id="paths"><div class="bench-lead"><div class="matrix-hint bench-hint" hidden>横滑查看五家 ↔</div>'+
-    '<span>圈内数字表示已确认有该页面的品牌数</span><button data-list>补图清单 ↗</button><a href="#matrix">横向总结 ↓</a></div>'+
+  return '<div id="paths"><div class="bench-lead"><b>官网总结</b><div class="matrix-hint bench-hint" hidden>横滑查看五家 ↔</div>'+
+    '<span>圈内数字为设有独立页面的品牌数</span><button data-list>补图清单 ↗</button><a href="#matrix">横向总结 ↓</a></div>'+
     '<div class="bench-rail" role="region" aria-label="五家官网并排对照">'+
     '<div class="brand-strip">'+marketProfiles.map(brandColumn).join('')+'</div>'+
     '<div class="topic-tabs" role="tablist" aria-label="官网页面类型">'+topics.map(topicTab).join('')+'</div>'+
-    topics.map(topicView).join('')+'</div>'+
-    '<div class="bench-notes"><small>'+field('market-standfirst','对照采用截图所示版本。Tala 有多个首屏版本，Credmex 为圣诞版。地区标签沿用项目分组，不代表公司股权归属。')+'</small>'+
-    '<details><summary>计数说明</summary><p>每家在每类最多计一次。安全类含防诈、应急及监管保护专题，常见问题含帮助中心。公司动态含新闻室和媒体报道列表。Nu 有两项来自集团西语站。未核实的页面、嵌入其他页面的模块和跳转到客服的入口均不计。缺图不影响计数。</p></details></div></div>'+captureList();
+    '<div class="page-heading"><b>页面特点</b><button id="lengthView" aria-controls="view-home" aria-pressed="false">并排看长图 ↓</button></div>'+topics.map(topicView).join('')+'</div>'+
+    '<div class="bench-notes"><small>'+field('market-standfirst','* 本土、中资等沿用项目分组，股权归属未逐家核验。首页按所给截图分析，Credmex 为圣诞版。')+'</small>'+
+    '<details><summary>计数说明</summary><p>每家在每类最多计一次。安全类含防诈、应急及监管保护专题，常见问题含帮助中心。公司动态含新闻室和媒体报道列表。Nu 有两项来自集团西语站。催收只计独立专题或机构名录。单篇问答、PDF 文件、其他页面内的段落、转到客服的入口均不计。缺图不影响计数。</p></details></div></div>'+captureList();
 }
 function setupTopics(){
   const buttons=$$('.topic-tabs button'),rail=$('.bench-rail'),hint=$('.bench-hint');
@@ -74,7 +77,23 @@ function setupTopics(){
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(hintState).observe(rail);
   else window.addEventListener('resize',hintState);
   hintState();
+  const lengthView=$('#lengthView'),home=$('#view-home');
+  function setLength(flag){
+    home.classList.toggle('show-full',flag);
+    lengthView.setAttribute('aria-pressed',String(flag));
+    lengthView.textContent=flag?'收起长图 ↑':'并排看长图 ↓';
+  }
+  lengthView.onclick=()=>setLength(!home.classList.contains('show-full'));
+  const more=$('#matrixRows');
+  more.onclick=()=>{
+    const flag=more.getAttribute('aria-expanded')!=='true';
+    more.setAttribute('aria-expanded',String(flag));
+    more.textContent=flag?'收起首页细节 ↑':'展开 5 项首页细节 ↓';
+    $('#matrix').classList.toggle('details-on',flag);
+  };
   function select(i){
+    lengthView.hidden=i!==0;
+    if(i!==0)setLength(false);
     const left=rail.scrollLeft;
     buttons.forEach((b,j)=>{
       const on=i===j;
@@ -98,7 +117,7 @@ function setupTopics(){
 
 function fieldMatrix(){
   const rows=[['首屏摘录','quote'],['首屏操作','action'],['页面顺序','order'],['信任信息','trust'],['后续服务','service'],['侧重判断','priority'],['ALA 可借鉴','lesson']];
-  return '<div class="matrix-hint" hidden>左右滑动表格，查看全部五家 <span aria-hidden="true">↔</span></div><div class="scroll" role="region" tabindex="0" aria-label="五家官网横向对照"><table class="five-matrix"><thead><tr><th scope="col">'+field('mx-0-0','对比维度')+'</th>'+
+  return '<div class="matrix-hint" hidden>左右滑动表格，查看全部五家 <span aria-hidden="true">↔</span></div><div class="scroll" role="region" tabindex="0" aria-label="五家官网横向对照"><table id="comparison" class="five-matrix"><thead><tr><th scope="col">'+field('mx-0-0','对比维度')+'</th>'+
   marketProfiles.map((p,i)=>'<th scope="col"><button data-open-profile="'+p.key+'" aria-label="打开 '+p.name+' 首页解读"><i style="background:'+p.color+'"></i>'+field('mx-0-'+brandNotes[p.key].column,p.name)+'<span aria-hidden="true">↗</span></button></th>').join('')+'</tr></thead><tbody>'+
   rows.map(([name,prop],i)=>'<tr><th scope="row">'+field('mx-'+(i+1)+'-0',name)+'</th>'+
     marketProfiles.map((p,j)=>'<td>'+(prop==='quote'?field(p.key+'-quote',p.quote,'small')+field('mx-1-'+brandNotes[p.key].column,p.translation):field('mx-'+(i+1)+'-'+brandNotes[p.key].column,p[prop]))+'</td>').join('')+'</tr>').join('')+
@@ -132,12 +151,12 @@ function sheet(p) {
 }
 function renderMarket(){
   return '<section id="market">'+chapter('01','竞品官网分析','墨西哥市场　 |　 2026.12.28')+
-    field('headline','四家首屏引导下载，Nu 先请用户填邮箱','h1')+
+    field('headline','五家官网对比：从申请借款到核实催收来电','h1')+
     renderBench()+
-    '<div id="matrix">'+label('table-title','五家官网各有侧重，ALA 可以借鉴什么','点击品牌名回看首页标注')+fieldMatrix()+
+    '<div id="matrix">'+label('table-title','五家官网各有侧重，ALA 可以借鉴什么','点击品牌名回看首页标注')+'<button id="matrixRows" aria-expanded="false" aria-controls="comparison">展开 5 项首页细节 ↓</button>'+fieldMatrix()+
     field('note','首屏文案与操作以截图为准。Baubap 首屏之后的顺序参考官网。侧重和建议为设计判断，页面顺序无法证明转化效果。','small')+'</div>'+
     '<div class="decision"><b>'+field('market-verdict','ALA 的选择')+'</b><div>'+field('summary','ALA 保留额度和下载入口，让用户借款前能看懂条件、核实公司，遇到还款问题时能找到求助入口。','p')+
-    field('market-decision','建议先补两处。用一笔完整账单说明每期还多少、哪天还。再把现有还款答疑接到“我已还款，余额为什么没变”这个新入口。','p')+'</div></div>'+
+    field('market-decision','先补齐一笔完整账单，再把“还款未到账”直接连到处理步骤。遇到可疑来电，用户还要能找到核验和投诉渠道。','p')+'</div></div>'+
     '<div class="market-next"><a class="primary" href="#ala">对照 ALA 现网与新版 →</a></div>'+
     '<dialog id="reader" aria-label="竞品页面逐段解读"><div class="reader-bar"><div class="reader-brands" role="group" aria-label="切换竞品">'+readerPages.map(p=>'<button data-switch="'+p.key+'" style="--tone:'+p.color+'">'+p.name+'</button>').join('')+
     '</div><div class="reader-options"><select id="readerSection" aria-label="跳到当前品牌的指定模块"></select><button id="rawMode" aria-pressed="false">只看原图</button><button class="quick-matrix" data-overview>横向总结</button><button data-close aria-label="关闭长图">×</button></div></div>'+

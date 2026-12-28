@@ -75,7 +75,7 @@ function setupDesign(){
    $$('.board').forEach(scale);
  }).observe(copy,{childList:true,subtree:true,characterData:true});
  function setLang(code){
-   language=code;viewer.classList.toggle('is-original',code==='src');
+   language=code;$('#collectionDemo').dataset.view=code;viewer.classList.toggle('is-original',code==='src');
    for(const b of $$('[data-lang]'))b.setAttribute('aria-pressed',String(code===b.dataset.lang));
    $$('.board').forEach(scale);
    $('#viewHint').textContent=showCopy?'中文与墨西哥西语建议稿 · 可在编辑模式下修改':code==='src'?'12 月 28 日原稿 · 静态设计图':'文案预览 · 可点导航与示例文章，不办理业务';
