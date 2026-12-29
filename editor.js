@@ -2,6 +2,9 @@
 (()=>{
 // The service only accepts versioned text patches. No repository credentials.
 const api='https://script.google.com/macros/s/AKfycbzWwBwb1cWLmu2x7Tg48rSRcLD1I7FUAcJ9dD8VRsURY_K1XrHamx3UkTXEueQgAaU/exec';
+const secondary='https://ala-website-review.pages.dev/api/copy';
+let writeApi=api;
+const releaseVersion=121;
 const offline=location.protocol==='file:',cacheKey='ala-mx-review/published-v1';
 const nodes=$$('[data-key]'), refs=Object.fromEntries(nodes.map(e=>[e.dataset.key,e]));
 const listSelector='.point-list,.compare-list';
@@ -76,7 +79,7 @@ const diff=(a,b)=>Object.keys(b).filter(k=>Object.hasOwn(initial,k)&&a[k]!==b[k]
 const fetchFile=async url=>{
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
  try{
-  const r=await fetch(url,{cache:'no-store',signal:controller.signal});
+  const r=await fetch(url,{cache:'no-store',credentials:'omit',signal:controller.signal});
   if(!r.ok)throw Error('版本未同步');
   return await r.text();
  }finally{clearTimeout(timeout)}
@@ -128,12 +131,12 @@ function baseline(){
  if(!archive)archive=readArchive().catch(e=>{archive=null;throw e});
  return archive;
 }
-async function request(patch){
- const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
+async function request(patch,url=writeApi,controller=new AbortController()){
+ const timeout=setTimeout(()=>controller.abort(),20000);
  try{
   const options={credentials:'omit',cache:'no-store',signal:controller.signal};
   if(patch)Object.assign(options,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(patch)});
-  const response=await fetch(api,options);
+  const response=await fetch(url,options);
   if(!response.ok)throw Error('network');
   const value=await response.json();
   if(value.ok!==true)throw Error(value.code||'network');
@@ -145,7 +148,8 @@ function compose(seed,payload){
  if(!Number.isSafeInteger(version)||version<0||!Array.isArray(revisions)||version!==(revisions.at(-1)?.id??0))throw Error('data');
  let data=seed.data,history=seed.history.slice(),previous;
  for(const r of revisions){
-  if(!Number.isSafeInteger(r.id)||r.id<1||(previous!==undefined&&r.id!==previous+1)||!Number.isFinite(r.at))throw Error('data');
+  if(!Number.isSafeInteger(r.id)||r.id<1||(previous!==undefined&&r.id!==previous+1)||!Number.isFinite(r.at)||
+     !r.changes||typeof r.changes!=='object'||Array.isArray(r.changes)||!Object.keys(r.changes).length)throw Error('data');
   previous=r.id;
   const next={...data};
   let count=0;
@@ -161,12 +165,32 @@ function compose(seed,payload){
  }
  return {version,data,history,payload};
 }
+// Both routes reach one ledger. Race only reads, and only after a slow or
+// failed direct request. An invalid or stale reply cannot win the race.
+async function readOnline(){
+ const main=new AbortController(),backup=new AbortController();
+ let start,timer;
+ const delay=new Promise(resolve=>{start=resolve;timer=setTimeout(resolve,1500)});
+ async function read(url,controller){
+  const [seed,payload]=await Promise.all([baseline(),request(null,url,controller)]);
+  if(payload.version<Math.max(base,releaseVersion))throw Error('stale');
+  return {url,state:compose(seed,payload)};
+ }
+ const direct=read(api,main);
+ direct.catch(start);
+ try{
+  const winner=await Promise.any([direct,delay.then(()=>read(secondary,backup))]);
+  writeApi=winner.url;
+  return winner.state;
+ }finally{
+  clearTimeout(timer);
+  main.abort();
+  backup.abort();
+ }
+}
 async function readAll(){
- if(!reading)reading=Promise.all([baseline(),offline?{version:0,revisions:[]}:request()])
-  .then(([seed,payload])=>{
-   if(payload.version<base)throw Error('stale');
-   return compose(seed,payload);
-  }).finally(()=>{reading=null});
+ if(offline)return compose(await baseline(),{version:0,revisions:[]});
+ if(!reading)reading=readOnline().finally(()=>{reading=null});
  return reading;
 }
 function setLive(x,cached=false){
@@ -446,8 +470,13 @@ $('#publish').onclick=async()=>{
     published(result);return;
    }catch(error){
     if(error.message==='size'||error.message==='invalid')throw error;
+    // A write may have committed even if its response was lost. Verify by
+    // reading; only an explicit version conflict permits an automatic retry.
+    unsynced=true;
     const fresh=await readAll();
     if(fresh.version<=state.version)throw error;
+    if(keys.every(k=>fresh.data[k]===changes[k])){published(fresh);return}
+    if(error.message!=='conflict')throw error;
     state=fresh;
    }
   }
@@ -469,13 +498,34 @@ function revealCopy(){
 function restorePublished(){
  try{
   const saved=JSON.parse(localStorage.getItem(cacheKey));
-  if(!saved?.ok||!saved.version)return;
+  if(!saved?.ok||!saved.version||saved.version<releaseVersion)return;
   const seed={data:initial,history:[{name:'初始评审稿',data:initial}]};
   const cached=compose(seed,saved);
   setLive(cached,true);
   apply(live);
   revealCopy();
  }catch{} // Missing, disabled or damaged storage must not expose the template.
+}
+// Only ever display a verified release. A network failure cannot turn a
+// static fallback into a publishable base or supersede a newer live version.
+let release;
+function loadRelease(){
+ if(!release)release=fetchFile('./published.json').then(raw=>{
+   const item=JSON.parse(raw);
+   if(item.ok!==true || item.version!==releaseVersion || item.revisions.length!==1 ||
+      !item.revisions[0].checkpoint || !item.revisions[0].changes.headline)throw Error('checkpoint');
+   return compose({data:initial,history:[{name:'初始评审稿',data:initial}]},item);
+ }).catch(()=>{release=null;return null});
+ return release;
+}
+async function showRelease(){
+ if(base>=0||offline)return;
+ const cached=await loadRelease();
+ if(!cached||base>=0||mode!=='read'||busy)return;
+ setLive(cached,true);
+ apply(live);
+ revealCopy();
+ notify('暂时未能获取最新文案，正在显示已发布的第 '+base+' 版。');
 }
 async function sync(first=false){
  if(mode!=='read'||busy||(!first&&document.hidden)||$('#panel').open)return;
@@ -488,6 +538,10 @@ async function sync(first=false){
   revealCopy();
  }catch{
   if(mode!=='read'||busy)return;
+  if(base<0&&gate){
+   await showRelease();
+   if(base>=0||mode!=='read'||busy)return;
+  }
   const warn=!unsynced||first;
   unsynced=true;
   if(base<0&&gate){
@@ -506,6 +560,10 @@ else{
    return sync(true);
  };
  restorePublished();
+ if(base<0){
+   loadRelease();
+   setTimeout(showRelease,6000);
+ }
  setInterval(sync,45000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)return sync()});
  window.addEventListener('online',()=>sync());
