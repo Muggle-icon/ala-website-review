@@ -1,6 +1,7 @@
 'use strict';
 // The gallery is also the filtered view. Each image and each editable list
 // exists only once, so changing category never loses unpublished edits.
+const helpHeight=5249;
 const alaPages=[
  [1,'首页',16004,[
   '把借款额度和下载入口留在首屏，评分、下载量和用户评价移到后面。',
@@ -11,9 +12,9 @@ const alaPages=[
  [3,'博客',3024,[
   '按日常预算、金融知识和防诈分类，用户可以从自己的问题找文章。',
   '用发薪前只剩 700 比索、同利率借款总成本不同等例子，讲清预算和借款成本。']],
- [8,'常见问题',4556,[
-  '将还款后余额没变、获批未到账、收不到验证码三个问题放到首屏。',
-  '常见问题支持按主题查找。找不到答案时，可以直接用 WhatsApp 联系客服。']],
+ [8,'常见问题',helpHeight,[
+  '把 WhatsApp 咨询入口放在常见问题前面，用户可以直接联系客服。',
+  '常见问题分为六类，用户可展开查看答案、反馈是否有用，也可在下方查找客服电话和服务时间。']],
  [4,'公司动态',3760,[
   '单独发布公司公告和媒体报道，标明日期，保留新闻原文入口。',
   '把“墨西哥制造”标识授权和 UNAM 校园招聘写成独立新闻，说明 ALA 在当地做了什么。']],
@@ -24,8 +25,8 @@ const alaPages=[
   '把逾期前后会发生什么、暂时还不上时如何联系 ALA，整理成独立专题。',
   '先说明怎么核实来电身份，再列出还款未入账、遭遇威胁等情况需要保留的投诉凭证。']]
 ];
-// Work in the original 1920px coordinate system. Only the home proof contains
-// the current footer. The collection proof has an older one below y=3058.
+// Both the home and help proofs include their footer. The collection proof
+// has an older footer below y=3058. All source coordinates are 1920px wide.
 const homeHeight=alaPages.find(([id])=>id===1)[2],footerTop=14694;
 const footerHeight=homeHeight-footerTop,collectionEnd=3058;
 const blogHeight=alaPages.find(([id])=>id===3)[2]+footerHeight;
@@ -35,11 +36,11 @@ function proof(id,label,h,footer=false){
   '<span class="canvas" style="width:1920px;height:'+h+'px;top:0"><img decoding="async" alt="'+label+'设计稿" width="1920" height="'+h+'"><span class="layers" aria-hidden="true"></span></span></span>';
 }
 function artboard(id,label,h){
- return proof(id,label,h)+(id===1?'':proof(1,'ALA 页尾',homeHeight,true));
+ return proof(id,label,h)+(id===1||id===8?'':proof(1,'ALA 页尾',homeHeight,true));
 }
 function renderBoards(){
  const filters=[[0,'全部'],...alaPages].map(([id,label])=>
-  '<button type="button" aria-pressed="'+(id===0)+'" aria-controls="ala-sheets" data-category="'+id+'">'+label+'</button>').join('');
+  '<button type="button" id="ala-design-'+id+'" aria-pressed="'+(id===0)+'" aria-controls="ala-sheets" data-category="'+id+'">'+label+'</button>').join('');
  return '<div id="designs"><div class="ala-controls"><div class="ala-filters" role="group" aria-label="ALA 页面分类">'+filters+'</div>'+
   '<button type="button" id="alaLength" aria-pressed="true" aria-controls="ala-sheets">显示完整长图</button></div>'+
   '<div class="ala-boards compact" id="ala-sheets" style="--blog-ratio:1920/'+blogHeight+'">'+alaPages.map(([id,label,h,changes])=>
@@ -93,6 +94,7 @@ function setupDesign(){
  for(const btn of filters)btn.onclick=()=>{
    if(btn.getAttribute('aria-pressed')==='true')return;
    const active=btn.dataset.category,top=area.getBoundingClientRect().top;
+   if(location.hash.startsWith('#ala-design-'))history.replaceState(history.state,'','#'+btn.id);
    for(const b of filters)b.setAttribute('aria-pressed',String(b===btn));
    for(const s of sheets)s.hidden=active!=='0'&&s.dataset.sheet!==active;
    grid.classList.toggle('single',active!=='0');
@@ -132,15 +134,16 @@ function setupDesign(){
  }
  const observer=new ResizeObserver(entries=>entries.forEach(e=>scale(e.target)));
  // The small and large images share the exact same 1920-unit type layer.
- // Only an explicit request for the original should fetch the unmodified JPG.
+ // Only an explicit request for the original should fetch the full source.
  function loadArt(container,large,lang='zh'){
    for(const img of container.querySelectorAll('.canvas>img, .collection-art'))loadImage(img,large,lang);
  }
  function loadImage(img,large,lang){
    const board=img.closest('.board');
    const id=board?.dataset.page||'9';
-   const source=id==='9'?'images/ala-collection-zh.webp':'images/page-0'+id+'.jpg';
-   const asset=lang==='src'?source:'images/view-ala-'+id+'-'+lang+(large?'':'-sm')+'.webp';
+   const source=id==='9'?'images/ala-collection-zh.webp':'images/page-0'+id+(id==='8'?'.png':'.jpg');
+   const version=id==='8'?'?v=2':'';
+   const asset=lang==='src'?source:'images/view-ala-'+id+'-'+lang+(large?'':'-sm')+'.webp'+version;
    if(img.getAttribute('src')===asset)return;
    if(!large&&img.naturalWidth>=1500)return;
    if(board){

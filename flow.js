@@ -30,10 +30,14 @@ function unwind(fromHistory=false){
 function goSection(id){
  const fallback={scope:'balance',matrix:'ala',journey:'demo',trust:'balance',support:'balance',content:'balance',apply:'balance',check:'balance',launch:'balance',measure:'balance',insights:'balance',gallery:'designs',collectionDemo:'designs',appendix:'ala','design-issues':'balance'};
  id=fallback[id]||id;
- const target=document.getElementById(id);if(!target)return;
+ let target=document.getElementById(id);if(!target)return;
  if(target.tagName==='DIALOG'){openLayer(target);return}
  for(let parent=target.parentElement?.closest('details');parent;parent=parent.parentElement?.closest('details'))parent.open=true;
  if(location.hash!=='#'+id)history.pushState(null,'','#'+id);
+ if(target.matches('.ala-filters [data-category]')){
+   target.click();
+   target=$('#designs');
+ }
  if(target.matches('.topic-view')){
    document.getElementById(target.getAttribute('aria-labelledby')).click();
    scrollToTopics();
@@ -122,7 +126,7 @@ setupDemo();
 setupDesign();
 window.addEventListener('scroll',activeTab,{passive:true});activeTab();
 window.addEventListener('hashchange',()=>{
-  if(!layers.length&&location.hash.startsWith('#view-'))goSection(location.hash.slice(1));
+  if(!layers.length&&/^#(view-|ala-design-)/.test(location.hash))goSection(location.hash.slice(1));
 });
 const hash=location.hash.slice(1);
 if(hash==='captures'){

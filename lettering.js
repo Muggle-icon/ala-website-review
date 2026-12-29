@@ -89,6 +89,7 @@ function paintWords(board,lang){
    const node=document.createElement('span'),copy=document.createElement('span');
    node.className='ink';node.lang=lang==='es'?'es-MX':'zh-CN';
    node.style.cssText='left:'+x*S+'px;top:'+y*S+'px;width:'+w*S+'px;height:'+h*S+'px;color:'+(s.color||'#171b25')+';font-size:'+size*S+'px;font-weight:'+(s.weight||400)+';line-height:'+(s.lh||1.28)+';text-align:'+(s.align||'left')+';padding:0 '+(s.pad||0)*S+'px';
+   if(s.background)node.style.backgroundColor=s.background;
    copy.innerHTML=escapeText(label).replace(/\*([^*]+)\*/g,'<em>$1</em>').replaceAll('|','<i>.</i>');
    node.append(copy);words.push(node);
  }

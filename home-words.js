@@ -135,8 +135,13 @@ function homeWords({text,erase}){
  d(112,930,598,51,'需要时，打开 ALA|',38,{...white,...bold,...center});
  d(226,985,366,21,'下载应用，查看你可选择的借款方案',11.4,{...white,...center});
 
- // Legal block. Addresses, numbers and official company names stay in their native form.
- const footer=(x,y,w,h,label,size=6.6,style={})=>text(x,6345+y,w,h,label,size,{...white,color:'#d0d1d4',...style});
+ footerWords(text);
+}
+
+// The two complete proofs carry the same footer at different heights.
+function footerWords(text,offsetY=0){
+ const bold={weight:730,lh:1.15};
+ const footer=(x,y,w,h,label,size=6.6,style={})=>text(x,6345+y+offsetY,w,h,label,size,{mode:'light',color:'#d0d1d4',...style});
  [[67,'联系我们'],[304,'关于我们'],[554,'法律文件']].forEach(([x,t])=>footer(x,9,113,17,t,10.4,{...bold,color:'#fff'}));
  footer(67,31,184,20,'如需帮助，请拨打客服热线或发送电子邮件。');
  footer(79,55,51,12,'在线客服',6.3);

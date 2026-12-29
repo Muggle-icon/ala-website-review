@@ -3,6 +3,7 @@
 // pictograms, contact identifiers or regions which are already in Chinese.
 function pageWords(id,lang,api){
  const {text:t,feature}=api;
+ if(id===8)return helpWords(lang,t);
  const white={color:'#fff',mode:'light'},blue={color:'#173cff'},muted={color:'#484c58'};
  const center={align:'center'},bold={weight:700,lh:1.16},head={...bold,...white};
 
@@ -12,7 +13,7 @@ function pageWords(id,lang,api){
    if(id===7)t(66,1232,240,22,'Tres reglas contra el fraude',10,{...head});
    return;
  }
- const current={1:0,2:6,3:3,4:4,7:2,8:5}[id];
+ const current={1:0,2:6,3:3,4:4,7:2}[id];
  [[258,26,'首页'],[291,39,'监管信息'],[338,76,'科技与安全'],[422,20,'博客'],[445,37,'新闻中心'],[487,28,'帮助中心'],[521,39,'关于我们']].forEach(([x,w,str],i)=>
    t(x,14,w,12,str,7.6,{...center,...white,weight:current===i?700:450,lh:1.1}));
  function tabs(y,entries){
@@ -88,27 +89,44 @@ function pageWords(id,lang,api){
    more(1557);
    return;
  }
- if(id===8){
-   t(73,133,203,52,'帮助中心',39,head);
-   [['还款和余额','已经还款，为什么余额没变？'],['借款到账','贷款已获批，为什么还没到账？'],['登录验证码','收不到登录验证码怎么办？']].forEach(([tag,title],i)=>{
-     const x=[80,312,545][i];
-     t(x,310,163,17,tag,8.6,muted);
-     t(x,328,173,30,title,11.1,bold);
-   });
-   t(124,611,579,57,'没有找到答案？',38,{...center,...bold});
-   t(260,669,291,17,'告诉我们你遇到的问题，我们会帮你解决。',10.2,{...center,...muted});
-   t(354,707,113,17,'通过 WhatsApp 联系',8.5,{...white,...center});
-   t(65,920,346,56,'按*主题*查找|',38,bold);
-   tabs(998,[[75,73,'申请与放款'],[172,100,'还款与再次借款'],[296,52,'使用应用'],[374,135,'安全与防诈 (6)'],[534,45,'活动 (4)']]);
-   t(93,1047,603,24,'借款审批需要多长时间？',12.5,bold);
-   t(93,1072,641,47,'申请获批后，ALA 会立即处理转账。款项通常会在 5 分钟内到达你的银行账户，特殊情况下可能延迟。请确保申请时填写的银行账户信息正确，以免转账失败。若信息有误，我们会与你联系核实。',9.7,{...muted,lh:1.42});
-   t(119,1129,21,14,'有用',7.7,{...white,...center});
-   t(173,1129,29,14,'无用',7.7,{...blue,...center});
-   [1183,1245,1306,1368,1429].forEach((y,i)=>t(93,y,584,23,['借款什么时候到我的银行账户？','可以同时申请多笔借款吗？','怎样提高借款额度？'][Math.min(i,2)],12,bold));
-   contact(1642);
-   return;
- }
  if(id===7)securityWords(t,contact);
+}
+
+// The new proof uses a six-item navigation bar and includes its own footer.
+// Keep the positions in the PNG's native pixels, then use the common type layer.
+function helpWords(lang,text){
+ const unit=820/1920;
+ const put=(x,y,w,h,label,size,style)=>text(x*unit,y*unit,w*unit,h*unit,label,size*unit,style);
+ const white={mode:'light',color:'#fff'},blue={color:'#173cff'};
+ const center={align:'center'},heading={weight:700,lh:1.14,color:'#1e1f22'};
+ put(174,308,696,126,lang==='es'?'Ayuda de ALA':'ALA 帮助中心',94,{...heading,...white});
+ if(lang==='es')return;
+
+ [[655,72,'首页'],[733,184,'科技与安全'],[927,60,'博客'],[991,84,'新闻中心'],[1079,78,'帮助中心'],[1161,98,'关于我们']]
+   .forEach(([x,w,label],i)=>put(x,24,w,27,label,16,{...white,...center,background:'#173cff',mode:'none',weight:i===4?700:400}));
+
+ put(283,1034,1354,121,'没找到答案？',94,{...heading,...center});
+ put(669,1156,582,42,'告诉我们你遇到了什么问题，我们会帮你解决。',24,{...center,color:'#58595c'});
+ put(839,1250,242,43,'通过 WhatsApp 咨询',21,{...white,...center,weight:500});
+
+ put(159,1590,969,130,'常见*问题*|',94,heading);
+ [[174,97,'关于 ALA'],[322,179,'申请与放款'],[550,240,'还款与再次借款'],[838,133,'使用 App'],[1021,323,'安全与防诈（6）'],[1394,113,'活动（4）']]
+   .forEach(([x,w,label],i)=>put(x,1763,w,34,label,18,{...center,...(i===1?white:blue)}));
+
+ const question={weight:600,color:'#000'};
+ put(222,1882,1427,51,'贷款审批需要多长时间？',28,question);
+ put(222,1940,1481,98,'申请获批后，ALA 会立即安排转账。款项通常会在 5 分钟内到达你的银行账户，特殊情况下可能会延迟。\n请确认银行账户信息准确无误，以免转账出错。如果信息有误，我们会联系你核实。',20,{color:'#1e1f22',lh:1.5});
+ put(280,2071,40,34,'有用',18,{...white,...center});
+ put(412,2071,53,34,'没用',18,{...blue,...center});
+ // Repeated questions and the two phone numbers match the supplied proof.
+ ['贷款什么时候能到我的银行账户？','我可以同时申请多笔贷款吗？',...Array(3).fill('怎样提高贷款额度？')]
+   .forEach((label,i)=>put(222,2203+i*144,1430,52,label,28,question));
+
+ put(158,3234,550,290,'客户服务\n*渠道*|',94,heading);
+ put(158,3564,582,128,'你可以通过 ALA App 内的在线聊天联系我们。\n服务时间为周一至周日 9:00 至 18:00。',24,{lh:1.5,color:'#1e1f22'});
+ put(1113,3238,250,46,'客服热线',24,heading);
+ for(const y of [3339,3428])put(1114,y,123,31,'复制号码',18,{color:'#1e1f22'});
+ footerWords(text,(helpHeight-homeHeight)*unit);
 }
 
 function securityWords(t,contact){

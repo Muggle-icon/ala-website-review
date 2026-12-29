@@ -63,6 +63,7 @@
 .board .ink{background:transparent;white-space:pre-line;-webkit-text-size-adjust:none;word-break:normal}
 .board .ink em{font-style:normal;color:#173cff}
 .board .ink i{font-style:normal;color:#ff8067}
+.board[data-page="8"] .ink i{display:inline-block;overflow:hidden;width:.16em;height:.16em;border-radius:50%;margin-left:.05em;color:transparent;background:linear-gradient(135deg,#ffc61a,#ff5685)}
 .board .letter-mask,.board .photo-copy{position:absolute;display:block;pointer-events:none}
 .ala-boards.single .board{overflow:hidden}
 @supports not (grid-template-rows:subgrid){.ala-boards:not(.single) figure{display:block}}
