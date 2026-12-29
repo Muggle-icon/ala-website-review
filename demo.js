@@ -40,6 +40,7 @@ function demoPanel(){
 function setupDemo(){
  // Keep the same iframe mounted so the website retains its page, language and scroll.
  const panel=$('#demo'),button=$('#demo-full');
+ let previewTop=0;
  const native=()=>document.fullscreenElement===panel;
  const expanded=()=>panel.classList.contains('expanded');
  function update(on){
@@ -49,7 +50,18 @@ function setupDemo(){
    button.querySelector('span').textContent=on?'退出全屏':'全屏预览';
    button.querySelector('path').setAttribute('d',on?'M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3':'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6');
    if(!on)panel.parentElement.style.removeProperty('min-height');
-   if(closed)button.focus({preventScroll:true});
+   if(closed){
+     button.focus({preventScroll:true});
+     // Restore the preview relative to the viewport, even if full screen
+     // changed the width and reflowed the long boards above it.
+     const restore=()=>{
+       if(expanded())return;
+       const delta=panel.getBoundingClientRect().top-previewTop;
+       if(Math.abs(delta)>0.5)window.scrollBy({top:delta,behavior:'instant'});
+     };
+     restore();
+     requestAnimationFrame(()=>requestAnimationFrame(restore));
+   }
  }
  button.addEventListener('click',async()=>{
    if(expanded()){
@@ -58,6 +70,7 @@ function setupDemo(){
      return;
    }
    // Leave the original space in the report while the preview is taken out of flow.
+   previewTop=panel.getBoundingClientRect().top;
    panel.parentElement.style.minHeight=panel.offsetHeight+'px';
    if(document.fullscreenEnabled&&panel.requestFullscreen){
      try{await panel.requestFullscreen();update(native());return}
