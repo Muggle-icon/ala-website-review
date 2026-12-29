@@ -1,7 +1,7 @@
 'use strict';
 // Web previews use smaller, proportional copies. Annotations use full-resolution source coordinates.
 function marketImage(p,preview=false){
-  return 'images/view-'+p.id+(preview?'-sm':'')+'.webp';
+  return 'images/view-'+p.id+(preview?'-sm':'')+'.webp'+(p.imageVersion?'?v='+p.imageVersion:'');
 }
 function cropInFlow(p,top,bottom,cover=false){
   const h=p.h;
