@@ -15,11 +15,17 @@ function closeLayer(){
  if(history.state?.alaLayer===layer.dialog.id){closing=true;history.back()}
  else unwind();
 }
-function unwind(){
+function unwind(fromHistory=false){
  const layer=layers.pop();if(!layer)return;
+ const parent=layers.at(-1);
  layer.dialog.close();
- if(layer.trigger?.isConnected)layer.trigger.focus({preventScroll:true});
- scrollTo(layer.x,layer.y);
+ const restore=()=>{
+   if(layer.dialog.open||layers.at(-1)!==parent)return;
+   if(layer.trigger?.isConnected)layer.trigger.focus({preventScroll:true});
+   scrollTo(layer.x,layer.y);
+ };
+ // The browser can scroll back to the initial fragment after popstate.
+ if(fromHistory)requestAnimationFrame(restore);else restore();
 }
 function goSection(id){
  const fallback={scope:'balance',matrix:'ala',journey:'demo',trust:'balance',support:'balance',content:'balance',apply:'balance',check:'balance',launch:'balance',measure:'balance',insights:'balance',gallery:'designs',collectionDemo:'designs',appendix:'ala','design-issues':'balance'};
@@ -28,6 +34,11 @@ function goSection(id){
  if(target.tagName==='DIALOG'){openLayer(target);return}
  for(let parent=target.parentElement?.closest('details');parent;parent=parent.parentElement?.closest('details'))parent.open=true;
  if(location.hash!=='#'+id)history.pushState(null,'','#'+id);
+ if(target.matches('.topic-view')){
+   document.getElementById(target.getAttribute('aria-labelledby')).click();
+   scrollToTopics();
+   return;
+ }
  target.scrollIntoView({block:'start'});
  target.setAttribute('tabindex','-1');target.focus({preventScroll:true});
  activeTab();
@@ -40,7 +51,7 @@ function leaveFor(id){
 window.addEventListener('popstate',e=>{
  closing=false;
  const next=e.state?.alaLayer;
- if(layers.length&&layers.at(-1).dialog.id!==next)unwind();
+ if(layers.length&&layers.at(-1).dialog.id!==next)unwind(true);
  if(next&&!layers.some(l=>l.dialog.id===next)){
    const dialog=document.getElementById(next);
    if(dialog&&dialog.tagName==='DIALOG'){
@@ -110,9 +121,15 @@ setupMarket();
 setupDemo();
 setupDesign();
 window.addEventListener('scroll',activeTab,{passive:true});activeTab();
+window.addEventListener('hashchange',()=>{
+  if(!layers.length&&location.hash.startsWith('#view-'))goSection(location.hash.slice(1));
+});
 const hash=location.hash.slice(1);
 if(hash==='captures'){
   const anchor='paths';
   history.replaceState(null,'','#'+anchor);
   requestAnimationFrame(()=>{goSection(anchor);openLayer(document.getElementById(hash))});
-}else if(hash)requestAnimationFrame(()=>goSection(hash));
+}else if(hash){
+ // Wait for the browser's initial anchor scroll before aligning the sticky headings.
+ document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>goSection(hash)),{once:true});
+}

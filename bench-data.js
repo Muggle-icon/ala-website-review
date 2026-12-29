@@ -217,9 +217,8 @@ const topics=[
           "博客入口跳转至客服，未见可浏览的文章列表。"
         ],
         "url": "https://blog.baubap.com/",
-        "label": "核对跳转",
-        "verified": false,
-        "related": "baubap-contact"
+        "label": "博客入口（跳转至客服）",
+        "verified": false
       },
       "cred": {
         "url": "https://credmex.mx/blog",
@@ -242,8 +241,7 @@ const topics=[
         ],
         "url": "https://www.duxifinanzas.com/#/regulation",
         "label": "看安全页",
-        "verified": false,
-        "related": "duxi-safety"
+        "verified": false
       }
     }
   },
@@ -273,7 +271,7 @@ const topics=[
         "verified": true,
         "aux": [
           "https://blog.nu.com.mx/nu-mexico-una-financeira-solida-y-regulada-acerca-de-nu/",
-          "客户研究"
+          "Nu 墨西哥业务与监管"
         ],
         "image": "nu-press"
       },
@@ -282,9 +280,8 @@ const topics=[
           "防诈页引用外部媒体报道，没有独立的公司动态列表。"
         ],
         "url": "https://www.baubap.com/sos",
-        "label": "看报道出处",
-        "verified": false,
-        "related": "baubap-safety"
+        "label": "防诈与举报",
+        "verified": false
       },
       "cred": {
         "points": [
@@ -300,17 +297,15 @@ const topics=[
         "more": [
           "cred-blog",
           "cred-register"
-        ],
-        "related": "cred-blog"
+        ]
       },
       "duxi": {
         "points": [
           "官网有社区足球赞助专题，未见汇集多条动态的列表。"
         ],
         "url": "https://www.duxifinanzas.com/#/public-welfare",
-        "label": "看公益专题",
-        "verified": false,
-        "related": "duxi-community"
+        "label": "社区足球赞助",
+        "verified": false
       }
     }
   },
@@ -339,8 +334,7 @@ const topics=[
         "aux": [
           "https://blog.nu.com.mx/nubank/",
           "银行转型"
-        ],
-        "related": "nu-ethics"
+        ]
       },
       "baubap": {
         "url": "https://careers.baubap.com/",
@@ -399,7 +393,7 @@ const topics=[
         "verified": true,
         "aux": [
           "https://talamexico.zendesk.com/hc/es-mx/articles/49451023594644--Por-qu%C3%A9-no-se-refleja-mi-pago",
-          "看还款指引"
+          "还款未到账问答"
         ],
         "image": "tala-help"
       },
@@ -470,8 +464,7 @@ const topics=[
         ],
         "more": [
           "tala-help"
-        ],
-        "related": "tala-help"
+        ]
       },
       "nu": {
         "url": "https://nubank.com.mx/despachos-de-cobranza/",
@@ -494,8 +487,7 @@ const topics=[
         ],
         "url": "https://www.baubap.com/sos",
         "label": "看举报入口",
-        "verified": false,
-        "related": "baubap-safety"
+        "verified": false
       },
       "cred": {
         "points": [
@@ -506,8 +498,7 @@ const topics=[
         "verified": false,
         "more": [
           "cred-safety"
-        ],
-        "related": "cred-safety"
+        ]
       },
       "duxi": {
         "points": [
@@ -518,8 +509,7 @@ const topics=[
         "verified": false,
         "more": [
           "duxi-help"
-        ],
-        "related": "duxi-help"
+        ]
       }
     }
   }
@@ -529,11 +519,16 @@ const missingCaptures=topic=>topicEntries(topic).filter(e=>e.verified&&!e.image)
 // Keep the archived group screenshot out of the Mexico report and reader.
 const readerPages=Object.entries(pictures).filter(([id])=>id!=='nu-group').map(([id,c])=>{
   const b=marketProfiles.find(b=>b.key===c.brand);
-  const tab=topics.find(t=>t.entries[c.brand].image===id);
-  const primary=tab?.entries[c.brand].verified;
-  const topic=primary?tab.id:id.split('-')[1];
+  // A capture's own identity must not change if a comparison points to the wrong image.
+  const topic=id.slice(c.brand.length+1);
   const key=topic==='home'?c.brand:id;
   return {...c,id,key,name:b.name,color:b.color,topic,topicName:topic==='home'?'首页':c.name,proof:topic==='home'?b.proof:null};
 }).sort((a,b)=>marketProfiles.findIndex(p=>p.key===a.brand)-marketProfiles.findIndex(p=>p.key===b.brand));
 const getPage=id=>readerPages.find(p=>p.id===id);
-const pageKey=(topic,brand)=>getPage(topics.find(t=>t.id===topic)?.entries[brand].image)?.key;
+// Never substitute a supplemental capture or another brand's page in the comparison.
+function topicPage(topic,brand){
+  const entry=topic.entries[brand];
+  if(!entry?.verified||!entry.image)return;
+  const page=getPage(entry.image);
+  if(page?.brand===brand&&page.topic===topic.id&&page.url===entry.url)return page;
+}

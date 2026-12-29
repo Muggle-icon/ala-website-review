@@ -6,7 +6,7 @@
 .show-source .cn-grid{visibility:hidden}
 #paths .cover .open-cue{z-index:2}
 #paths .no-page{grid-row:2;grid-column:1;min-height:9em;padding:1.4em .85em;display:grid;place-content:center;justify-items:center;text-align:center;gap:.55em;color:#4f596a;background:#f5f7fa;border-block:1px solid var(--line)}
-.no-page strong{font-size:.96em;font-weight:600}.no-page button{font-size:.83em;color:#3f588a}
+.no-page strong{font-size:.96em;font-weight:600}
 #market>p{margin:.6em 0 1.4em;line-height:1.66;font-size:clamp(15px,1.09vw,19px);color:#384a63}
 #paths .brand-column .point-list li:first-child{font-weight:650;color:#151f34;padding-left:0;line-height:1.58;font-size:1.06em}
 #paths .brand-column .point-list li:first-child:before{display:none}

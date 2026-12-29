@@ -23,7 +23,7 @@ function brandHeader(p){
 }
 function brandColumn(p){
   const b=brandNotes[p.key];
-  const links=topics.filter(t=>t.entries[p.key].verified&&t.entries[p.key].image).map(t=>
+  const links=topics.filter(t=>topicPage(t,p.key)).map(t=>
     '<button type="button" data-jump-topic="'+t.id+'" aria-controls="view-'+t.id+'" aria-label="'+p.name+' · '+t.name+'">'+t.name+'</button>'
   ).join('');
   return '<article class="brand-column" id="profile-'+p.key+'" aria-labelledby="brand-'+p.key+'">'+
@@ -35,13 +35,15 @@ function imageButton(id,label){
   return '<button data-open-profile="'+p.key+'">'+(label||p.topicName)+'</button>';
 }
 function topicCell(t,b){
-  const e=t.entries[b.key],p=e.verified&&getPage(e.image),name=b.name+' · '+t.name;
+  const e=t.entries[b.key],p=topicPage(t,b.key),name=b.name+' · '+t.name;
   const old=t.id==='home'?b.key:b.key+'-'+t.id;
   const lines=pointList(b.key+'-'+t.id,name,e.points,e.points.map((_,i)=>old+(i?'-detail-'+i:'-claim')));
   const cover=p?'<div class="full-scroll"><button class="cover" data-open-profile="'+p.key+'" aria-label="'+b.name+' '+t.name+' · 查看长图与标注">'+
     '<img loading="lazy" decoding="async" alt="'+b.name+' '+p.topicName+'预览" width="'+p.w+'" height="'+p.h+'" data-photo="'+marketImage(p,true)+'">'+translationFrame(p.id)+
     '<span class="open-cue"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></span></button></div>':'';
-  return '<article class="topic-cell'+(p?' has-capture':'')+'" aria-label="'+name+'">'+lines+(p?cover:'<div class="no-page"><strong>无独立'+t.name+'页</strong><button data-open-profile="'+getPage(e.related).key+'">查看相关材料 ↗</button></div>')+'</article>';
+  const empty=e.verified?'暂无对应截图':'无独立'+t.name+'页';
+  return '<article class="topic-cell'+(p?' has-capture':'')+'" aria-label="'+name+'">'+lines+
+    (cover||'<div class="no-page"><strong>'+empty+'</strong></div>')+'</article>';
 }
 function topicTab(t,i){
   const total=topicEntries(t).filter(e=>e.verified).length;
@@ -51,7 +53,7 @@ function topicView(t,i){
   return '<div class="topic-view" id="view-'+t.id+'" role="tabpanel" tabindex="0" aria-labelledby="topic-'+t.id+'"'+(i?' hidden':'')+'>'+marketProfiles.map(b=>topicCell(t,b)).join('')+'</div>';
 }
 function captureList(){
-  const primary=topics.reduce((count,t)=>count+topicEntries(t).filter(e=>e.verified&&e.image).length,0);
+  const primary=topics.reduce((count,t)=>count+marketProfiles.filter(b=>topicPage(t,b.key)).length,0);
   const groups=marketProfiles.map(b=>{
     const pages=readerPages.filter(p=>p.brand===b.key);
     const links=pages.sort((p,q)=>Number(q.topic==='home')-Number(p.topic==='home')).map(p=>imageButton(p.id)).join('');
@@ -79,11 +81,15 @@ function showPhotos(parent){
     img.removeAttribute('data-photo');
   }
 }
+function scrollToTopics(){
+  const offset=$('header').getBoundingClientRect().height+$('.brand-dock').getBoundingClientRect().height;
+  window.scrollTo({top:window.scrollY+$('.topic-tabs').getBoundingClientRect().top-offset,behavior:'instant'});
+}
 function setupTopics(){
   const buttons=$$('.topic-tabs button'),rail=$('.bench-rail'),hint=$('.bench-hint');
   // The sticky row sits outside the horizontal scroller so it sticks to the
   // viewport. Both scrollers share the same five-column geometry.
-  const dock=$('.brand-dock'),tabs=$('.topic-tabs');
+  const dock=$('.brand-dock');
   function syncX(source,target){
     if(Math.abs(target.scrollLeft-source.scrollLeft)>.5)target.scrollLeft=source.scrollLeft;
   }
@@ -128,9 +134,11 @@ function setupTopics(){
   }
   lengthView.onclick=()=>setLength(!rail.classList.contains('compact-shots'));
   lengthView.setAttribute('aria-controls','view-home');
-  function select(i){
-    lengthView.hidden=!topicEntries(topics[i]).some(e=>e.image);
-    lengthView.setAttribute('aria-controls','view-'+topics[i].id);
+  function select(i,preferredColumn){
+    const panel=document.getElementById('view-'+topics[i].id);
+    const columns=Array.from(panel.querySelectorAll('.has-capture'));
+    lengthView.hidden=!columns.length;
+    lengthView.setAttribute('aria-controls',panel.id);
     const left=rail.scrollLeft;
     buttons.forEach((b,j)=>{
       const on=i===j;
@@ -138,40 +146,49 @@ function setupTopics(){
       b.setAttribute('aria-selected',String(on));
       document.getElementById(b.getAttribute('aria-controls')).hidden=!on;
     });
-    showPhotos(document.getElementById('view-'+topics[i].id));
+    showPhotos(panel);
     rail.scrollLeft=left;
-    buttons[i].focus({preventScroll:true});
+    // Keep the current columns unless they would show only missing pages.
+    const frame=rail.getBoundingClientRect();
+    const visible=column=>{
+      const rect=column.getBoundingClientRect();
+      return rect.left>=frame.left-1&&rect.right<=frame.right+1;
+    };
+    const target=preferredColumn||columns.find(visible)||columns[0];
+    if(target&&!visible(target))rail.scrollLeft+=target.getBoundingClientRect().left-frame.left;
+    syncX(rail,dock);
+    if(location.hash.startsWith('#view-')&&location.hash!=='#'+panel.id)
+      history.replaceState(history.state,'','#'+panel.id);
   }
   buttons.forEach((b,i)=>{
     b.onclick=()=>select(i);
     b.onkeydown=event=>{
       const n=buttons.length;
       const dest={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[event.key];
-      if(dest!==undefined){event.preventDefault();select(dest)}
+      if(dest!==undefined){
+        event.preventDefault();
+        select(dest);
+        buttons[dest].focus({preventScroll:true});
+      }
     };
   });
   for(const chip of $$('[data-jump-topic]')){
     chip.onclick=()=>{
       const i=buttons.findIndex(b=>b.dataset.topic===chip.dataset.jumpTopic);
-      select(i);
-      // Only pan when the originating column would otherwise be cut off.
-      const col=chip.closest('.brand-column').getBoundingClientRect();
-      const frame=rail.getBoundingClientRect();
-      if(col.left<frame.left-1||col.right>frame.right+1)rail.scrollLeft+=col.left-frame.left;
-      syncX(rail,dock);
-      const offset=$('header').getBoundingClientRect().height+dock.getBoundingClientRect().height;
-      window.scrollTo({top:window.scrollY+tabs.getBoundingClientRect().top-offset,behavior:'instant'});
+      select(i,chip.closest('.brand-column'));
+      buttons[i].focus({preventScroll:true});
+      scrollToTopics();
     };
   }
 }
 
 function sourcesByBrand(){
   const proof={
-    tala:[['借款条件',pictures['tala-loan'].url],['额度成长',pictures['tala-growth'].url],['推荐条件',pictures['tala-share'].url],['帮助中心',topics[5].entries.tala.url]],
-    nu:[['用卡权益','https://nubank.com.mx/promociones/'],['银行转型',topics[4].entries.nu.aux[0]],['催收名录',topics[6].entries.nu.url]],
-    baubap:[['贷款说明',pictures['baubap-loan'].url],['返现条款','https://www.baubap.com/va-de-vuelta-terminos-y-condiciones'],['推荐条件',pictures['baubap-share'].url],['客户保护',topics[1].entries.baubap.url]],
-    cred:[['申请与试算',topics[5].entries.cred.url],['邀请奖励',topics[0].entries.cred.url]],
-    duxi:[['运营公司',topics[4].entries.duxi.url],['借款服务',topics[5].entries.duxi.url],['登记资料',topics[1].entries.duxi.url]]
+    tala:[['借款条件',pictures['tala-loan'].url],['额度成长',pictures['tala-growth'].url],['推荐条件',pictures['tala-share'].url],['帮助中心',pictures['tala-help'].url]],
+    nu:[['用卡权益','https://nubank.com.mx/promociones/'],['催收名录',pictures['nu-collection'].url]],
+    baubap:[['贷款说明',pictures['baubap-loan'].url],['返现条款','https://www.baubap.com/va-de-vuelta-terminos-y-condiciones'],['推荐条件',pictures['baubap-share'].url]],
+    cred:[['借款与还款常见问题',pictures['cred-help'].url],['Credmex 首页',pictures['cred-home'].url]],
+    duxi:[['关于我们',pictures['duxi-about'].url]]
   };
   return marketProfiles.map(b=>{
     const urls=new Map(proof[b.key].map(([label,href])=>[href,label]));
