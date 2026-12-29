@@ -31,7 +31,15 @@ test('Mexico comparison links match the brand, topic, source and screenshot',()=
     assert.equal(page.url,entry.url);
     assert.ok(cell.includes('data-open-profile="'+page.key+'"'));
     for(const size of ['','-sm'])assert.ok(existsSync(file('images/view-'+id+size+'.webp')),id+size);
+    if(page.sourceFile)assert.ok(existsSync(file('images/'+page.sourceFile)),page.sourceFile);
   }
+});
+
+test('Nu About links to the Spanish group profile and retains the source image',()=>{
+  const page=topicPage(topics.find(t=>t.id==='about'),'nu');
+  assert.equal(page.url,'https://nu.com/es/sobre-nosotros');
+  assert.match(page.topicName,/集团/);
+  assert.equal(page.sourceFile,'view-nu-about-es.webp');
 });
 
 test('An incorrect capture cannot replace an independent company news page',()=>{

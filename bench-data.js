@@ -325,12 +325,15 @@ const topics=[
         "image": "tala-about"
       },
       "nu": {
-        "url": "https://nubank.com.mx/etica-y-compliance/",
+        "url": "https://nu.com/es/sobre-nosotros",
         "points": [
-          "墨西哥站有道德与合规说明，未找到独立的当地公司介绍页。"
+          "Nu 集团用客户和员工的故事介绍自己",
+          "开篇写明全球有 1.43 亿客户，再用团队照片和客户评价讲述 Nu 如何服务不同市场。",
+          "求职者能直接查看职位，想了解当地产品的客户可从页尾进入墨西哥官网。"
         ],
-        "label": "道德与合规",
-        "verified": false,
+        "label": "关于我们（Nu 集团）",
+        "image": "nu-about",
+        "verified": true,
         "aux": [
           "https://blog.nu.com.mx/nubank/",
           "银行转型"
@@ -516,8 +519,7 @@ const topics=[
 ];
 const topicEntries=topic=>marketProfiles.map(p=>topic.entries[p.key]);
 const missingCaptures=topic=>topicEntries(topic).filter(e=>e.verified&&!e.image);
-// Keep the archived group screenshot out of the Mexico report and reader.
-const readerPages=Object.entries(pictures).filter(([id])=>id!=='nu-group').map(([id,c])=>{
+const readerPages=Object.entries(pictures).map(([id,c])=>{
   const b=marketProfiles.find(b=>b.key===c.brand);
   // A capture's own identity must not change if a comparison points to the wrong image.
   const topic=id.slice(c.brand.length+1);

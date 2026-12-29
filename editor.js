@@ -8,13 +8,15 @@ const listSelector='.point-list,.compare-list';
 const isList=el=>el?.matches(listSelector);
 const isCompare=el=>el?.classList.contains('compare-list');
 const lists=nodes.filter(isList);
-// One revision per column. Keep the two lines for each title/detail pair together,
-// including empty fields. Soft line breaks inside a field are not row delimiters.
+// Shared revisions use LF between items (two fields per comparison row).
+// Reserve U+2028 for breaks inside an item and restore normal LF for editing.
 const cell=text=>text.trim().replace(/\r\n?|\n/g,'\u2028');
-const fields=li=>Array.from(li.querySelectorAll('[data-item]'),p=>cell(p.textContent));
+const displayText=text=>text.replaceAll('\u2028','\n');
+const itemValue=el=>cell(el.innerText);
+const fields=li=>Array.from(li.querySelectorAll('[data-item]'),itemValue);
 function valueOf(el){
  if(isCompare(el))return Array.from(el.querySelectorAll('li'),fields).filter(pair=>pair.some(Boolean)).flat().join('\n');
- if(isList(el))return Array.from(el.querySelectorAll('[data-item]'),p=>p.textContent.trim()).filter(Boolean).join('\n');
+ if(isList(el))return Array.from(el.querySelectorAll('[data-item]'),itemValue).filter(Boolean).join('\n');
  return el.textContent;
 }
 const snapshot=()=>Object.fromEntries(nodes.map(e=>[e.dataset.key,valueOf(e)]));
@@ -26,7 +28,7 @@ function migrate(copy,parent){
    if(copy[key]===undefined||copy[key]===parent[key]||copy[id]!==undefined)continue;
    const lines=(result[id]??initial[id]).split('\n');
    if(isCompare(refs[id])){lines[i]=cell(copy[key]);result[id]=lines.join('\n')}
-   else{lines[i]=copy[key];result[id]=lines.filter(Boolean).join('\n')}
+   else{lines[i]=cell(copy[key]);result[id]=lines.filter(Boolean).join('\n')}
  }
  return result;
 }
@@ -49,12 +51,13 @@ function layoutCompare(group){
  }
 }
 function renderList(group,value){
+ const lines=value?value.split('\n').map(displayText):[];
  if(isCompare(group)){
-   const lines=value?value.split('\n'):[],rows=[];
+   const rows=[];
    for(let i=0;i<lines.length;i+=2)rows.push(contrastRow(lines[i],lines[i+1]));
    group.querySelector('ol').innerHTML=rows.join('');
    layoutCompare(group);
- }else group.querySelector('ul').innerHTML=value?value.split('\n').filter(t=>t.trim()).map(pointRow).join(''):'';
+ }else group.querySelector('ul').innerHTML=lines.filter(t=>t.trim()).map(pointRow).join('');
  for(const el of group.querySelectorAll('[data-item]'))setEditable(el,mode==='edit');
 }
 const initial=snapshot(), draftKey='ala-mx-review/draft-v1';
@@ -226,7 +229,7 @@ function conflictFlow(parent,copy,fresh){
    return;
   }
   const key=collide.shift();
-  show('这段文字有两份修改','<small>已发布</small><p>'+escapeText(current[key])+'</p><small>你的改动</small><p>'+escapeText(copy[key])+'</p><div class="row"><button id="theirs">采用已发布版本</button><button class="primary" id="mine">保留我的修改</button></div>');
+  show('这段文字有两份修改','<small>已发布</small><p>'+escapeText(displayText(current[key]))+'</p><small>你的改动</small><p>'+escapeText(displayText(copy[key]))+'</p><div class="row"><button id="theirs">采用已发布版本</button><button class="primary" id="mine">保留我的修改</button></div>');
   $('#theirs').onclick=()=>{data[key]=current[key];choose()};
   $('#mine').onclick=choose;
  };
@@ -303,7 +306,7 @@ report.addEventListener('focusout',e=>{
    if(!fields(li).some(Boolean)){
      // Let the adjacent remove button receive its click before discarding an empty row.
      requestAnimationFrame(()=>{if(!busy&&mode==='edit'&&li.isConnected&&!fields(li).some(Boolean)&&!li.contains(document.activeElement))removeRow(li,false)});
-   }else el.textContent=cell(el.textContent);
+   }else el.textContent=displayText(itemValue(el));
    return;
  }
  if(!el.matches('[data-key]')||isList(el))return;
@@ -347,7 +350,8 @@ function nextItem(el){
 }
 report.addEventListener('keydown',e=>{
  if(mode!=='edit'||!e.target.matches('[data-item]')||e.isComposing||e.keyCode===229)return;
- if(e.key==='Enter'){
+ // Keep Shift+Enter native, including the caret and browser undo history.
+ if(e.key==='Enter'&&!e.shiftKey){
    e.preventDefault();
    nextItem(e.target);
  }else if(e.key==='Backspace'&&!e.target.textContent.trim()){
@@ -359,7 +363,7 @@ report.addEventListener('keydown',e=>{
  }
 });
 report.addEventListener('beforeinput',e=>{
- if(mode==='edit'&&e.target.matches('[data-item]')&&!e.isComposing&&['insertParagraph','insertLineBreak'].includes(e.inputType)){
+ if(mode==='edit'&&e.target.matches('[data-item]')&&!e.isComposing&&e.inputType==='insertParagraph'){
   e.preventDefault();nextItem(e.target);
  }
 });

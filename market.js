@@ -60,9 +60,9 @@ function captureList(){
     return '<div class="capture-group"><h4>'+b.name+'<small>'+pages.length+' 张</small></h4><div>'+links+'</div></div>';
   }).join('');
   return '<dialog id="captures" aria-labelledby="capture-title"><div class="row capture-head"><h3 id="capture-title">截图与官网来源</h3><button data-close aria-label="关闭清单">×</button></div>'+
-    '<p>墨西哥站共 '+readerPages.length+' 张，含 '+primary+' 张栏目长图和 '+(readerPages.length-primary)+' 张补充材料。点击可查看长图和官网来源。</p>'+groups+
-    '<details class="support-materials"><summary>官网链接与统计口径</summary>'+sourcesByBrand()+'<div class="bench-notes"><small>'+field('market-standfirst','范围为墨西哥官网与当地官方子站。品牌地区沿用项目分组，星号不代表股权核验。原截图采于 12 月 28 日，12 月 29 日补录 7 页并补全 Credmex 博客。页面数据和活动仅反映各自截图。')+'</small>'+
-    '<p>每家每类只计一个独立网页。Baubap「关于我们」采用其官方招聘站的公司介绍。安全类含防诈、应急及监管保护。公司动态须有新闻或媒体列表，催收须为专门网页或名录。单篇文章、问答、PDF、站内筛选和跳转至其他服务均不计。“无独立页”指本次未在公开入口及检索结果中找到对应独立页。</p><p>中文仅供评审，保留商标、专名、应用商店标识和部分插图内小字。Credmex 反诈和 Baubap 公司介绍使用提供的中文原图。其他页面可切回采集原图。</p></div></details></dialog>';
+    '<p>五家品牌共 '+readerPages.length+' 张，含 '+primary+' 张栏目长图和 '+(readerPages.length-primary)+' 张补充材料。点击可查看长图和官网来源。</p>'+groups+
+    '<details class="support-materials"><summary>官网链接与统计口径</summary>'+sourcesByBrand()+'<div class="bench-notes"><small>'+field('market-standfirst','对照以墨西哥官网与当地官方子站为主，Nu 的公司介绍取自集团西语官网。品牌地区沿用项目分组，星号不代表股权核验。原截图采于 12 月 28 日，12 月 29 日补录 7 页并补全 Credmex 博客。页面数据和活动仅反映各自截图。')+'</small>'+
+    '<p>每家每类只计一个独立网页。「关于我们」包含 Nu 集团介绍和 Baubap 官方招聘站的公司介绍。Nu 的全球客户数不计作墨西哥客户数。安全类含防诈、应急及监管保护。公司动态须有新闻或媒体列表，催收须为专门网页或名录。单篇文章、问答、PDF、站内筛选和跳转至其他服务均不计。“无独立页”指本次未在公开入口及检索结果中找到对应独立页。</p><p>中文仅供评审，保留商标、专名、应用商店标识和部分插图内小字。Credmex 反诈和 Baubap 公司介绍使用提供的中文原图。其他页面可切回采集原图。</p></div></details></dialog>';
 }
 function renderBench(){
   return '<div id="paths"><div class="bench-lead"><b>官网总结</b><div class="matrix-hint bench-hint" hidden>左右滑动对比五家</div>'+
@@ -185,7 +185,7 @@ function setupTopics(){
 function sourcesByBrand(){
   const proof={
     tala:[['借款条件',pictures['tala-loan'].url],['额度成长',pictures['tala-growth'].url],['推荐条件',pictures['tala-share'].url],['帮助中心',pictures['tala-help'].url]],
-    nu:[['用卡权益','https://nubank.com.mx/promociones/'],['催收名录',pictures['nu-collection'].url]],
+    nu:[['关于我们（集团官网）',pictures['nu-about'].url],['道德与合规',pictures['nu-ethics'].url],['用卡权益','https://nubank.com.mx/promociones/'],['催收名录',pictures['nu-collection'].url]],
     baubap:[['贷款说明',pictures['baubap-loan'].url],['返现条款','https://www.baubap.com/va-de-vuelta-terminos-y-condiciones'],['推荐条件',pictures['baubap-share'].url]],
     cred:[['借款与还款常见问题',pictures['cred-help'].url],['Credmex 首页',pictures['cred-home'].url]],
     duxi:[['关于我们',pictures['duxi-about'].url]]
@@ -240,6 +240,14 @@ function setupMarket(){
     dlg.classList.toggle('show-source',!on);
     langButton.textContent=on?'看原图':'看中文';
     langButton.setAttribute('aria-pressed',String(!on));
+    // Pretranslated images use the same language switch in both reader modes.
+    if(profile.sourceFile){
+      const src=on?marketImage(profile):'images/'+profile.sourceFile;
+      for(const img of current.querySelectorAll('.original img,.sliver img')){
+        if(img.hasAttribute('data-photo'))img.dataset.photo=src;
+        else if(img.getAttribute('src')!==src)img.src=src;
+      }
+    }
     if(on)refresh();
   }
   langButton.onclick=()=>translate(dlg.classList.contains('show-source'));
@@ -390,8 +398,8 @@ function setupMarket(){
     if(opening){dlg.classList.remove('large-cn');magnify.textContent='放大';magnify.setAttribute('aria-pressed','false')}
     mode(opening||original);
     if(opening)openLayer(dlg);
-    langButton.hidden=!translations[page.id]?.length;
-    if(opening||langButton.hidden)translate(true);else refresh();
+    langButton.hidden=!page.sourceFile&&!translations[page.id]?.length;
+    translate(opening||langButton.hidden||!dlg.classList.contains('show-source'));
     current.querySelector('aside').scrollTop=0;
     restore();
     viewport.focus({preventScroll:true});

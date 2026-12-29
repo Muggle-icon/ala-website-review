@@ -12,7 +12,7 @@
  }
 }
 #balance li{padding-left:var(--number-space,2em)}
-#balance [data-part]{white-space:pre-line;overflow-wrap:anywhere}
+#balance [data-part],#body p{white-space:pre-wrap;overflow-wrap:anywhere}
 body:not(.writing) #balance [data-part]:empty{display:none}
 #balance button{display:none}
 .writing #balance li{padding-right:2.1em}
