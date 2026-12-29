@@ -59,7 +59,9 @@ function paintWords(board,lang){
  const id=+board.dataset.page,S=1920/820;
  const masks=[],words=[];
  function erase(x,y,w,h,mode='dark'){
-   if(mode==='none')return;
+   // The compressed backgrounds already include the same masks. Only
+   // the untouched JPG fallback needs to do pixel work in the browser.
+   if(source.hasAttribute('data-prepared')||mode==='none')return;
    const left=Math.max(0,Math.floor(x*S)),top=Math.floor(y*S);
    const width=Math.min(1920,Math.ceil((x+w)*S))-left,height=Math.ceil((y+h)*S)-top;
    const tile=document.createElement('canvas');
@@ -78,7 +80,7 @@ function paintWords(board,lang){
  function feature(){
    const patch=document.createElement('span');
    patch.className='photo-copy';
-   patch.style.cssText='left:160px;top:760px;width:1600px;height:630px;clip-path:inset(16% 55% 31% 3%);background:linear-gradient(90deg,rgb(0 0 0 / 50%),transparent 44%),url("blog-microcreditos.webp") center/cover no-repeat';
+   patch.style.cssText='left:160px;top:760px;width:1600px;height:630px;clip-path:inset(16% 55% 31% 3%);background:linear-gradient(90deg,rgb(0 0 0 / 50%),transparent 44%),url("images/view-feature.webp") center/cover no-repeat';
    masks.push(patch);
  }
  function text(x,y,w,h,label,size,s={}){

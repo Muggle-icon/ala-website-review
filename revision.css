@@ -10,7 +10,6 @@
 #market>p{margin:.6em 0 1.4em;line-height:1.66;font-size:clamp(15px,1.09vw,19px);color:#384a63}
 #paths .brand-column .point-list li:first-child{font-weight:650;color:#151f34;padding-left:0;line-height:1.58;font-size:1.06em}
 #paths .brand-column .point-list li:first-child:before{display:none}
-#paths .cn-hint{font-weight:400;color:var(--gray);font-size:.9em;margin-right:auto}
 #paths .full-scroll .cover img{pointer-events:none}
 #reader .sheet.raw .sheet-inner{width:min(100%,1120px)}
 #reader.large-cn .sheet.raw .sheet-inner{width:max(1460px,130%)}
@@ -103,7 +102,6 @@
  .ala-boards.single ul{gap:.44em}
 }
 @media(max-width:640px){
- #paths .cn-hint{display:none}
  #reader .reader-options{font-size:14px;gap:.76em}
  #reader .reader-options button#rawMode{padding:.2em .38em}
  #reader .reader-brands{font-size:14px}

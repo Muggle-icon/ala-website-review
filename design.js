@@ -25,9 +25,9 @@ const alaPages=[
   '先说明怎么核实来电身份，再列出还款未入账、遭遇威胁等情况需要保留的投诉凭证。']]
 ];
 function artboard(id,label,h){
- if(id===9)return '<img class="collection-art" loading="lazy" src="images/ala-collection-zh.webp" alt="催收、逾期与还款帮助专题设计" width="1920" height="3964">';
+ if(id===9)return '<img class="collection-art" decoding="async" alt="催收、逾期与还款帮助专题设计" width="1920" height="3964">';
  return '<span class="board" data-page="'+id+'" style="aspect-ratio:1920/'+h+'">'+
-  '<span class="canvas" style="width:1920px;height:'+h+'px;top:0"><img loading="lazy" decoding="async" src="images/page-0'+id+'.jpg" alt="'+label+'设计稿" width="1920" height="'+h+'"><span class="layers" aria-hidden="true"></span></span></span>';
+  '<span class="canvas" style="width:1920px;height:'+h+'px;top:0"><img decoding="async" alt="'+label+'设计稿" width="1920" height="'+h+'"><span class="layers" aria-hidden="true"></span></span></span>';
 }
 function renderBoards(){
  const filters=[[0,'全部'],...alaPages].map(([id,label])=>
@@ -62,6 +62,11 @@ function setupDesign(){
    for(const b of filters)b.setAttribute('aria-pressed',String(b===btn));
    for(const s of sheets)s.hidden=active!=='0'&&s.dataset.sheet!==active;
    grid.classList.toggle('single',active!=='0');
+   for(const sheet of sheets){
+     if(sheet.hidden)continue;
+     if(active!=='0'||!near)loadArt(sheet,active!=='0');
+     else near.observe(sheet);
+   }
    if(top<$('header').offsetHeight||top>window.innerHeight*.36)area.scrollIntoView({block:'start'});
  };
  function scale(board){
@@ -73,27 +78,58 @@ function setupDesign(){
    if(img.complete&&img.naturalWidth)paintWords(board,board.dataset.lang||'zh');
  }
  const observer=new ResizeObserver(entries=>entries.forEach(e=>scale(e.target)));
- function watch(board){
-   if(!board)return;
-   const img=board.querySelector('img');
-   if(!img.complete)img.addEventListener('load',()=>scale(board),{once:true});
-   observer.observe(board);scale(board);
+ // The small and large images share the exact same 1920-unit type layer.
+ // Only an explicit request for the original should fetch the unmodified JPG.
+ function loadArt(container,large,lang='zh'){
+   const board=container.querySelector('.board'),img=container.querySelector('img');
+   const id=board?.dataset.page||'9';
+   const source=id==='9'?'images/ala-collection-zh.webp':'images/page-0'+id+'.jpg';
+   const asset=lang==='src'?source:'images/view-ala-'+id+'-'+lang+(large?'':'-sm')+'.webp';
+   if(img.getAttribute('src')===asset)return;
+   if(!large&&img.naturalWidth>=1500)return;
+   if(board){
+     if(board.dataset.lang&&board.dataset.lang!==lang)board.style.visibility='hidden';
+     board.dataset.lang=lang;
+     img.onload=()=>{scale(board);board.style.removeProperty('visibility')};
+   }
+   img.onerror=()=>{
+     img.onerror=null;
+     if(asset!==source){
+       img.removeAttribute('data-prepared');
+       if(board)delete board.querySelector('.layers').dataset.painted;
+       img.src=source;
+     }
+   };
+   img.toggleAttribute('data-prepared',asset!==source);
+   img.src=asset;
  }
- for(const board of $$('.ala-boards .board'))watch(board);
+ const near='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+   for(const entry of entries){
+     if(!entry.isIntersecting||entry.target.hidden)continue;
+     loadArt(entry.target,grid.classList.contains('single'));
+     near.unobserve(entry.target);
+   }
+ },{rootMargin:'400px 0px'}):null;
+ for(const sheet of sheets){
+   const board=sheet.querySelector('.board');
+   if(board)observer.observe(board);
+   if(near)near.observe(sheet);else loadArt(sheet,false);
+ }
+ window.addEventListener('beforeprint',()=>sheets.forEach(s=>{if(!s.hidden)loadArt(s,true)}));
  function switchLanguage(lang){
-   const board=page.querySelector('.board');
-   if(!board)return;
-   board.dataset.lang=lang;scale(board);
+   loadArt(page,true,lang);
    for(const btn of $$('#artLang button'))btn.setAttribute('aria-pressed',String(btn.dataset.lang===lang));
  }
  for(const btn of $$('#artLang button'))btn.onclick=()=>switchLanguage(btn.dataset.lang);
  for(const btn of $$('[data-enlarge]'))btn.onclick=()=>{
-   const copy=btn.firstElementChild.cloneNode(true),overlays=copy.querySelector('.layers');
-   if(overlays){overlays.replaceChildren();delete overlays.dataset.painted}
+   const [id,label,h]=alaPages.find(([id])=>String(id)===btn.dataset.enlarge);
    $('#artName').textContent=btn.parentElement.querySelector('h4').textContent;
-   $('#artLang').hidden=btn.dataset.enlarge==='9';
-   page.replaceChildren(copy);
-   openLayer(zoom);watch(page.querySelector('.board'));switchLanguage('zh');
+   $('#artLang').hidden=id===9;
+   page.innerHTML=artboard(id,label,h);
+   openLayer(zoom);
+   const board=page.querySelector('.board');
+   if(board){observer.observe(board);scale(board)}
+   switchLanguage('zh');
    page.scrollTo(0,0);page.focus({preventScroll:true});
  };
  zoom.addEventListener('close',()=>{

@@ -1,11 +1,11 @@
 'use strict';
 // Web previews use smaller, proportional copies. Annotations use full-resolution source coordinates.
 function marketImage(p,preview=false){
-  return (p.assetRoot??'images/')+(preview?p.preview:p.file);
+  return 'images/view-'+p.id+(preview?'-sm':'')+'.webp';
 }
 function cropInFlow(p,top,bottom,cover=false){
   const h=p.h;
-  return '<span class="'+(cover?'fold':'sliver')+'" style="aspect-ratio:'+p.w+'/'+(bottom-top)+'"><img loading="lazy" decoding="async" alt="'+p.name+' '+p.topicName+(cover?'预览':'局部')+'" width="'+p.w+'" height="'+h+'" src="'+marketImage(p,cover)+'" draggable="false" style="transform:translateY(-'+top/h*100+'%)">'+translationFrame(p.id,top*1200/p.w,bottom*1200/p.w)+'</span>';
+  return '<span class="'+(cover?'fold':'sliver')+'" style="aspect-ratio:'+p.w+'/'+(bottom-top)+'"><img loading="lazy" decoding="async" alt="'+p.name+' '+p.topicName+(cover?'预览':'局部')+'" width="'+p.w+'" height="'+h+'" data-photo="'+marketImage(p,cover)+'" draggable="false" style="transform:translateY(-'+top/h*100+'%)">'+translationFrame(p.id,top*1200/p.w,bottom*1200/p.w)+'</span>';
 }
 const ordinal=n=>String(n+1).padStart(2,'0');
 // A group is saved as one line per point. Earlier revision keys remain importable.
@@ -18,7 +18,7 @@ function pointList(key,label,points,legacy=[],addLabel='添加观点'){
 }
 function brandHeader(p){
   return '<div class="brand-head" id="brand-'+p.key+'">'+
-    '<img class="brand-icon" src="images/brand-'+p.key+(p.key==='tala'?'.svg':'.png')+'" alt="">'+
+    '<img class="brand-icon" src="'+(p.key==='tala'?'images/brand-tala.svg':'images/view-'+p.key+'.webp')+'" alt="">'+
     field(p.key+'-name',p.name,'h3')+field(p.key+'-region',brandNotes[p.key].tag,'small')+'</div>';
 }
 function brandColumn(p){
@@ -39,7 +39,7 @@ function topicCell(t,b){
   const old=t.id==='home'?b.key:b.key+'-'+t.id;
   const lines=pointList(b.key+'-'+t.id,name,e.points,e.points.map((_,i)=>old+(i?'-detail-'+i:'-claim')));
   const cover=p?'<div class="full-scroll"><button class="cover" data-open-profile="'+p.key+'" aria-label="'+b.name+' '+t.name+' · 查看长图与标注">'+
-    '<img loading="lazy" decoding="async" alt="'+b.name+' '+p.topicName+'预览" width="'+p.w+'" height="'+p.h+'" src="'+marketImage(p,true)+'">'+translationFrame(p.id)+
+    '<img loading="lazy" decoding="async" alt="'+b.name+' '+p.topicName+'预览" width="'+p.w+'" height="'+p.h+'" data-photo="'+marketImage(p,true)+'">'+translationFrame(p.id)+
     '<span class="open-cue"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></span></button></div>':'';
   return '<article class="topic-cell'+(p?' has-capture':'')+'" aria-label="'+name+'">'+lines+(p?cover:'<div class="no-page"><strong>无独立'+t.name+'页</strong><button data-open-profile="'+getPage(e.related).key+'">查看相关材料 ↗</button></div>')+'</article>';
 }
@@ -64,13 +64,20 @@ function captureList(){
 }
 function renderBench(){
   return '<div id="paths"><div class="bench-lead"><b>官网总结</b><div class="matrix-hint bench-hint" hidden>左右滑动对比五家</div>'+
-    '<button data-list>截图与来源</button></div>'+
+    '</div>'+
     '<div class="brand-dock"><div class="brand-heads">'+marketProfiles.map(brandHeader).join('')+'</div></div>'+
-    '<div class="bench-rail" role="region" aria-label="五家官网并排对照">'+
+    '<div class="bench-rail compact-shots" role="region" aria-label="五家官网并排对照">'+
     '<div class="brand-strip">'+marketProfiles.map(brandColumn).join('')+'</div>'+
     '<div class="topic-tabs" role="tablist" aria-label="官网页面类型">'+topics.map(topicTab).join('')+'</div>'+
-    '<div class="page-heading"><b>页面特色</b><span class="cn-hint">中文长图 · 点击放大</span><button id="lengthView" aria-pressed="false">分列滚动</button></div>'+
+    '<div class="page-heading"><b>页面特色</b><button id="lengthView" aria-pressed="true">显示完整长图</button></div>'+
     topics.map(topicView).join('')+'</div></div>'+captureList();
+}
+// Hidden tabs and closed readers must never queue images on the network.
+function showPhotos(parent){
+  for(const img of parent.querySelectorAll('img[data-photo]')){
+    img.src=img.dataset.photo;
+    img.removeAttribute('data-photo');
+  }
 }
 function setupTopics(){
   const buttons=$$('.topic-tabs button'),rail=$('.bench-rail'),hint=$('.bench-hint');
@@ -91,6 +98,7 @@ function setupTopics(){
   else window.addEventListener('resize',hintState);
   hintState();
   const lengthView=$('#lengthView');
+  showPhotos(rail.querySelector('.topic-view:not([hidden])'));
   function setLength(flag){
     rail.classList.toggle('compact-shots',flag);
     lengthView.setAttribute('aria-pressed',String(flag));
@@ -130,6 +138,7 @@ function setupTopics(){
       b.setAttribute('aria-selected',String(on));
       document.getElementById(b.getAttribute('aria-controls')).hidden=!on;
     });
+    showPhotos(document.getElementById('view-'+topics[i].id));
     rail.scrollLeft=left;
     buttons[i].focus({preventScroll:true});
   }
@@ -154,7 +163,6 @@ function setupTopics(){
       window.scrollTo({top:window.scrollY+tabs.getBoundingClientRect().top-offset,behavior:'instant'});
     };
   }
-  $('[data-list]').onclick=()=>openLayer($('#captures'));
 }
 
 function sourcesByBrand(){
@@ -191,7 +199,7 @@ function sheet(p) {
   return '<div class="sheet" data-profile="'+key+'" style="--tone:'+p.color+'" hidden>'+
     '<aside class="chapter-jumps"><small>模块导航</small>'+menu+'<button class="jump conclude" data-jump="end"><span>↓</span><span>给 ALA 的建议</span></button></aside>'+
     '<div class="sheet-inner"><div class="sheet-heading">'+field(key+'-premise',p.premise,'h3')+ext(p.url,p.name+' '+p.topicName+' ↗')+'</div>'+
-    (p.note?'<div class="partial-warning">'+escapeText(p.note)+'</div>':'')+'<div class="continuous">'+blocks+'</div><div class="original" hidden><img loading="lazy" alt="'+p.name+' '+p.topicName+'整页截图'+'" width="'+p.w+'" height="'+(p.h||2048)+'" src="'+marketImage(p)+'">'+translationFrame(p.id)+'</div>'+
+    (p.note?'<div class="partial-warning">'+escapeText(p.note)+'</div>':'')+'<div class="continuous">'+blocks+'</div><div class="original" hidden><img loading="lazy" alt="'+p.name+' '+p.topicName+'整页截图'+'" width="'+p.w+'" height="'+(p.h||2048)+'" data-photo="'+marketImage(p)+'">'+translationFrame(p.id)+'</div>'+
     '<div class="insight-end" data-band="end"><div class="brand-lesson">'+field(key+'-takeaway-title','给 ALA 的建议','b')+field(key+'-choice',p.choice,'p')+'</div></div>'+
     '<div class="reader-end">'+(next?'<button data-overview>查看 ALA 改版 ↓</button><button class="primary" data-switch="'+next.key+'">下一家　'+next.name+' →</button>':'<button class="primary" data-overview>查看 ALA 改版 →</button>')+
     '</div></div></div>';
@@ -337,6 +345,7 @@ function setupMarket(){
     current.classList.toggle('raw',flag);
     current.querySelector('.continuous').hidden=flag;
     current.querySelector('.original').hidden=!flag;
+    showPhotos(current.querySelector(flag?'.original':'.continuous'));
     current.querySelector('.chapter-jumps').hidden=flag;
     current.querySelector('.insight-end').hidden=flag;
     updateMenu();

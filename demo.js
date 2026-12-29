@@ -35,11 +35,23 @@ function demoPanel(){
  return '<div class="demo-slot"><div id="demo"><div class="row demo-toolbar">'+field('demo-title','ALA 新版官网预览','h3')+
    '<button id="demo-full" type="button" aria-controls="live-demo" aria-pressed="false">'+
    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg><span>全屏预览</span></button></div>'+
-   '<iframe id="live-demo" title="ALA 新版官网交互预览" loading="lazy" src="'+demoUrl()+'" allow="fullscreen" referrerpolicy="no-referrer"></iframe></div></div>';
+   '<iframe id="live-demo" title="ALA 新版官网交互预览" loading="lazy" data-site="'+demoUrl()+'" allow="fullscreen" referrerpolicy="no-referrer"></iframe></div></div>';
 }
 function setupDemo(){
  // Keep the same iframe mounted so the website retains its page, language and scroll.
  const panel=$('#demo'),button=$('#demo-full');
+ const frame=$('#live-demo');
+ function loadSite(){
+   if(!frame.dataset.site)return;
+   frame.src=frame.dataset.site;
+   delete frame.dataset.site;
+ }
+ if('IntersectionObserver' in window){
+   const near=new IntersectionObserver(entries=>{
+     if(entries.some(e=>e.isIntersecting)){near.disconnect();loadSite()}
+   },{rootMargin:'600px 0px'});
+   near.observe(panel);
+ }else loadSite();
  let previewTop=0;
  const native=()=>document.fullscreenElement===panel;
  const expanded=()=>panel.classList.contains('expanded');
@@ -69,6 +81,7 @@ function setupDemo(){
      else update(false);
      return;
    }
+   loadSite();
    // Leave the original space in the report while the preview is taken out of flow.
    previewTop=panel.getBoundingClientRect().top;
    panel.parentElement.style.minHeight=panel.offsetHeight+'px';

@@ -51,7 +51,7 @@ window.addEventListener('popstate',e=>{
  requestAnimationFrame(activeTab);
 });
 if(history.state?.alaLayer)history.replaceState(null,'',location.href);
-const toc=[['market','竞品官网分析'],['paths','五家官网与七类页面'],['captures','截图与官网来源'],['ala','ALA 官网改版'],['demo','新版官网预览']];
+const toc=[['market','竞品官网分析'],['paths','五家官网与七类页面'],['ala','ALA 官网改版'],['demo','新版官网预览']];
 $('#toc').innerHTML=toc.map(([id,t])=>'<a class="'+(['market','ala'].includes(id)?'major':'')+'" href="#'+id+'">'+t+'</a>').join('');
 $('#menu').onclick=()=>openLayer($('#drawer'));
 $('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('#full').hidden=true}};
