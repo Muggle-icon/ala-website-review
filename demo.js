@@ -32,9 +32,41 @@ function overview(){
 const liveRoot='https://muggle-icon.github.io/ala-official-website-demo-v5/';
 function demoUrl(){return liveRoot+'?lang=zh'}
 function demoPanel(){
- return '<div id="demo">'+field('demo-title','ALA 新版官网预览','h3')+
-   '<iframe id="live-demo" title="ALA 新版官网交互预览" loading="lazy" src="'+demoUrl()+'" allow="fullscreen" referrerpolicy="no-referrer"></iframe></div>';
+ return '<div class="demo-slot"><div id="demo"><div class="row demo-toolbar">'+field('demo-title','ALA 新版官网预览','h3')+
+   '<button id="demo-full" type="button" aria-controls="live-demo" aria-pressed="false">'+
+   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg><span>全屏预览</span></button></div>'+
+   '<iframe id="live-demo" title="ALA 新版官网交互预览" loading="lazy" src="'+demoUrl()+'" allow="fullscreen" referrerpolicy="no-referrer"></iframe></div></div>';
 }
 function setupDemo(){
- // The website owns its own navigation and language selector.
+ // Keep the same iframe mounted so the website retains its page, language and scroll.
+ const panel=$('#demo'),button=$('#demo-full');
+ const native=()=>document.fullscreenElement===panel;
+ const expanded=()=>panel.classList.contains('expanded');
+ function update(on){
+   const closed=!on&&expanded();
+   panel.classList.toggle('expanded',on);
+   button.setAttribute('aria-pressed',String(on));
+   button.querySelector('span').textContent=on?'退出全屏':'全屏预览';
+   button.querySelector('path').setAttribute('d',on?'M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3':'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6');
+   if(!on)panel.parentElement.style.removeProperty('min-height');
+   if(closed)button.focus({preventScroll:true});
+ }
+ button.addEventListener('click',async()=>{
+   if(expanded()){
+     if(native())await document.exitFullscreen();
+     else update(false);
+     return;
+   }
+   // Leave the original space in the report while the preview is taken out of flow.
+   panel.parentElement.style.minHeight=panel.offsetHeight+'px';
+   if(document.fullscreenEnabled&&panel.requestFullscreen){
+     try{await panel.requestFullscreen();update(native());return}
+     catch{/* Full-window preview remains available in embedded browsers. */}
+   }
+   update(true);
+ });
+ document.addEventListener('fullscreenchange',()=>update(native()));
+ document.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&expanded()&&!native())update(false);
+ });
 }

@@ -1,17 +1,20 @@
 'use strict';
 // Web previews use smaller, proportional copies. Annotations use full-resolution source coordinates.
+function marketImage(p,preview=false){
+  return (p.assetRoot??'images/')+(preview?p.preview:p.file);
+}
 function cropInFlow(p,top,bottom,cover=false){
   const h=p.h;
-  return '<span class="'+(cover?'fold':'sliver')+'" style="aspect-ratio:'+p.w+'/'+(bottom-top)+'"><img loading="lazy" decoding="async" alt="'+p.name+' '+p.topicName+(cover?'预览':'局部')+'" width="'+p.w+'" height="'+h+'" src="images/'+(cover?p.preview:p.file)+'" draggable="false" style="transform:translateY(-'+top/h*100+'%)">'+translationFrame(p.id,top*1200/p.w,bottom*1200/p.w)+'</span>';
+  return '<span class="'+(cover?'fold':'sliver')+'" style="aspect-ratio:'+p.w+'/'+(bottom-top)+'"><img loading="lazy" decoding="async" alt="'+p.name+' '+p.topicName+(cover?'预览':'局部')+'" width="'+p.w+'" height="'+h+'" src="'+marketImage(p,cover)+'" draggable="false" style="transform:translateY(-'+top/h*100+'%)">'+translationFrame(p.id,top*1200/p.w,bottom*1200/p.w)+'</span>';
 }
 const ordinal=n=>String(n+1).padStart(2,'0');
 // A group is saved as one line per point. Earlier revision keys remain importable.
 function pointRow(text){
   return '<li><span data-item>'+escapeText(text)+'</span><button type="button" data-remove aria-label="删除此条" title="删除此条">×</button></li>';
 }
-function pointList(key,label,points,legacy=[]){
+function pointList(key,label,points,legacy=[],addLabel='添加观点'){
   return '<div class="point-list" data-key="points-'+key+'" data-legacy="'+legacy.join(' ')+'" role="group" aria-label="'+escapeText(label)+'">'+
-    '<ul>'+points.map(pointRow).join('')+'</ul><button type="button" data-add>＋ 添加观点</button></div>';
+    '<ul>'+points.map(pointRow).join('')+'</ul><button type="button" data-add>＋ '+addLabel+'</button></div>';
 }
 function brandHeader(p){
   return '<div class="brand-head" id="brand-'+p.key+'">'+
@@ -24,7 +27,7 @@ function brandColumn(p){
     '<button type="button" data-jump-topic="'+t.id+'" aria-controls="view-'+t.id+'" aria-label="'+p.name+' · '+t.name+'">'+t.name+'</button>'
   ).join('');
   return '<article class="brand-column" id="profile-'+p.key+'" aria-labelledby="brand-'+p.key+'">'+
-    pointList(p.key+'-site',p.name+' 官网总结',b.points,b.points.map((_,i)=>p.key+'-point-'+i))+
+    pointList(p.key+'-site',p.name+' 官网总结',b.points,[0,1,2].map(i=>p.key+'-point-'+i),'添加官网总结')+
     '<div class="brand-links" role="group" aria-label="'+p.name+' 的官网页面">'+links+'</div></article>';
 }
 function imageButton(id,label){
@@ -36,9 +39,9 @@ function topicCell(t,b){
   const old=t.id==='home'?b.key:b.key+'-'+t.id;
   const lines=pointList(b.key+'-'+t.id,name,e.points,e.points.map((_,i)=>old+(i?'-detail-'+i:'-claim')));
   const cover=p?'<div class="full-scroll"><button class="cover" data-open-profile="'+p.key+'" aria-label="'+b.name+' '+t.name+' · 查看长图与标注">'+
-    '<img loading="lazy" decoding="async" alt="'+b.name+' '+p.topicName+'预览" width="'+p.w+'" height="'+p.h+'" src="images/'+p.preview+'">'+translationFrame(p.id)+
+    '<img loading="lazy" decoding="async" alt="'+b.name+' '+p.topicName+'预览" width="'+p.w+'" height="'+p.h+'" src="'+marketImage(p,true)+'">'+translationFrame(p.id)+
     '<span class="open-cue"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></span></button></div>':'';
-  return '<article class="topic-cell" aria-label="'+name+'">'+lines+(p?cover:'<div class="no-page"><strong>无独立'+t.name+'页</strong><button data-open-profile="'+getPage(e.related).key+'">查看相关材料 ↗</button></div>')+'</article>';
+  return '<article class="topic-cell'+(p?' has-capture':'')+'" aria-label="'+name+'">'+lines+(p?cover:'<div class="no-page"><strong>无独立'+t.name+'页</strong><button data-open-profile="'+getPage(e.related).key+'">查看相关材料 ↗</button></div>')+'</article>';
 }
 function topicTab(t,i){
   const total=topicEntries(t).filter(e=>e.verified).length;
@@ -48,15 +51,16 @@ function topicView(t,i){
   return '<div class="topic-view" id="view-'+t.id+'" role="tabpanel" tabindex="0" aria-labelledby="topic-'+t.id+'"'+(i?' hidden':'')+'>'+marketProfiles.map(b=>topicCell(t,b)).join('')+'</div>';
 }
 function captureList(){
+  const primary=topics.reduce((count,t)=>count+topicEntries(t).filter(e=>e.verified&&e.image).length,0);
   const groups=marketProfiles.map(b=>{
     const pages=readerPages.filter(p=>p.brand===b.key);
     const links=pages.sort((p,q)=>Number(q.topic==='home')-Number(p.topic==='home')).map(p=>imageButton(p.id)).join('');
     return '<div class="capture-group"><h4>'+b.name+'<small>'+pages.length+' 张</small></h4><div>'+links+'</div></div>';
   }).join('');
   return '<dialog id="captures" aria-labelledby="capture-title"><div class="row capture-head"><h3 id="capture-title">截图与官网来源</h3><button data-close aria-label="关闭清单">×</button></div>'+
-    '<p>墨西哥站共 '+readerPages.length+' 张，含 24 张栏目长图和 9 张补充材料。点击看中文，可切换原图并访问官网。</p>'+groups+
+    '<p>墨西哥站共 '+readerPages.length+' 张，含 '+primary+' 张栏目长图和 '+(readerPages.length-primary)+' 张补充材料。点击可查看长图和官网来源。</p>'+groups+
     '<details class="support-materials"><summary>官网链接与统计口径</summary>'+sourcesByBrand()+'<div class="bench-notes"><small>'+field('market-standfirst','范围为墨西哥官网与当地官方子站。品牌地区沿用项目分组，星号不代表股权核验。原截图采于 12 月 28 日，12 月 29 日补录 7 页并补全 Credmex 博客。页面数据和活动仅反映各自截图。')+'</small>'+
-    '<p>每家每类只计一个独立网页。安全类含防诈、应急及监管保护。公司动态须有新闻或媒体列表，催收须为专门网页或名录。单篇文章、问答、PDF、站内筛选和跳转至其他服务均不计。“无独立页”指本次未在公开入口及检索结果中找到对应独立页。</p><p>中文仅供评审，保留商标、专名、应用商店标识和部分插图内小字。Credmex 反诈沿用提供的中文图。其他页面可切回采集原图。</p></div></details></dialog>';
+    '<p>每家每类只计一个独立网页。Baubap「关于我们」采用其官方招聘站的公司介绍。安全类含防诈、应急及监管保护。公司动态须有新闻或媒体列表，催收须为专门网页或名录。单篇文章、问答、PDF、站内筛选和跳转至其他服务均不计。“无独立页”指本次未在公开入口及检索结果中找到对应独立页。</p><p>中文仅供评审，保留商标、专名、应用商店标识和部分插图内小字。Credmex 反诈和 Baubap 公司介绍使用提供的中文原图。其他页面可切回采集原图。</p></div></details></dialog>';
 }
 function renderBench(){
   return '<div id="paths"><div class="bench-lead"><b>官网总结</b><div class="matrix-hint bench-hint" hidden>左右滑动对比五家</div>'+
@@ -65,7 +69,7 @@ function renderBench(){
     '<div class="bench-rail" role="region" aria-label="五家官网并排对照">'+
     '<div class="brand-strip">'+marketProfiles.map(brandColumn).join('')+'</div>'+
     '<div class="topic-tabs" role="tablist" aria-label="官网页面类型">'+topics.map(topicTab).join('')+'</div>'+
-    '<div class="page-heading"><b>页面特点</b><span class="cn-hint">中文长图 · 点击放大</span><button id="lengthView" aria-pressed="false">分列滚动</button></div>'+
+    '<div class="page-heading"><b>页面特色</b><span class="cn-hint">中文长图 · 点击放大</span><button id="lengthView" aria-pressed="false">分列滚动</button></div>'+
     topics.map(topicView).join('')+'</div></div>'+captureList();
 }
 function setupTopics(){
@@ -187,7 +191,7 @@ function sheet(p) {
   return '<div class="sheet" data-profile="'+key+'" style="--tone:'+p.color+'" hidden>'+
     '<aside class="chapter-jumps"><small>模块导航</small>'+menu+'<button class="jump conclude" data-jump="end"><span>↓</span><span>给 ALA 的建议</span></button></aside>'+
     '<div class="sheet-inner"><div class="sheet-heading">'+field(key+'-premise',p.premise,'h3')+ext(p.url,p.name+' '+p.topicName+' ↗')+'</div>'+
-    (p.note?'<div class="partial-warning">'+escapeText(p.note)+'</div>':'')+'<div class="continuous">'+blocks+'</div><div class="original" hidden><img loading="lazy" alt="'+p.name+' '+p.topicName+'整页截图'+'" width="'+p.w+'" height="'+(p.h||2048)+'" src="images/'+(p.file)+'">'+translationFrame(p.id)+'</div>'+
+    (p.note?'<div class="partial-warning">'+escapeText(p.note)+'</div>':'')+'<div class="continuous">'+blocks+'</div><div class="original" hidden><img loading="lazy" alt="'+p.name+' '+p.topicName+'整页截图'+'" width="'+p.w+'" height="'+(p.h||2048)+'" src="'+marketImage(p)+'">'+translationFrame(p.id)+'</div>'+
     '<div class="insight-end" data-band="end"><div class="brand-lesson">'+field(key+'-takeaway-title','给 ALA 的建议','b')+field(key+'-choice',p.choice,'p')+'</div></div>'+
     '<div class="reader-end">'+(next?'<button data-overview>查看 ALA 改版 ↓</button><button class="primary" data-switch="'+next.key+'">下一家　'+next.name+' →</button>':'<button class="primary" data-overview>查看 ALA 改版 →</button>')+
     '</div></div></div>';
@@ -195,7 +199,7 @@ function sheet(p) {
 function renderMarket(){
   return '<section id="market">'+chapter('01','竞品官网分析','墨西哥　 /　 2026.12.29')+
     field('headline','五家金融官网如何回答借款人的顾虑','h1')+
-    field('bench-lede','五家官网都在谈信任，给出的依据各不相同。Tala 让人看到下次提额的条件，Baubap 解释如何举报不当催收，Credmex 给出可复算的账例，Duxi 把放款方写清楚。Nu 的产品更广，值得对照的是它如何让客户核实催收来电。','p')+
+    field('bench-lede','','p')+
     renderBench()+
     '<dialog id="reader" aria-label="竞品页面逐段解读"><div class="reader-bar"><div class="reader-brands" role="group" aria-label="切换竞品">'+readerPages.map(p=>'<button data-switch="'+p.key+'" style="--tone:'+p.color+'">'+p.name+'</button>').join('')+
     '</div><div class="reader-options"><select id="readerSection" aria-label="跳到当前品牌的指定模块"></select><button id="readerLang" aria-pressed="false">看原图</button><button id="rawMode" aria-pressed="true">看标注</button><button id="readZoom" aria-pressed="false">放大</button><button data-close aria-label="关闭长图">×</button></div></div>'+

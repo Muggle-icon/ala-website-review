@@ -64,8 +64,6 @@ function setupDesign(){
    grid.classList.toggle('single',active!=='0');
    if(top<$('header').offsetHeight||top>window.innerHeight*.36)area.scrollIntoView({block:'start'});
  };
- const bar=$('.ala-filters');
- new ResizeObserver(()=>area.style.setProperty('--filter-h',bar.offsetHeight+'px')).observe(bar);
  function scale(board){
    const width=board.getBoundingClientRect().width;
    if(width<=0)return;
