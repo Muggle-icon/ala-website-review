@@ -2,7 +2,7 @@
 const brandNotes={
   "tala": {
     "column": 2,
-    "tag": "全球",
+    "tag": "墨西哥地区",
     "points": [
       "把首次借款和下一次额度评估连起来。",
       "信用记录少也可以申请。借款人能选还款日、查看连续按时还款次数和下次评估条件。",
@@ -11,7 +11,7 @@ const brandNotes={
   },
   "nu": {
     "column": 1,
-    "tag": "拉美",
+    "tag": "墨西哥地区",
     "points": [
       "把获客入口和老客户的日常服务放在同一个官网。",
       "信用卡讲消费成本，账户讲储蓄收益。优惠和产品变化给客户再次访问的理由。",
@@ -327,7 +327,7 @@ const topics=[
       "nu": {
         "url": "https://nubank.com.mx/etica-y-compliance/",
         "points": [
-          "墨西哥站的公司介绍链接指向集团站。当地另有合规说明。"
+          "墨西哥站有道德与合规说明，未找到独立的当地公司介绍页。"
         ],
         "label": "道德与合规",
         "verified": false,
@@ -516,7 +516,8 @@ const topics=[
 ];
 const topicEntries=topic=>marketProfiles.map(p=>topic.entries[p.key]);
 const missingCaptures=topic=>topicEntries(topic).filter(e=>e.verified&&!e.image);
-const readerPages=Object.entries(pictures).map(([id,c])=>{
+// Keep the archived group screenshot out of the Mexico report and reader.
+const readerPages=Object.entries(pictures).filter(([id])=>id!=='nu-group').map(([id,c])=>{
   const b=marketProfiles.find(b=>b.key===c.brand);
   const tab=topics.find(t=>t.entries[c.brand].image===id);
   const primary=tab?.entries[c.brand].verified;

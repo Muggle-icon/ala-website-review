@@ -13,12 +13,19 @@ function pointList(key,label,points,legacy=[]){
   return '<div class="point-list" data-key="points-'+key+'" data-legacy="'+legacy.join(' ')+'" role="group" aria-label="'+escapeText(label)+'">'+
     '<ul>'+points.map(pointRow).join('')+'</ul><button type="button" data-add>＋ 添加观点</button></div>';
 }
+function brandHeader(p){
+  return '<div class="brand-head" id="brand-'+p.key+'">'+
+    '<img class="brand-icon" src="images/brand-'+p.key+(p.key==='tala'?'.svg':'.png')+'" alt="">'+
+    field(p.key+'-name',p.name,'h3')+field(p.key+'-region',brandNotes[p.key].tag,'small')+'</div>';
+}
 function brandColumn(p){
   const b=brandNotes[p.key];
-  return '<article class="brand-column" id="profile-'+p.key+'"><div class="brand-head">'+
-    '<img class="brand-icon" src="images/brand-'+p.key+(p.key==='tala'?'.svg':'.png')+'" alt="">'+
-    field(p.key+'-name',p.name,'h3')+field(p.key+'-region',b.tag,'small')+'</div>'+
-    pointList(p.key+'-site',p.name+' 官网总结',b.points,b.points.map((_,i)=>p.key+'-point-'+i))+'</article>';
+  const links=topics.filter(t=>t.entries[p.key].verified&&t.entries[p.key].image).map(t=>
+    '<button type="button" data-jump-topic="'+t.id+'" aria-controls="view-'+t.id+'" aria-label="'+p.name+' · '+t.name+'">'+t.name+'</button>'
+  ).join('');
+  return '<article class="brand-column" id="profile-'+p.key+'" aria-labelledby="brand-'+p.key+'">'+
+    pointList(p.key+'-site',p.name+' 官网总结',b.points,b.points.map((_,i)=>p.key+'-point-'+i))+
+    '<div class="brand-links" role="group" aria-label="'+p.name+' 的官网页面">'+links+'</div></article>';
 }
 function imageButton(id,label){
   const p=getPage(id);
@@ -42,19 +49,19 @@ function topicView(t,i){
 }
 function captureList(){
   const groups=marketProfiles.map(b=>{
-    const pages=readerPages.filter(p=>p.brand===b.key&&p.id!=='nu-group');
+    const pages=readerPages.filter(p=>p.brand===b.key);
     const links=pages.sort((p,q)=>Number(q.topic==='home')-Number(p.topic==='home')).map(p=>imageButton(p.id)).join('');
     return '<div class="capture-group"><h4>'+b.name+'<small>'+pages.length+' 张</small></h4><div>'+links+'</div></div>';
   }).join('');
   return '<dialog id="captures" aria-labelledby="capture-title"><div class="row capture-head"><h3 id="capture-title">截图与官网来源</h3><button data-close aria-label="关闭清单">×</button></div>'+
-    '<p>墨西哥站共 '+(readerPages.length-1)+' 张，含 24 张栏目长图和 9 张补充材料。点击看中文，可切换原图并访问官网。</p>'+groups+
-    '<div class="capture-group"><h4>另存材料</h4><div>'+imageButton('nu-group','Nu 集团介绍（不计入墨西哥）')+'</div></div>'+
+    '<p>墨西哥站共 '+readerPages.length+' 张，含 24 张栏目长图和 9 张补充材料。点击看中文，可切换原图并访问官网。</p>'+groups+
     '<details class="support-materials"><summary>官网链接与统计口径</summary>'+sourcesByBrand()+'<div class="bench-notes"><small>'+field('market-standfirst','范围为墨西哥官网与当地官方子站。品牌地区沿用项目分组，星号不代表股权核验。原截图采于 12 月 28 日，12 月 29 日补录 7 页并补全 Credmex 博客。页面数据和活动仅反映各自截图。')+'</small>'+
     '<p>每家每类只计一个独立网页。安全类含防诈、应急及监管保护。公司动态须有新闻或媒体列表，催收须为专门网页或名录。单篇文章、问答、PDF、站内筛选和跳转至其他服务均不计。“无独立页”指本次未在公开入口及检索结果中找到对应独立页。</p><p>中文仅供评审，保留商标、专名、应用商店标识和部分插图内小字。Credmex 反诈沿用提供的中文图。其他页面可切回采集原图。</p></div></details></dialog>';
 }
 function renderBench(){
   return '<div id="paths"><div class="bench-lead"><b>官网总结</b><div class="matrix-hint bench-hint" hidden>左右滑动对比五家</div>'+
     '<button data-list>截图与来源</button></div>'+
+    '<div class="brand-dock"><div class="brand-heads">'+marketProfiles.map(brandHeader).join('')+'</div></div>'+
     '<div class="bench-rail" role="region" aria-label="五家官网并排对照">'+
     '<div class="brand-strip">'+marketProfiles.map(brandColumn).join('')+'</div>'+
     '<div class="topic-tabs" role="tablist" aria-label="官网页面类型">'+topics.map(topicTab).join('')+'</div>'+
@@ -63,7 +70,16 @@ function renderBench(){
 }
 function setupTopics(){
   const buttons=$$('.topic-tabs button'),rail=$('.bench-rail'),hint=$('.bench-hint');
+  // The sticky row sits outside the horizontal scroller so it sticks to the
+  // viewport. Both scrollers share the same five-column geometry.
+  const dock=$('.brand-dock'),tabs=$('.topic-tabs');
+  function syncX(source,target){
+    if(Math.abs(target.scrollLeft-source.scrollLeft)>.5)target.scrollLeft=source.scrollLeft;
+  }
+  rail.addEventListener('scroll',()=>syncX(rail,dock),{passive:true});
+  dock.addEventListener('scroll',()=>syncX(dock,rail),{passive:true});
   const hintState=()=>{
+    syncX(rail,dock);
     hint.hidden=rail.scrollWidth<=rail.clientWidth+1;
     rail.tabIndex=hint.hidden?-1:0;
   };
@@ -121,6 +137,19 @@ function setupTopics(){
       if(dest!==undefined){event.preventDefault();select(dest)}
     };
   });
+  for(const chip of $$('[data-jump-topic]')){
+    chip.onclick=()=>{
+      const i=buttons.findIndex(b=>b.dataset.topic===chip.dataset.jumpTopic);
+      select(i);
+      // Only pan when the originating column would otherwise be cut off.
+      const col=chip.closest('.brand-column').getBoundingClientRect();
+      const frame=rail.getBoundingClientRect();
+      if(col.left<frame.left-1||col.right>frame.right+1)rail.scrollLeft+=col.left-frame.left;
+      syncX(rail,dock);
+      const offset=$('header').getBoundingClientRect().height+dock.getBoundingClientRect().height;
+      window.scrollTo({top:window.scrollY+tabs.getBoundingClientRect().top-offset,behavior:'instant'});
+    };
+  }
   $('[data-list]').onclick=()=>openLayer($('#captures'));
 }
 
