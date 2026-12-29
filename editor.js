@@ -73,7 +73,14 @@ function apply(doc){
  }
 }
 const diff=(a,b)=>Object.keys(b).filter(k=>Object.hasOwn(initial,k)&&a[k]!==b[k]);
-const fetchFile=async url=>{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('版本未同步');return r.text()};
+const fetchFile=async url=>{
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
+ try{
+  const r=await fetch(url,{cache:'no-store',signal:controller.signal});
+  if(!r.ok)throw Error('版本未同步');
+  return await r.text();
+ }finally{clearTimeout(timeout)}
+};
 const dateText=key=>new Date(Number(key.slice(0,13))).toLocaleString('zh-CN',{hour12:false});
 const readFile=async name=>{
 const raw=await fetchFile('./revisions/'+name);
@@ -156,7 +163,10 @@ function compose(seed,payload){
 }
 async function readAll(){
  if(!reading)reading=Promise.all([baseline(),offline?{version:0,revisions:[]}:request()])
-  .then(([seed,payload])=>compose(seed,payload)).finally(()=>{reading=null});
+  .then(([seed,payload])=>{
+   if(payload.version<base)throw Error('stale');
+   return compose(seed,payload);
+  }).finally(()=>{reading=null});
  return reading;
 }
 function setLive(x,cached=false){
@@ -448,33 +458,57 @@ $('#publish').onclick=async()=>{
   notify(reason+(draftOK?'修改已保留在本机。':'请先保留此窗口。'));
  }finally{busy=false;mark()}
 };
-async function sync(){
- if(mode!=='read'||busy||document.hidden||$('#panel').open)return;
+// Keep the template out of view until a published version is on screen.
+// Restore only the published log. Private drafts stay in the editor.
+const gate=$('#copyGate'),retry=$('#retryCopy');
+function revealCopy(){
+ if(gate)gate.hidden=true;
+ report.inert=false;
+ $('#edit').disabled=false;
+}
+function restorePublished(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(cacheKey));
+  if(!saved?.ok||!saved.version)return;
+  const seed={data:initial,history:[{name:'初始评审稿',data:initial}]};
+  const cached=compose(seed,saved);
+  setLive(cached,true);
+  apply(live);
+  revealCopy();
+ }catch{} // Missing, disabled or damaged storage must not expose the template.
+}
+async function sync(first=false){
+ if(mode!=='read'||busy||(!first&&document.hidden)||$('#panel').open)return;
  try{
   const fresh=await readAll();
   if(mode!=='read'||busy||$('#panel').open||fresh.version<base)return;
   const changed=base!==fresh.version||unsynced;
   setLive(fresh);
   if(changed)apply(live);
+  revealCopy();
  }catch{
-  if(mode!=='read'||busy||unsynced)return;
+  if(mode!=='read'||busy)return;
+  const warn=!unsynced||first;
   unsynced=true;
-  if(base<0){
-   try{
-    const seed=await baseline();
-    if(mode!=='read'||busy)return;
-    const saved=JSON.parse(localStorage.getItem(cacheKey));
-    setLive(compose(seed,saved||{version:0,revisions:[]}),true);
-    apply(live);
-   }catch{}
-  }
-  notify('暂时无法同步，当前显示上次读取的版本。');
+  if(base<0&&gate){
+   $('#copyMessage').textContent='暂时无法读取已发布文案，请检查网络后重试。';
+   retry.hidden=false;
+  }else if(warn)notify('暂时无法同步，当前显示上次读取的版本。');
  }
 }
-if(offline)$('#publish').hidden=true;
+if(offline){$('#publish').hidden=true;revealCopy()}
 else{
+ report.inert=true;
+ $('#edit').disabled=true;
+ if(retry)retry.onclick=()=>{
+   retry.hidden=true;
+   $('#copyMessage').textContent='正在读取已发布文案…';
+   return sync(true);
+ };
+ restorePublished();
  setInterval(sync,45000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)return sync()});
+ window.addEventListener('online',()=>sync());
 }
-sync();
+sync(true);
 })();
