@@ -144,23 +144,21 @@ function setupDesign(){
    const source=id==='9'?'images/ala-collection-zh.webp':'images/page-0'+id+(id==='8'?'.png':'.jpg');
    const version=id==='8'?'?v=2':'';
    const asset=lang==='src'?source:'images/view-ala-'+id+'-'+lang+(large?'':'-sm')+'.webp'+version;
-   if(img.getAttribute('src')===asset)return;
+   if(reportRoutes.current(img)===asset)return;
    if(!large&&img.naturalWidth>=1500)return;
    if(board){
      if(board.dataset.lang&&board.dataset.lang!==lang)board.style.visibility='hidden';
      board.dataset.lang=lang;
      img.onload=()=>{scale(board);board.style.removeProperty('visibility')};
    }
-   img.onerror=()=>{
-     img.onerror=null;
+   img.toggleAttribute('data-prepared',asset!==source);
+   reportRoutes.image(img,asset,()=>{
      if(asset!==source){
        img.removeAttribute('data-prepared');
        if(board)delete board.querySelector('.layers').dataset.painted;
-       img.src=source;
+       reportRoutes.image(img,source);
      }
-   };
-   img.toggleAttribute('data-prepared',asset!==source);
-   img.src=asset;
+   });
  }
  const near='IntersectionObserver' in window?new IntersectionObserver(entries=>{
    for(const entry of entries){

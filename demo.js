@@ -43,7 +43,7 @@ function setupDemo(){
  const frame=$('#live-demo');
  function loadSite(){
    if(!frame.dataset.site)return;
-   frame.src=frame.dataset.site;
+   reportRoutes.demo(frame,frame.dataset.site);
    delete frame.dataset.site;
  }
  if('IntersectionObserver' in window){

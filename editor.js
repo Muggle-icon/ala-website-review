@@ -4,7 +4,7 @@
 const api='https://script.google.com/macros/s/AKfycbzWwBwb1cWLmu2x7Tg48rSRcLD1I7FUAcJ9dD8VRsURY_K1XrHamx3UkTXEueQgAaU/exec';
 const secondary='https://ala-website-review.pages.dev/api/copy';
 let writeApi=api;
-const releaseVersion=121;
+const releaseVersion=122;
 const offline=location.protocol==='file:',cacheKey='ala-mx-review/published-v1';
 const nodes=$$('[data-key]'), refs=Object.fromEntries(nodes.map(e=>[e.dataset.key,e]));
 const listSelector='.point-list,.compare-list';
@@ -510,7 +510,8 @@ function restorePublished(){
 // static fallback into a publishable base or supersede a newer live version.
 let release;
 function loadRelease(){
- if(!release)release=fetchFile('./published.json').then(raw=>{
+ const bundled=document.getElementById?.('released-copy')?.textContent;
+ if(!release)release=(bundled?Promise.resolve(bundled):fetchFile('./published.json')).then(raw=>{
    const item=JSON.parse(raw);
    if(item.ok!==true || item.version!==releaseVersion || item.revisions.length!==1 ||
       !item.revisions[0].checkpoint || !item.revisions[0].changes.headline)throw Error('checkpoint');
@@ -518,14 +519,14 @@ function loadRelease(){
  }).catch(()=>{release=null;return null});
  return release;
 }
-async function showRelease(){
+async function showRelease(warn=true){
  if(base>=0||offline)return;
  const cached=await loadRelease();
  if(!cached||base>=0||mode!=='read'||busy)return;
  setLive(cached,true);
  apply(live);
  revealCopy();
- notify('暂时未能获取最新文案，正在显示已发布的第 '+base+' 版。');
+ if(warn)notify('暂时未能获取最新文案，正在显示已发布的第 '+base+' 版。');
 }
 async function sync(first=false){
  if(mode!=='read'||busy||(!first&&document.hidden)||$('#panel').open)return;
@@ -562,7 +563,12 @@ else{
  restorePublished();
  if(base<0){
    loadRelease();
-   setTimeout(showRelease,6000);
+   // Do not block the first view on an unreachable service. The shared
+   // version is still checked before any write, even on a cold visit.
+   setTimeout(()=>showRelease(false),1200);
+   setTimeout(()=>{
+     if(unsynced&&mode==='read'&&reading)notify('正在同步，暂时显示已发布的第 '+base+' 版。');
+   },6000);
  }
  setInterval(sync,45000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)return sync()});

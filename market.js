@@ -82,7 +82,7 @@ function renderBench(){
 // Hidden tabs and closed readers must never queue images on the network.
 function showPhotos(parent){
   for(const img of parent.querySelectorAll('img[data-photo]')){
-    img.src=img.dataset.photo;
+    reportRoutes.image(img,img.dataset.photo);
     img.removeAttribute('data-photo');
   }
 }
@@ -241,7 +241,7 @@ function setupMarket(){
       const src=on?marketImage(profile):'images/'+profile.sourceFile;
       for(const img of current.querySelectorAll('.original img,.sliver img')){
         if(img.hasAttribute('data-photo'))img.dataset.photo=src;
-        else if(img.getAttribute('src')!==src)img.src=src;
+        else reportRoutes.image(img,src);
       }
     }
     if(on)refresh();

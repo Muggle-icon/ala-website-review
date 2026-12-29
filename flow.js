@@ -94,7 +94,7 @@ $('#report').addEventListener('click',e=>{
  const el=e.target.closest('[data-src]');if(!el)return;
  const title=el.dataset.label||el.querySelector('img')?.alt||el.textContent;
  $('#caption').textContent=title;stage.className='';$('#zoom').textContent='放大';
- $('#stage img').src=el.dataset.src;$('#stage img').alt=title;
+ reportRoutes.image($('#stage img'),el.dataset.src);$('#stage img').alt=title;
  openLayer($('#lightbox'));stage.scrollTo(0,0);
 });
 function zoomPhoto(event){
