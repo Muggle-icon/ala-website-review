@@ -5,7 +5,7 @@ let closing=false;
 function openLayer(dialog){
  if(dialog.open)return;
  const trigger=document.activeElement;
- history.pushState({alaLayer:dialog.id},'',dialog.id==='captures'?'#captures':location.href);
+ history.pushState({alaLayer:dialog.id},'',dialog.id==='captures'?'#'+dialog.id:location.href);
  layers.push({dialog,trigger,x:window.scrollX,y:window.scrollY});
  dialog.showModal();
 }
@@ -22,7 +22,10 @@ function unwind(){
  scrollTo(layer.x,layer.y);
 }
 function goSection(id){
+ const fallback={scope:'balance',matrix:'ala',journey:'demo',trust:'balance',support:'balance',content:'balance',apply:'balance',check:'balance',launch:'balance',measure:'balance',insights:'balance',gallery:'designs',collectionDemo:'designs',appendix:'ala','design-issues':'balance'};
+ id=fallback[id]||id;
  const target=document.getElementById(id);if(!target)return;
+ if(target.tagName==='DIALOG'){openLayer(target);return}
  for(let parent=target.parentElement?.closest('details');parent;parent=parent.parentElement?.closest('details'))parent.open=true;
  if(location.hash!=='#'+id)history.pushState(null,'','#'+id);
  target.scrollIntoView({block:'start'});
@@ -48,7 +51,7 @@ window.addEventListener('popstate',e=>{
  requestAnimationFrame(activeTab);
 });
 if(history.state?.alaLayer)history.replaceState(null,'',location.href);
-const toc=[['market','竞品官网分析'],['paths','五家官网与页面对照'],['matrix','横向总结与 ALA 借鉴'],['ala','ALA 官网改版'],['balance','现网优势与不足'],['demo','分类改动与官网 Demo'],['gallery','设计稿存档'],['scope','现网与新版对照表'],['journey','首页改动'],['check','发布前待核事项'],['measure','上线后如何验证']];
+const toc=[['market','竞品官网分析'],['paths','五家官网与七类页面'],['captures','截图与官网来源'],['ala','ALA 官网改版'],['demo','新版官网预览']];
 $('#toc').innerHTML=toc.map(([id,t])=>'<a class="'+(['market','ala'].includes(id)?'major':'')+'" href="#'+id+'">'+t+'</a>').join('');
 $('#menu').onclick=()=>openLayer($('#drawer'));
 $('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('#full').hidden=true}};
@@ -68,7 +71,6 @@ document.addEventListener('click',e=>{
  if(e.target.closest('[contenteditable]')){e.preventDefault();return}
  const id=a.hash.slice(1);if(!document.getElementById(id))return;
  e.preventDefault();
- if(a.hasAttribute("data-walk-link")){const b=document.querySelectorAll(".waypoints button")[+a.dataset.walkLink];b.click()}
  if(layers.length)leaveFor(id);else goSection(id);
 });
 const stage=$('#stage');
@@ -92,13 +94,6 @@ function zoomPhoto(event){
 }
 $('#zoom').onclick=()=>zoomPhoto();
 $('#stage img').onclick=e=>zoomPhoto(e);
-for(const btn of $$('[data-step]'))btn.onclick=e=>{
- if(e.target.closest('[contenteditable]'))return;
- const n=btn.dataset.step;
- for(const b of $$('[data-step]'))b.setAttribute('aria-pressed',String(n===b.dataset.step));
- $$('.walkshow').forEach((f,i)=>f.hidden=String(i)!==n);
- if(e.isTrusted&&btn.getBoundingClientRect().top<$('header').offsetHeight+$('.langbar').offsetHeight)$('#journey').scrollIntoView();
-};
 function activeTab(){
  const isAla=$('#ala').getBoundingClientRect().top<Math.max(innerHeight*.32,$('header').offsetHeight+40);
  $$('header nav a').forEach((l,i)=>{
@@ -109,16 +104,15 @@ function activeTab(){
 new ResizeObserver(()=>{
  const head=$('header').offsetHeight;
  document.documentElement.style.setProperty('--head-room',head+'px');
- document.documentElement.style.setProperty('--lang-room',$('.langbar').offsetHeight+'px');
  document.documentElement.style.scrollPaddingTop=head+18+'px';
 }).observe($('header'));
-new ResizeObserver(()=>document.documentElement.style.setProperty('--lang-room',$('.langbar').offsetHeight+'px')).observe($('.langbar'));
 setupMarket();
 setupDemo();
-const openDesign=setupDesign();
+setupDesign();
 window.addEventListener('scroll',activeTab,{passive:true});activeTab();
-const target=document.getElementById(location.hash.slice(1));
-if(target===$('#captures')){
-  history.replaceState(null,'','#paths');
-  requestAnimationFrame(()=>{goSection('paths');openLayer(target)});
-}else if(target)requestAnimationFrame(()=>goSection(target.id));
+const hash=location.hash.slice(1);
+if(hash==='captures'){
+  const anchor='paths';
+  history.replaceState(null,'','#'+anchor);
+  requestAnimationFrame(()=>{goSection(anchor);openLayer(document.getElementById(hash))});
+}else if(hash)requestAnimationFrame(()=>goSection(hash));

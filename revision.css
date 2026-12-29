@@ -1,0 +1,86 @@
+/* A translated sheet retains the geometry and text scale of the recorded page. */
+.original{position:relative;overflow:hidden;width:100%}
+.cn-grid{display:block;position:absolute;top:0;left:0;width:1200px;height:0;pointer-events:none;transform-origin:0 0;font-family:"PingFang SC","Microsoft YaHei",Arial,sans-serif;letter-spacing:0;line-break:auto;text-rendering:geometricPrecision;-webkit-text-size-adjust:none}
+.cn-grid>span{display:flex;align-items:center;position:absolute;overflow:hidden;white-space:normal}
+.cn-grid>span>span{display:block;white-space:pre-line;overflow-wrap:anywhere;line-break:normal;flex:0 0 100%;width:100%;margin:0;max-width:100%}
+.show-source .cn-grid{visibility:hidden}
+#paths .cover .open-cue{z-index:2}
+#paths .no-page{grid-row:2;grid-column:1;min-height:9em;padding:1.4em .85em;display:grid;place-content:center;justify-items:center;text-align:center;gap:.55em;color:#4f596a;background:#f5f7fa;border-block:1px solid var(--line)}
+.no-page strong{font-size:.96em;font-weight:600}.no-page button{font-size:.83em;color:#3f588a}
+#market>p{margin:.6em 0 1.4em;line-height:1.66;font-size:clamp(15px,1.09vw,19px);color:#384a63}
+#paths .brand-column .point-list li:first-child{font-weight:650;color:#151f34;padding-left:0;line-height:1.58;font-size:1.06em}
+#paths .brand-column .point-list li:first-child:before{display:none}
+#paths .cn-hint{font-weight:400;color:var(--gray);font-size:.9em;margin-right:auto}
+#paths .full-scroll .cover img{pointer-events:none}
+#reader .sheet.raw .sheet-inner{width:min(100%,1120px)}
+#reader.large-cn .sheet.raw .sheet-inner{width:max(1460px,130%)}
+#reader .original{outline:1px solid var(--line)}
+#reader .reader-options button{min-height:32px;white-space:nowrap;font-size:.9em}
+#reader .reader-options #readerLang,#reader .reader-options #readZoom{color:#254494}
+#reader .reader-options button[data-close]{font-size:26px}
+#reader .reader-options{gap:1.05em}
+#reader .reader-brands{gap:1.3em}
+#reader .sheet-heading h3{font-size:clamp(19px,1.45vw,26px)}
+#reader .sheet-heading{padding-bottom:1em}
+/* Four corresponding points, followed by real, uncropped artwork. */
+#ala{margin-top:clamp(36px,4.2vw,78px);padding:clamp(28px,2.5vw,46px) 0 5vw;border-top:1px solid #273347}
+#ala>h2{margin-bottom:.85em;font-size:clamp(27px,2.14vw,40px);line-height:1.23}
+#balance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto repeat(4,auto);row-gap:clamp(16px,1.22vw,25px)}
+.ala-side{display:grid;grid-template-rows:subgrid;grid-row:span 5;padding:clamp(22px,2vw,38px) clamp(24px,2.2vw,42px) clamp(26px,2.3vw,42px);background:#f6f7f9}
+.ala-side.after{background:#eef3ff}
+.ala-side>h3,#demo>h3{font-size:clamp(21px,1.52vw,28px);letter-spacing:-.01em;line-height:1.35}
+.ala-side.after h3{color:#173cff}
+.ala-side ol{margin:0;padding:0;list-style:none;display:grid;grid-template-rows:subgrid;grid-row:span 4;counter-reset:point}
+.ala-side li{counter-increment:point;position:relative;padding-left:2em;min-width:0;font-size:clamp(15px,1.01vw,18px);line-height:1.53}
+.ala-side li:before{content:counter(point,decimal-leading-zero);position:absolute;top:.05em;left:0;font:600 .86em/1.72 Arial,sans-serif;color:#647183;font-variant-numeric:tabular-nums}
+.ala-side.after li:before{color:#173cff}
+.ala-side li strong{display:block;font-size:1.06em;font-weight:650;letter-spacing:0}
+.ala-side li p{color:#425066;line-height:1.62;margin-top:.18em;font-size:.98em;text-wrap:pretty}
+@supports not (grid-template-rows:subgrid){.ala-side,.ala-side ol{display:flex;flex-direction:column;gap:1.1em}}
+/* The homepage is as long as two rows. The other six keep their native proportions. */
+.ala-boards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(24px,2vw,42px) clamp(14px,1.55vw,30px);align-items:start;margin-top:clamp(32px,2.8vw,56px)}
+.ala-boards figure{margin:0;min-width:0}
+.ala-boards figure:first-child{grid-row:span 2}
+.ala-boards figcaption{padding:0 0 .75em;font-weight:650;font-size:clamp(16px,1.11vw,20px);letter-spacing:0;color:#1c2535}
+.ala-boards button{outline:1px solid #dfe5ee;display:block;cursor:zoom-in;width:100%;background:white;transition:outline-color .18s}
+.ala-boards button:is(:focus-visible,:hover){outline:2px solid #173cff;outline-offset:1px}
+.ala-boards .collection-art,#artPage .collection-art{display:block;width:100%;height:auto}
+#demo{margin-top:clamp(36px,3vw,64px);border-top:1px solid #cfd7e2;padding-top:clamp(24px,2vw,36px)}
+#demo>h3{margin-bottom:.9em}
+#live-demo{display:block;width:100%;height:clamp(540px,calc(100dvh - 145px),1080px);background:#f7f9ff;border:0;outline:1px solid #dfe5ed}
+#alaZoom{padding:0;margin:auto;width:min(96vw,1350px);max-width:none;max-height:94dvh;overflow:hidden;background:#fff}
+#alaZoom[open]{display:flex;flex-direction:column}
+#alaZoom>.row{position:static;padding:.55em 1.1em;flex:none}
+#alaZoom .row b{margin-right:auto}
+#artPage{overflow:auto;overscroll-behavior:contain;outline:none;width:100%;min-height:0}
+#artPage>.board,#artPage>.collection-art{min-width:min(900px,138vw)}
+#artLang{display:flex;gap:.9em;font-size:.84em}
+#artLang [aria-pressed=true]{color:var(--blue);font-weight:600}
+#toc a.major{font-size:1.1em;font-weight:650}
+#bar .actions{flex-wrap:wrap}
+@media(max-width:1130px){
+ #reader .reader-options{gap:.7em}#reader .reader-brands{gap:.84em}
+}
+@media(max-width:850px){
+ #reader .reader-options #readerSection{width:5em}
+ .ala-side{padding:1.3em 1em 1.5em}
+ .ala-side li{padding-left:1.65em}
+ .ala-boards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ala-boards figure:first-child{grid-row:span 3}
+}
+@media(max-width:640px){
+ #paths .cn-hint{display:none}
+ #reader .reader-options{font-size:14px;gap:.76em}
+ #reader .reader-options button#rawMode{padding:.2em .38em}
+ #reader .reader-brands{font-size:14px}
+ #balance{grid-template-columns:1fr;grid-template-rows:auto;gap:12px}
+ .ala-side,.ala-side ol{display:flex;flex-direction:column;gap:1em}
+ .ala-side{padding:1.2em 1.1em 1.4em}
+ .ala-side li{padding-left:1.8em}
+ .ala-side h3,#demo>h3{font-size:20px}
+ .ala-boards{margin-top:25px;gap:20px 12px}
+ .ala-boards figcaption{font-size:15px}
+ #alaZoom>.row{padding:.6em .8em;font-size:14px;gap:.72em}
+ #artLang{gap:.7em}
+ #live-demo{height:80dvh;min-height:490px}
+}

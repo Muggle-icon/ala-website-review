@@ -52,6 +52,7 @@ else if(p&&row.startsWith('｜'))p.lines.push(row.slice(1))
 return {name,id:name.slice(0,-4),list};
 };
 async function readAll(){
+if(location.protocol==='file:')return {data:{...initial},stamp:{},history:[{name:'离线会议稿',data:initial}],rejects:[],id:'base'};
 const paths=JSON.parse(await fetchFile('./history.json?check='+Date.now()));
 const selected=paths.filter(n=>/^\d{13}-[a-z0-9]{6}\.txt$/.test(n)).sort();
 const docs=await Promise.all(selected.map(readFile));
@@ -263,5 +264,6 @@ async function sync(){
 if(mode!=='read'||busy)return;
 try{const data=await readAll();if(mode==='read'&&!busy){setLive(data);apply(live)}}catch{notify('暂时无法读取修订记录，当前展示基准稿。')}
 }
+if(location.protocol==='file:')$('#publish').hidden=true;
 sync();document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 })();

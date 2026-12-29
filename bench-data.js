@@ -4,54 +4,48 @@ const brandNotes={
     "column": 2,
     "tag": "全球",
     "points": [
-      "信用记录少也能申请。客户故事讲家庭应急和小店进货。",
-      "借款人可在获批条件内选还款日，也可提前还一部分。",
-      "老客户可查连续按时还款次数、额度评估结果和下次评估条件。",
-      "还款未入账时，帮助中心说明等待时间、所需凭证和求助渠道。"
+      "把首次借款和下一次额度评估连起来。",
+      "信用记录少也可以申请。借款人能选还款日、查看连续按时还款次数和下次评估条件。",
+      "帮助中心把还款未入账单独列题，写明何时求助、需要哪些凭证。"
     ]
   },
   "nu": {
     "column": 1,
     "tag": "拉美",
     "points": [
-      "用免年费信用卡和计息账户，覆盖日常消费和储蓄。",
-      "信用卡列年化总成本，储蓄账户列年化收益，分别提供明细。",
-      "向持卡人提供商户优惠，例如电影票买一送一，附使用条件。",
-      "公开催收机构名录、电话及邮箱，方便客户核对来电。"
+      "把获客入口和老客户的日常服务放在同一个官网。",
+      "信用卡讲消费成本，账户讲储蓄收益。优惠和产品变化给客户再次访问的理由。",
+      "遇到可疑交易或催收来电，客户可查应急步骤和合作机构。"
     ]
   },
   "baubap": {
     "column": "baubap",
     "tag": "本土",
     "points": [
-      "主打申请时不查征信，借款后仍会报送按时还款记录。",
-      "用手机数据评估申请，仍需身份证件和银行账户。",
-      "还款返现限指定客户。推荐奖励要等好友首笔借款到账。",
-      "承诺不骚扰催收，设专门渠道受理身份冒用和不当催收举报。"
+      "先回答两种顾虑，申请时查什么，借款后会不会被骚扰。",
+      "区分申请时不查征信和借款后报送还款记录，说明如何用手机数据评估。",
+      "防骗页接受身份冒用、欺诈交易和不当催收举报，让客户知道承诺落空时找谁。"
     ]
   },
   "cred": {
     "column": 4,
     "tag": "中资*",
     "points": [
-      "主推分期还款，用同一笔借款列出每期金额和总还款额。",
-      "申请时先看试算结果，确认借款信息后才进入放款环节。",
-      "圣诞活动引导新客下载，老客户可查邀请好友的奖励。",
-      "提醒用户回到 App 核实还款折扣，并提供诈骗举报渠道。"
+      "把分期卖点解释成一笔可以自己核算的账。",
+      "首页示例列出本金、每期金额和合计。帮助中心区分查看试算和确认放款。",
+      "反诈页还提醒借款人，接到减免通知要回到应用核实收款信息。"
     ]
   },
   "duxi": {
     "column": 3,
     "tag": "中资*",
     "points": [
-      "用临时开支和计划消费举例，强调借款前无需预付费用。",
-      "写明可转账或到 OXXO 门店还款，方便借款人选择渠道。",
-      "老客户可在成长专区查看还款记录和信用额度的变化。",
-      "公布墨西哥运营公司、登记查询入口、顾问电话和服务时段。"
+      "在申请前交代谁提供贷款，借款后还能找谁。",
+      "应急用钱与计划开支对应不同需求。明确无需预付，并说明转账和便利店还款方式。",
+      "把运营公司、登记入口和顾问服务时间公开，方便对照来电与平台身份。"
     ]
   }
 };
-// Verified counts independent pages, even when only an official link is available.
 const topics=[
   {
     "id": "home",
@@ -140,27 +134,28 @@ const topics=[
           "有疑问可以直接发邮件或看问答。"
         ],
         "label": "安全与信任",
-        "verified": true
+        "verified": true,
+        "image": "tala-safety"
       },
       "nu": {
         "url": "https://blog.nu.com.mx/ayuda-nu/",
         "points": [
-          "手机丢了、怀疑被骗，分别给处理步骤。",
-          "把识别骗局和举报放在一起。",
-          "用视频演示卡片和账户的保护措施。"
+          "应急指南按具体事件提供处理步骤，诈骗识别按接触渠道查找。",
+          "按产品筛选安全工具，问答覆盖假客服、陌生消费和手机丢失。"
         ],
-        "label": "Ayuda Nu 应急专题",
-        "verified": true
+        "label": "应急与反诈",
+        "verified": true,
+        "image": "nu-safety"
       },
       "baubap": {
         "url": "https://www.baubap.com/sos",
         "points": [
-          "开头就给举报邮箱。",
-          "身份冒用、欺诈交易、不当催收都可反映。",
-          "再解释评估时会用到哪些资料。"
+          "先选身份冒用、欺诈交易或不当催收，再提交举报。",
+          "说明如何评估还款能力，并承诺不以威胁、骚扰等方式催收。"
         ],
-        "label": "SOS 防诈与举报",
-        "verified": true
+        "label": "防诈与举报",
+        "verified": true,
+        "image": "baubap-safety"
       },
       "cred": {
         "url": "https://credmex.mx/antiFraud",
@@ -215,14 +210,12 @@ const topics=[
       },
       "baubap": {
         "points": [
-          "点击博客后实际进入客服页，未见文章列表。",
-          "可通过 WhatsApp 或网页聊天咨询借款、还款和账户。"
+          "博客入口跳转至客服，未见可浏览的文章列表。"
         ],
-        "status": "实际跳转至客服",
         "url": "https://blog.baubap.com/",
         "label": "核对跳转",
         "verified": false,
-        "image": "baubap-contact"
+        "related": "baubap-contact"
       },
       "cred": {
         "url": "https://credmex.mx/blog",
@@ -231,7 +224,7 @@ const topics=[
           "单列谁在运营平台、怎样核验资质和未还款的后果。",
           "文章列表可按财务、生活、新闻稿和活动筛选。"
         ],
-        "label": "博客 · 列表节选",
+        "label": "博客",
         "verified": true,
         "aux": [
           "https://credmex.mx/blog/detail/identificar-aplicaciones-falsas-fraudes",
@@ -241,13 +234,12 @@ const topics=[
       },
       "duxi": {
         "points": [
-          "想了解常见骗局，可进防骗指南。",
-          "借款和还款操作放在帮助中心，未查到独立博客。"
+          "防骗指南放在监管与安全页，借还款操作见帮助中心。"
         ],
-        "status": "防骗内容在安全页",
         "url": "https://www.duxifinanzas.com/#/regulation",
         "label": "看安全页",
-        "verified": false
+        "verified": false,
+        "related": "duxi-safety"
       }
     }
   },
@@ -263,38 +255,36 @@ const topics=[
           "标明媒体和时间，可点开原报道。"
         ],
         "label": "媒体报道",
-        "verified": true
+        "verified": true,
+        "image": "tala-press"
       },
       "nu": {
         "url": "https://blog.nu.com.mx/acerca-de-nu/prensa/",
         "points": [
-          "发布墨西哥信用卡发卡进展等业务消息。",
-          "本地客户研究另有栏目，介绍现金使用和储蓄习惯。",
-          "研究基于客户自述，无法代表全体墨西哥居民。"
+          "在墨西哥博客单设新闻与媒体列表，涵盖发卡、融资与企业动态。",
+          "文章卡片显示日期和摘要，报道时间与事件发生时间需要分开看。"
         ],
-        "label": "墨西哥媒体栏目",
+        "label": "新闻与媒体",
         "verified": true,
         "aux": [
           "https://blog.nu.com.mx/nu-mexico-una-financeira-solida-y-regulada-acerca-de-nu/",
           "客户研究"
-        ]
+        ],
+        "image": "nu-press"
       },
       "baubap": {
         "points": [
-          "防骗页收录三篇外部报道。",
-          "选题集中在问题借贷应用，未见独立新闻列表。"
+          "防诈页引用外部媒体报道，没有独立的公司动态列表。"
         ],
-        "status": "报道放在防骗页",
         "url": "https://www.baubap.com/sos",
         "label": "看报道出处",
-        "verified": false
+        "verified": false,
+        "related": "baubap-safety"
       },
       "cred": {
         "points": [
-          "公司历程写在品牌介绍里，博客可筛选新闻稿。",
-          "资质页收录媒体报道，未核实独立的新闻列表。"
+          "新闻稿可在博客内筛选，公司历程收在品牌介绍中。"
         ],
-        "status": "大事记在公司介绍里",
         "url": "https://credmex.mx/about-us",
         "label": "看公司介绍",
         "verified": false,
@@ -305,18 +295,17 @@ const topics=[
         "more": [
           "cred-blog",
           "cred-register"
-        ]
+        ],
+        "related": "cred-blog"
       },
       "duxi": {
         "points": [
-          "单独介绍对墨西哥青少年足球赛的支持及参与对象。",
-          "这是单项活动专题，未核实独立的新闻列表。"
+          "官网有社区足球赞助专题，未见汇集多条动态的列表。"
         ],
-        "status": "单项活动专题",
         "url": "https://www.duxifinanzas.com/#/public-welfare",
         "label": "看公益专题",
         "verified": false,
-        "image": "duxi-community"
+        "related": "duxi-community"
       }
     }
   },
@@ -327,18 +316,18 @@ const topics=[
       "tala": {
         "url": "https://talamobile.mx/nosotros/",
         "points": [
-          "说明信用记录有限的人也能申请。",
-          "介绍如何用手机数据评估申请。",
-          "用团队和普惠金融目标交代业务背景。"
+          "交代服务对象、手机评估方式和团队。",
+          "这里写 300 至 10,000 比索，首页写累积借款记录后最高 22,000 比索。",
+          "两页适用条件没有放在一起，容易让人混淆首次额度和成长上限。"
         ],
-        "label": "公司与团队",
-        "verified": true
+        "label": "关于 Tala",
+        "verified": true,
+        "image": "tala-about"
       },
       "nu": {
         "url": "https://nubank.com.mx/etica-y-compliance/",
         "points": [
-          "墨西哥站分别公开员工和供应商行为准则，列出违规举报渠道。",
-          "当地银行转型专题解释客户权益。两页均未计为独立公司简介。"
+          "墨西哥站的公司介绍链接指向集团站。当地另有合规说明。"
         ],
         "label": "道德与合规",
         "verified": false,
@@ -346,15 +335,12 @@ const topics=[
           "https://blog.nu.com.mx/nubank/",
           "银行转型"
         ],
-        "status": "公司治理相关页",
-        "image": "nu-ethics"
+        "related": "nu-ethics"
       },
       "baubap": {
         "points": [
-          "常见问题先介绍公司和服务。",
-          "想看团队介绍要去招聘站，未核实独立的公司介绍页。"
+          "公司介绍收在常见问题中，招聘站另有团队资料。"
         ],
-        "status": "公司介绍在问答里",
         "url": "https://www.baubap.com/preguntas-frecuentes",
         "label": "查品牌问答",
         "verified": false,
@@ -364,7 +350,8 @@ const topics=[
         ],
         "more": [
           "baubap-help"
-        ]
+        ],
+        "related": "baubap-help"
       },
       "cred": {
         "url": "https://credmex.mx/about-us",
@@ -463,11 +450,8 @@ const topics=[
     "entries": {
       "tala": {
         "points": [
-          "问答解释逾期后谁会联系、如何协商。",
-          "提醒按 App 内的收款信息付款。",
-          "合作催收机构另用公告列出。"
+          "帮助中心有催收问答，合作机构名单以 PDF 公告提供。"
         ],
-        "status": "帮助文章与机构公告",
         "url": "https://talamexico.zendesk.com/hc/es-mx/articles/49449061616276--Qu%C3%A9-pasa-si-mi-cuenta-es-enviada-a-cobranza",
         "label": "读催收问答",
         "verified": false,
@@ -477,61 +461,55 @@ const topics=[
         ],
         "more": [
           "tala-help"
-        ]
+        ],
+        "related": "tala-help"
       },
       "nu": {
         "url": "https://nubank.com.mx/despachos-de-cobranza/",
         "points": [
-          "机构简称下面列出公司注册全称。",
-          "可对照电话号码和电子邮箱。",
-          "列出可联系客户的人员姓名。",
-          "标出更新日期，方便核对来电者身份。"
+          "默认列出四家合作机构，展开可核对机构全称和联系方式。",
+          "另有 REDECO 公告下载及协商入口。"
         ],
         "label": "催收机构名录",
         "verified": true,
         "aux": [
           "https://nubank.com.mx/une/",
           "看申诉渠道"
-        ]
+        ],
+        "image": "nu-collection"
       },
       "baubap": {
         "points": [
-          "说明会通过邮件和通知提醒还款。",
-          "承诺不用威胁、骚扰的方式追款。",
-          "遇到不当催收，可从 SOS 页举报。"
+          "不当催收举报和联络原则收在防诈页。"
         ],
-        "status": "防骗页受理举报",
         "url": "https://www.baubap.com/sos",
         "label": "看举报入口",
-        "verified": false
+        "verified": false,
+        "related": "baubap-safety"
       },
       "cred": {
         "points": [
-          "提醒警惕威胁来电，不向陌生账户转账。",
-          "有人称还款可以打折，要回 App 核实。",
-          "未查到催收机构名录。"
+          "反诈页指导用户核实可疑催款、还款折扣和收款账户。"
         ],
-        "status": "防骗页提示风险",
         "url": "https://credmex.mx/antiFraud",
         "label": "看防骗说明",
         "verified": false,
         "more": [
           "cred-safety"
-        ]
+        ],
+        "related": "cred-safety"
       },
       "duxi": {
         "points": [
-          "已付款但状态未变，可以先查还款问答。",
-          "投诉可从 App 提交，说明事由和借款信息。",
-          "未查到专门核验催收来电的页面。"
+          "还款状态和投诉渠道收在帮助中心，未见独立催收名录。"
         ],
-        "status": "帮助中心受理投诉",
         "url": "https://www.duxifinanzas.com/#/help",
         "label": "看帮助中心",
         "verified": false,
         "more": [
           "duxi-help"
-        ]
+        ],
+        "related": "duxi-help"
       }
     }
   }
