@@ -263,9 +263,34 @@ async function openEditor(){
 function exit(){if(mode==='read')return;const ok=persist();if(!ok&&diff(live,working).length&&!confirm('浏览器无法保存草稿，确认退出并放弃修改？'))return;const hadDraft=diff(live,working).length;working={...live};apply(live);switchMode('read');undo=[];if(hadDraft&&ok)notify('已切回公开版本，本机草稿已保留。')}
 $('#edit').onclick=()=>mode==='read'?openEditor():exit();
 $('#preview').onclick=()=>switchMode(mode==='edit'?'preview':'edit');
-$('#undo').onclick=()=>{if(undo.length){lastFocus=null;working=undo.pop();apply(working);mark();persist()}};
 const report=$('#report');
 let lastFocus=null;
+function undoEdit(){
+ if(busy||!undo.length)return;
+ // List rows are rebuilt when a revision is applied. Return the caret to
+ // the same field so typing can continue without clicking the page again.
+ const active=document.activeElement;
+ const group=active?.isContentEditable?active.closest('[data-key]'):null;
+ const index=isList(group)?Array.from(group.querySelectorAll('[data-item]')).indexOf(active):-1;
+ lastFocus=null;
+ working=undo.pop();
+ apply(working);
+ persist();
+ if(!group)return;
+ const items=group.querySelectorAll('[data-item]');
+ const target=index<0?group:items[Math.min(index,items.length-1)];
+ if(target)placeCaret(target,target.textContent.length);
+}
+$('#undo').onclick=undoEdit;
+document.addEventListener('keydown',e=>{
+ if(mode!=='edit'||busy||e.defaultPrevented||e.isComposing||e.keyCode===229)return;
+ if(e.metaKey===e.ctrlKey||e.shiftKey||e.altKey||e.key.toLowerCase()!=='z')return;
+ if(e.target.closest('input,textarea,select')||(e.target.closest('dialog')&&!e.target.isContentEditable))return;
+ // The browser's native undo stack cannot restore deleted rows and can
+ // include stale text from a previous session. Use the report's stack only.
+ e.preventDefault();
+ if(!e.repeat)undoEdit();
+});
 function record(key,value,token){
  if(busy||working[key]===value)return;
  if(lastFocus!==token){undo.push({...working});if(undo.length>150)undo.shift();lastFocus=token}
@@ -296,6 +321,7 @@ function removeRow(li,move){
 report.addEventListener('focusin',e=>{if(e.target.matches('[data-key],[data-item]'))lastFocus=null});
 report.addEventListener('input',e=>{
  const group=e.target.closest('[data-key]');if(!group||mode!=='edit')return;
+ if(!e.isComposing&&['insertFromPaste','deleteByCut','insertLineBreak','insertParagraph'].includes(e.inputType))lastFocus=null;
  record(group.dataset.key,isList(group)?valueOf(group):group.innerText.replaceAll('\r','').trimEnd(),e.target);
 });
 report.addEventListener('focusout',e=>{

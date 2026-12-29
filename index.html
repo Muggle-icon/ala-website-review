@@ -26,7 +26,7 @@
 <script src="demo.js?v=20" defer></script>
 <script src="report.js?v=14" defer></script>
 <script src="flow.js?v=22" defer></script>
-<script src="editor.js?v=23" defer></script>
+<script src="editor.js?v=24" defer></script>
 </head>
 <body>
 <header><div class="wrap head">
@@ -35,7 +35,7 @@
 <div class="tools"><button id="menu" aria-label="目录"><svg viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2.5 5v14c3-1 6-1 9.5 1 3.5-2 6.5-2 9.5-1V5C19 4 15 4 12 6v14"/></svg><span>目录</span></button>
 <button id="edit" class="primary" aria-label="编辑文案"><svg viewBox="0 0 24 24"><path d="m3 21 5-1 13-13a1.5 1.5 0 0 0 0-2l-2-2a1.5 1.5 0 0 0-2 0L4 16zM14 6l4 4M12 21h9"/></svg><span>编辑文案</span></button>
 <button id="full" aria-label="切换全屏" title="切换全屏"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5m0 8v5h-5M3 16v5h5"/></svg></button></div></div>
-<div id="bar" hidden><div class="wrap row"><span id="status" aria-live="polite"></span><div class="row actions"><button id="undo">撤销</button><button id="history">历史版本</button><button id="preview">预览</button><button class="primary" id="publish">发布</button></div></div></div>
+<div id="bar" hidden><div class="wrap row"><span id="status" aria-live="polite"></span><div class="row actions"><button id="undo" aria-keyshortcuts="Meta+Z Control+Z" title="撤销上一步（⌘Z / Ctrl+Z）">撤销</button><button id="history">历史版本</button><button id="preview">预览</button><button class="primary" id="publish">发布</button></div></div></div>
 </header>
 <main id="report" class="wrap"><noscript>请启用 JavaScript 查看报告。</noscript></main>
 
