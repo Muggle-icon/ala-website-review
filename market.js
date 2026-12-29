@@ -21,14 +21,20 @@ function brandHeader(p){
     '<img class="brand-icon" src="'+(p.key==='tala'?'images/brand-tala.svg':'images/view-'+p.key+'.webp')+'" alt="">'+
     field(p.key+'-name',p.name,'h3')+field(p.key+'-region',brandNotes[p.key].tag,'small')+'</div>';
 }
+// Mexican desktop navigation in source order, independent of comparison tabs and captures.
+const siteMenus={
+  tala:['贷款','与 Tala 一起成长','邀请好友','博客','帮助中心'],
+  nu:['信用卡','Nu 账户','担保信用卡','个人贷款','用户权益','Nubank','联系与帮助'],
+  baubap:['首页','产品','博客','帮助','招聘'],
+  cred:['贷款','监管信息','反欺诈','博客','帮助','关于我们'],
+  duxi:['贷款','监管与安全','我们的承诺','帮助','关于我们']
+};
 function brandColumn(p){
   const b=brandNotes[p.key];
-  const links=topics.filter(t=>topicPage(t,p.key)).map(t=>
-    '<button type="button" data-jump-topic="'+t.id+'" aria-controls="view-'+t.id+'" aria-label="'+p.name+' · '+t.name+'">'+t.name+'</button>'
-  ).join('');
+  const labels=siteMenus[p.key].map(label=>'<span role="listitem">'+escapeText(label)+'</span>').join('');
   return '<article class="brand-column" id="profile-'+p.key+'" aria-labelledby="brand-'+p.key+'">'+
     pointList(p.key+'-site',p.name+' 官网总结',b.points,[0,1,2].map(i=>p.key+'-point-'+i),'添加官网总结')+
-    '<div class="brand-links" role="group" aria-label="'+p.name+' 的官网页面">'+links+'</div></article>';
+    '<div class="brand-modules" role="list" aria-label="'+p.name+' 官网栏目">'+labels+'</div></article>';
 }
 function imageButton(id,label){
   const p=getPage(id);
@@ -133,7 +139,7 @@ function setupTopics(){
   }
   lengthView.onclick=()=>setLength(!rail.classList.contains('compact-shots'));
   lengthView.setAttribute('aria-controls','view-home');
-  function select(i,preferredColumn){
+  function select(i){
     const panel=document.getElementById('view-'+topics[i].id);
     const columns=Array.from(panel.querySelectorAll('.has-capture'));
     lengthView.hidden=!columns.length;
@@ -153,7 +159,7 @@ function setupTopics(){
       const rect=column.getBoundingClientRect();
       return rect.left>=frame.left-1&&rect.right<=frame.right+1;
     };
-    const target=preferredColumn||columns.find(visible)||columns[0];
+    const target=columns.find(visible)||columns[0];
     if(target&&!visible(target))rail.scrollLeft+=target.getBoundingClientRect().left-frame.left;
     syncX(rail,dock);
     if(location.hash.startsWith('#view-')&&location.hash!=='#'+panel.id)
@@ -171,14 +177,6 @@ function setupTopics(){
       }
     };
   });
-  for(const chip of $$('[data-jump-topic]')){
-    chip.onclick=()=>{
-      const i=buttons.findIndex(b=>b.dataset.topic===chip.dataset.jumpTopic);
-      select(i,chip.closest('.brand-column'));
-      buttons[i].focus({preventScroll:true});
-      scrollToTopics();
-    };
-  }
 }
 
 function sourcesByBrand(){

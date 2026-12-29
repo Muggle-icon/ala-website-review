@@ -26,35 +26,31 @@
   color:var(--ink);padding-left:0;font-weight:650;line-height:1.5;font-size:1.06em;
 }
 #paths .has-capture .point-list li:first-child:before{display:none}
-#paths .brand-links{padding:0}
-#profile-tala{--chip:#d6fcfb;--chip-ink:#0c5556;--chip-hover:#a9edeb}
-#profile-nu{--chip:#f7e6ff;--chip-ink:#76109b;--chip-hover:#edceff}
-#profile-baubap{--chip:#ede7ff;--chip-ink:#5424b3;--chip-hover:#dacfff}
-#profile-cred{--chip:#eff9bf;--chip-ink:#485c06;--chip-hover:#e2f48e}
-#profile-duxi{--chip:#def6e7;--chip-ink:#07623c;--chip-hover:#bfebd1}
+#profile-tala{--chip:#d6fcfb;--chip-ink:#0c5556}
+#profile-nu{--chip:#f7e6ff;--chip-ink:#76109b}
+#profile-baubap{--chip:#ede7ff;--chip-ink:#5424b3}
+#profile-cred{--chip:#eff9bf;--chip-ink:#485c06}
+#profile-duxi{--chip:#def6e7;--chip-ink:#07623c}
 #market>.chapter{text-align:right}
 #paths .bench-hint{margin:0 0 .66em;font-size:.84em;color:#516077}
 body:not(.writing) #paths .brand-strip:not(:has(li)){row-gap:0;padding-block:.45em 1.1em}
 #paths .bench-rail{border-top:none}
 #paths .brand-strip{padding-block:.8em 1.05em;row-gap:.82em}
-.brand-links{
-  display:flex;flex-wrap:wrap;align-content:start;gap:.55em .48em;
+#paths .brand-modules{
+  display:flex;flex-wrap:wrap;align-items:flex-start;gap:.55em .48em;padding:0;
   font-size:clamp(12px,.86vw,15px);
 }
-.brand-links button{
-  line-height:1.5;min-height:2em;padding:.22em .62em;white-space:nowrap;
+.brand-modules > span{
+  line-height:1.5;min-height:2em;padding:.22em .62em;white-space:nowrap;cursor:default;
   border-radius:.46em;background:var(--chip);color:var(--chip-ink);font-weight:500;
 }
-.brand-links button:is(:hover,:focus-visible){background:var(--chip-hover);color:var(--chip-ink)}
-.brand-links button:active{background:var(--chip-ink);color:#fff}
 #paths .topic-tabs button:focus-visible{outline-offset:-3px}
 @media(max-width:880px){
   .head .wordmark{--logo:26px}
   .brand-heads .brand-head{padding-block:.64em}
-  .brand-links button{min-height:2.5em}
 }
 @media(max-width:370px){.head .wordmark{--logo:21px}}
 @media print{
   .brand-dock{position:static;overflow:visible;box-shadow:none}
-  .brand-links{font-size:7pt}
+  #paths .brand-modules{font-size:7pt}
 }
