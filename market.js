@@ -199,7 +199,7 @@ function sheet(p) {
 function renderMarket(){
   return '<section id="market">'+chapter('01','竞品官网分析','墨西哥　 /　 2026.12.29')+
     field('headline','五家金融官网如何回答借款人的顾虑','h1')+
-    field('bench-lede','','p')+
+    field('bench-lede','五家官网都在谈信任，给出的依据各不相同。Tala 让人看到下次提额的条件，Baubap 解释如何举报不当催收，Credmex 给出可复算的账例，Duxi 把放款方写清楚。Nu 的产品更广，值得对照的是它如何让客户核实催收来电。','p')+
     renderBench()+
     '<dialog id="reader" aria-label="竞品页面逐段解读"><div class="reader-bar"><div class="reader-brands" role="group" aria-label="切换竞品">'+readerPages.map(p=>'<button data-switch="'+p.key+'" style="--tone:'+p.color+'">'+p.name+'</button>').join('')+
     '</div><div class="reader-options"><select id="readerSection" aria-label="跳到当前品牌的指定模块"></select><button id="readerLang" aria-pressed="false">看原图</button><button id="rawMode" aria-pressed="true">看标注</button><button id="readZoom" aria-pressed="false">放大</button><button data-close aria-label="关闭长图">×</button></div></div>'+
