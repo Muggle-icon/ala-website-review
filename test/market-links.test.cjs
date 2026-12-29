@@ -13,13 +13,27 @@ const {marketProfiles,topics,topicPage,topicCell,brandColumn}=runInNewContext(
   {escapeText:String,translationFrame:()=>''}
 );
 
+test('Brand labels show static Mexican site menus in their own navigation order',()=>{
+  const menus={
+    tala:['贷款','与 Tala 一起成长','邀请好友','博客','帮助中心'],
+    nu:['信用卡','Nu 账户','担保信用卡','个人贷款','用户权益','Nubank','联系与帮助'],
+    baubap:['首页','产品','博客','帮助','招聘'],
+    cred:['贷款','监管信息','反欺诈','博客','帮助','关于我们'],
+    duxi:['贷款','监管与安全','我们的承诺','帮助','关于我们']
+  };
+  for(const brand of marketProfiles){
+    const html=brandColumn(brand).match(/<div class="brand-modules"[^>]*>.*?<\/div>/)?.[0];
+    assert.ok(html,brand.key);
+    assert.doesNotMatch(html,/<button|<a\b|href=|tabindex|onclick|data-jump-topic|aria-controls|role="(button|link|tab)"/);
+    assert.deepEqual(Array.from(html.matchAll(/<span role="listitem">([^<]+)<\/span>/g),m=>m[1]),menus[brand.key]);
+  }
+});
+
 test('Mexico comparison links match the brand, topic, source and screenshot',()=>{
   for(const topic of topics)for(const brand of marketProfiles){
     const entry=topic.entries[brand.key];
     const page=topicPage(topic,brand.key);
     const cell=topicCell(topic,brand);
-    const tag='data-jump-topic="'+topic.id+'"';
-    assert.equal(brandColumn(brand).includes(tag),entry.verified,brand.key+' '+topic.id);
     if(!entry.verified){
       assert.equal(page,undefined);
       assert.match(cell,/class="no-page"><strong>[^<]+<\/strong><\/div>/);
