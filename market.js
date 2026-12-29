@@ -65,8 +65,7 @@ function captureList(){
     '<p>每家每类只计一个独立网页。「关于我们」包含 Nu 集团介绍和 Baubap 官方招聘站的公司介绍。Nu 的全球客户数不计作墨西哥客户数。安全类含防诈、应急及监管保护。公司动态须有新闻或媒体列表，催收须为专门网页或名录。单篇文章、问答、PDF、站内筛选和跳转至其他服务均不计。“无独立页”指本次未在公开入口及检索结果中找到对应独立页。</p><p>中文仅供评审，保留商标、专名、应用商店标识和部分插图内小字。Credmex 反诈和 Baubap 公司介绍使用提供的中文原图。其他页面可切回采集原图。</p></div></details></dialog>';
 }
 function renderBench(){
-  return '<div id="paths"><div class="bench-lead"><b>官网总结</b><div class="matrix-hint bench-hint" hidden>左右滑动对比五家</div>'+
-    '</div>'+
+  return '<div id="paths"><div class="matrix-hint bench-hint" hidden>左右滑动对比五家</div>'+
     '<div class="brand-dock"><div class="brand-heads">'+marketProfiles.map(brandHeader).join('')+'</div></div>'+
     '<div class="bench-rail compact-shots" role="region" aria-label="五家官网并排对照">'+
     '<div class="brand-strip">'+marketProfiles.map(brandColumn).join('')+'</div>'+
@@ -222,9 +221,8 @@ function sheet(p) {
     '</div></div></div>';
 }
 function renderMarket(){
-  return '<section id="market">'+chapter('01','竞品官网分析','墨西哥　 /　 2026.12.29')+
+  return '<section id="market"><div class="chapter"><small>'+field('date-01','墨西哥　 /　 2026.12.29')+'</small></div>'+
     field('headline','五家金融官网如何回答借款人的顾虑','h1')+
-    field('bench-lede','五家官网都在谈信任，给出的依据各不相同。Tala 让人看到下次提额的条件，Baubap 解释如何举报不当催收，Credmex 给出可复算的账例，Duxi 把放款方写清楚。Nu 的产品更广，值得对照的是它如何让客户核实催收来电。','p')+
     renderBench()+
     '<dialog id="reader" aria-label="竞品页面逐段解读"><div class="reader-bar"><div class="reader-brands" role="group" aria-label="切换竞品">'+readerPages.map(p=>'<button data-switch="'+p.key+'" style="--tone:'+p.color+'">'+p.name+'</button>').join('')+
     '</div><div class="reader-options"><select id="readerSection" aria-label="跳到当前品牌的指定模块"></select><button id="readerLang" aria-pressed="false">看原图</button><button id="rawMode" aria-pressed="true">看标注</button><button id="readZoom" aria-pressed="false">放大</button><button data-close aria-label="关闭长图">×</button></div></div>'+

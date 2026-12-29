@@ -32,9 +32,8 @@
 #profile-baubap{--chip:#ede7ff;--chip-ink:#5424b3;--chip-hover:#dacfff}
 #profile-cred{--chip:#eff9bf;--chip-ink:#485c06;--chip-hover:#e2f48e}
 #profile-duxi{--chip:#def6e7;--chip-ink:#07623c;--chip-hover:#bfebd1}
-#market>[data-key="bench-lede"]:empty{display:none}
-.writing #market>[data-key="bench-lede"]:empty{display:block;min-height:1.65em}
-.writing #market>[data-key="bench-lede"]:empty:before{content:"添加整体总结";color:#77859d;pointer-events:none}
+#market>.chapter{text-align:right}
+#paths .bench-hint{margin:0 0 .66em;font-size:.84em;color:#516077}
 body:not(.writing) #paths .brand-strip:not(:has(li)){row-gap:0;padding-block:.45em 1.1em}
 #paths .bench-rail{border-top:none}
 #paths .brand-strip{padding-block:.8em 1.05em;row-gap:.82em}
