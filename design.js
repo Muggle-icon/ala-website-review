@@ -1,20 +1,43 @@
 'use strict';
-// Six overview designs plus the separate collection proposal. Originals stay intact.
+// The gallery is also the filtered view. Each image and each editable list
+// exists only once, so changing category never loses unpublished edits.
 const alaPages=[
- [1,'首页'],[7,'科技与安全'],[3,'博客'],[8,'常见问题'],
- [4,'公司动态'],[2,'关于我们'],[9,'催收专题']
+ [1,'首页',16004,[
+  '把借款额度和下载入口留在首屏，评分、下载量和用户评价移到后面。',
+  '增加运营公司全称、登记编号和 SIPRES 查询入口，让用户能自己核实 ALA 的身份。']],
+ [7,'科技与安全',7000,[
+  '分别解释身份验证、额度评估和数据保护，让用户知道为什么要授权。',
+  '列出假客服和预付费骗局的识别方法，发现异常时可按步骤停转、核实、留证。']],
+ [3,'博客',3024,[
+  '按日常预算、金融知识和防诈分类，用户可以从自己的问题找文章。',
+  '用发薪前只剩 700 比索、同利率借款总成本不同等例子，讲清预算和借款成本。']],
+ [8,'常见问题',4556,[
+  '将还款后余额没变、获批未到账、收不到验证码三个问题放到首屏。',
+  '常见问题支持按主题查找。找不到答案时，可以直接用 WhatsApp 联系客服。']],
+ [4,'公司动态',3760,[
+  '单独发布公司公告和媒体报道，标明日期，保留新闻原文入口。',
+  '把“墨西哥制造”标识授权和 UNAM 校园招聘写成独立新闻，说明 ALA 在当地做了什么。']],
+ [2,'关于我们',9207,[
+  '集中展示办公地址、电话、邮箱和运营主体，让用户知道谁在提供服务、如何联系。',
+  '补充本地团队照片、工作场景和招聘信息，让服务承诺对应到真实的团队。']],
+ [9,'催收专题',3964,[
+  '把逾期前后会发生什么、暂时还不上时如何联系 ALA，整理成独立专题。',
+  '先说明怎么核实来电身份，再列出还款未入账、遭遇威胁等情况需要保留的投诉凭证。']]
 ];
-function artboard(id,label){
+function artboard(id,label,h){
  if(id===9)return '<img class="collection-art" loading="lazy" src="images/ala-collection-zh.webp" alt="催收、逾期与还款帮助专题设计" width="1920" height="3964">';
- const h=pages[id-1][1];
  return '<span class="board" data-page="'+id+'" style="aspect-ratio:1920/'+h+'">'+
-  '<span class="canvas" style="width:1640px;height:'+h*1640/1920+'px;top:0"><img loading="lazy" decoding="async" src="'+pageImage(id)+'" alt="'+label+'中文设计稿" width="1920" height="'+h+'"><span class="layers" aria-hidden="true"></span></span></span>';
+  '<span class="canvas" style="width:1920px;height:'+h+'px;top:0"><img loading="lazy" decoding="async" src="images/page-0'+id+'.jpg" alt="'+label+'设计稿" width="1920" height="'+h+'"><span class="layers" aria-hidden="true"></span></span></span>';
 }
 function renderBoards(){
- return '<div class="ala-boards" id="designs">'+alaPages.map(([id,label])=>
-   '<figure><figcaption>'+field('ala-page-'+id,label)+'</figcaption>'+
-   '<button type="button" data-enlarge="'+id+'" aria-haspopup="dialog" aria-label="放大'+label+'长图">'+artboard(id,label)+'</button></figure>'
- ).join('')+'</div>';
+ const filters=[[0,'全部'],...alaPages].map(([id,label])=>
+  '<button type="button" aria-pressed="'+(id===0)+'" aria-controls="ala-sheets" data-category="'+id+'">'+label+'</button>').join('');
+ return '<div id="designs"><div class="ala-filters" role="group" aria-label="ALA 页面分类">'+filters+'</div>'+
+  '<div class="ala-boards" id="ala-sheets">'+alaPages.map(([id,label,h,changes])=>
+   '<figure data-sheet="'+id+'"><figcaption>'+field('ala-page-'+id,label,'h4')+
+    pointList('ala-changes-'+id,label+'改动点',changes)+'</figcaption>'+
+   '<button type="button" data-enlarge="'+id+'" aria-haspopup="dialog" aria-label="放大'+label+'长图">'+artboard(id,label,h)+'</button></figure>'
+ ).join('')+'</div></div>';
 }
 function renderEnlargement(){
  return '<dialog id="alaZoom" aria-labelledby="artName"><div class="row"><b id="artName"></b>'+
@@ -22,38 +45,43 @@ function renderEnlargement(){
  '<button data-close aria-label="关闭长图">×</button></div><div id="artPage" tabindex="0"></div></dialog>';
 }
 function setupDesign(){
- const zoom=$('#alaZoom'), page=$('#artPage');
- function paint(board,lang='zh'){
-   const layer=board.querySelector('.layers');
-   if(layer.dataset.painted===lang)return;
-   layer.dataset.painted=lang;
-   layer.replaceChildren();
-   if(lang==='src')return;
-   const id=Number(board.dataset.page);
-   const nodes=[];
-   for(const {x,y,w,h,size,style:s,...labels} of copyLayers.get(id)){
-     if(labels[lang]==null)continue;
-     const fill=document.createElement('span'),content=document.createElement('span');
-     content.textContent=labels[lang];
-     const font=lang==='es'&&s.esSize?s.esSize:size;
-     fill.className='ink';fill.lang=lang==='es'?'es-MX':'zh-CN';
-     fill.style.cssText='left:'+x*2+'px;top:'+y*2+'px;width:'+w*2+'px;height:'+h*2+'px;background:'+(s.bg||'#fff')+';color:'+(s.color||'#171b25')+';font-size:'+font*2+'px;font-weight:'+(s.weight||400)+';line-height:'+(s.lh||1.36)+';text-align:'+(s.align||'left')+';border-radius:'+(s.radius||0)*2+'px;padding:0 '+(s.pad||0)*2+'px';
-     fill.append(content);nodes.push(fill);
-   }
-   layer.append(...nodes);
-   let measure=nodes;
-   for(let pass=0;pass<8;pass++){
-     measure=measure.filter(box=>box.firstElementChild.scrollHeight>box.clientHeight+1||box.firstElementChild.scrollWidth>box.clientWidth+1);
-     if(!measure.length)break;
-     for(const box of measure)box.style.fontSize=parseFloat(box.style.fontSize)*.92+'px';
-   }
+ const zoom=$('#alaZoom'),page=$('#artPage'),grid=$('#ala-sheets'),area=$('#designs');
+ const filters=$$('.ala-filters button'),sheets=$$('.ala-boards figure');
+ function syncNames(){
+   sheets.forEach((sheet,i)=>{
+     const title=sheet.querySelector('h4').textContent;
+     filters[i+1].textContent=title;
+     sheet.querySelector('[data-enlarge]').setAttribute('aria-label','放大'+title+'长图');
+   });
  }
+ const names=new MutationObserver(syncNames);
+ for(const sheet of sheets)names.observe(sheet.querySelector('h4'),{childList:true,subtree:true,characterData:true});
+ for(const btn of filters)btn.onclick=()=>{
+   if(btn.getAttribute('aria-pressed')==='true')return;
+   const active=btn.dataset.category,top=area.getBoundingClientRect().top;
+   for(const b of filters)b.setAttribute('aria-pressed',String(b===btn));
+   for(const s of sheets)s.hidden=active!=='0'&&s.dataset.sheet!==active;
+   grid.classList.toggle('single',active!=='0');
+   if(top<$('header').offsetHeight||top>window.innerHeight*.36)area.scrollIntoView({block:'start'});
+ };
+ const bar=$('.ala-filters');
+ new ResizeObserver(()=>area.style.setProperty('--filter-h',bar.offsetHeight+'px')).observe(bar);
  function scale(board){
    const width=board.getBoundingClientRect().width;
-   if(width>0){board.querySelector('.canvas').style.transform='scale('+width/1640+')';paint(board,board.dataset.lang||'zh')}
+   if(width<=0)return;
+   const canvas=board.querySelector('.canvas');
+   canvas.style.transform='scale('+width/1920+')';
+   const img=canvas.querySelector('img');
+   if(img.complete&&img.naturalWidth)paintWords(board,board.dataset.lang||'zh');
  }
  const observer=new ResizeObserver(entries=>entries.forEach(e=>scale(e.target)));
- for(const board of $$('.ala-boards .board')){observer.observe(board);scale(board)}
+ function watch(board){
+   if(!board)return;
+   const img=board.querySelector('img');
+   if(!img.complete)img.addEventListener('load',()=>scale(board),{once:true});
+   observer.observe(board);scale(board);
+ }
+ for(const board of $$('.ala-boards .board'))watch(board);
  function switchLanguage(lang){
    const board=page.querySelector('.board');
    if(!board)return;
@@ -62,13 +90,16 @@ function setupDesign(){
  }
  for(const btn of $$('#artLang button'))btn.onclick=()=>switchLanguage(btn.dataset.lang);
  for(const btn of $$('[data-enlarge]'))btn.onclick=()=>{
-   const old=page.querySelector('.board');if(old)observer.unobserve(old);
-   $('#artName').textContent=btn.parentElement.querySelector('figcaption').textContent;
+   const copy=btn.firstElementChild.cloneNode(true),overlays=copy.querySelector('.layers');
+   if(overlays){overlays.replaceChildren();delete overlays.dataset.painted}
+   $('#artName').textContent=btn.parentElement.querySelector('h4').textContent;
    $('#artLang').hidden=btn.dataset.enlarge==='9';
-   page.replaceChildren(btn.firstElementChild.cloneNode(true));
-   openLayer(zoom);
-   const board=page.querySelector('.board');
-   if(board){observer.observe(board);switchLanguage('zh')}
+   page.replaceChildren(copy);
+   openLayer(zoom);watch(page.querySelector('.board'));switchLanguage('zh');
    page.scrollTo(0,0);page.focus({preventScroll:true});
  };
+ zoom.addEventListener('close',()=>{
+   const board=page.querySelector('.board');if(board)observer.unobserve(board);
+   page.replaceChildren();
+ });
 }

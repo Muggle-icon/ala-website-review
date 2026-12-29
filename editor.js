@@ -2,9 +2,19 @@
 (()=>{
 const repo='https://github.com/Muggle-icon/ala-website-review';
 const nodes=$$('[data-key]'), refs=Object.fromEntries(nodes.map(e=>[e.dataset.key,e]));
-const isList=el=>el?.classList.contains('point-list');
+const listSelector='.point-list,.compare-list';
+const isList=el=>el?.matches(listSelector);
+const isCompare=el=>el?.classList.contains('compare-list');
 const lists=nodes.filter(isList);
-const valueOf=el=>isList(el)?Array.from(el.querySelectorAll('[data-item]'),p=>p.textContent.trim()).filter(Boolean).join('\n'):el.textContent;
+// One revision per column. Keep the two lines for each title/detail pair together,
+// including empty fields. Soft line breaks inside a field are not row delimiters.
+const cell=text=>text.trim().replace(/\r\n?|\n/g,'\u2028');
+const fields=li=>Array.from(li.querySelectorAll('[data-item]'),p=>cell(p.textContent));
+function valueOf(el){
+ if(isCompare(el))return Array.from(el.querySelectorAll('li'),fields).filter(pair=>pair.some(Boolean)).flat().join('\n');
+ if(isList(el))return Array.from(el.querySelectorAll('[data-item]'),p=>p.textContent.trim()).filter(Boolean).join('\n');
+ return el.textContent;
+}
 const snapshot=()=>Object.fromEntries(nodes.map(e=>[e.dataset.key,valueOf(e)]));
 const legacy=new Map();
 for(const el of lists)el.dataset.legacy.split(' ').forEach((key,i)=>{if(key)legacy.set(key,[el.dataset.key,i])});
@@ -13,15 +23,36 @@ function migrate(copy,parent){
  for(const [key,[id,i]] of legacy){
    if(copy[key]===undefined||copy[key]===parent[key]||copy[id]!==undefined)continue;
    const lines=(result[id]??initial[id]).split('\n');
-   lines[i]=copy[key];result[id]=lines.filter(Boolean).join('\n');
+   if(isCompare(refs[id])){lines[i]=cell(copy[key]);result[id]=lines.join('\n')}
+   else{lines[i]=copy[key];result[id]=lines.filter(Boolean).join('\n')}
  }
  return result;
 }
 function setEditable(el,on){
  if(on)el.setAttribute('contenteditable','plaintext-only');else el.removeAttribute('contenteditable');
 }
+function layoutCompare(group){
+ const rows=group.querySelector('ol').children;
+ group.style.setProperty('--own-rows',rows.length);
+ const count=Math.max(...$$('#balance ol').map(ol=>ol.children.length));
+ $('#balance').style.setProperty('--compare-rows',count);
+ $('#balance').style.setProperty('--number-space',Math.max(2,String(count).length)*.55+.87+'em');
+ for(const [i,row] of Array.from(rows).entries()){
+   const label='第'+(i+1)+'条'+group.dataset.label;
+   row.querySelector('[data-remove]').setAttribute('aria-label','删除'+label);
+   for(const el of row.querySelectorAll('[data-item]')){
+     if(mode==='edit')el.setAttribute('aria-label',label+el.dataset.part);
+     else el.removeAttribute('aria-label');
+   }
+ }
+}
 function renderList(group,value){
- group.querySelector('ul').innerHTML=value?value.split('\n').filter(t=>t.trim()).map(pointRow).join(''):'';
+ if(isCompare(group)){
+   const lines=value?value.split('\n'):[],rows=[];
+   for(let i=0;i<lines.length;i+=2)rows.push(contrastRow(lines[i],lines[i+1]));
+   group.querySelector('ol').innerHTML=rows.join('');
+   layoutCompare(group);
+ }else group.querySelector('ul').innerHTML=value?value.split('\n').filter(t=>t.trim()).map(pointRow).join(''):'';
  for(const el of group.querySelectorAll('[data-item]'))setEditable(el,mode==='edit');
 }
 const initial=snapshot(), draftKey='ala-mx-review/draft-v1';
@@ -64,8 +95,13 @@ const {key,parent,lines}=entry;
 const [id,index]=legacy.get(key)||[key,-1];
 if(!Object.hasOwn(initial,id))continue;
 if((stamp[key]||'base')!==parent||(!isList(refs[id])&&!lines.join('').trim())){invalid=true;break}
+if(isCompare(refs[id])){
+ // An old row index is unsafe after a whole-column edit may have moved rows.
+ if(index>=0&&stamp[id]||index<0&&lines.join('\n')&&lines.length%2){invalid=true;break}
+}
 if(index>=0){
- const prior=next[id].split('\n');prior[index]=lines.join(' ');next[id]=prior.join('\n');
+ const prior=next[id].split('\n');
+ prior[index]=isCompare(refs[id])?cell(lines.join('\n')):lines.join(' ');next[id]=prior.join('\n');
 }else next[id]=lines.join('\n');
 }
 if(invalid){rejects.push(v.name);continue}
@@ -146,15 +182,19 @@ function placeCaret(el,offset=0){
  if(sel&&el.firstChild)sel.collapse(el.firstChild,Math.min(offset,el.firstChild.length));
 }
 function insertRow(group,after,text=''){
- const list=group.querySelector('ul');
- if(after)after.insertAdjacentHTML('afterend',pointRow(text));else list.insertAdjacentHTML('beforeend',pointRow(text));
- const el=(after?after.nextElementSibling:list.lastElementChild).querySelector('[data-item]');
- setEditable(el,true);return el;
+ const compare=isCompare(group),list=group.querySelector(compare?'ol':'ul');
+ const row=compare?contrastRow(text):pointRow(text);
+ if(after)after.insertAdjacentHTML('afterend',row);else list.insertAdjacentHTML('beforeend',row);
+ const items=(after?after.nextElementSibling:list.lastElementChild).querySelectorAll('[data-item]');
+ for(const el of items)setEditable(el,true);
+ if(compare)layoutCompare(group);
+ return items[0];
 }
 function removeRow(li,move){
- const group=li.closest('.point-list');
+ const group=li.closest(listSelector);
  const next=(li.nextElementSibling||li.previousElementSibling)?.querySelector('[data-item]');
  li.remove();
+ if(isCompare(group))layoutCompare(group);
  record(group.dataset.key,valueOf(group),li);
  if(move){if(next)placeCaret(next,next.textContent.length);else group.querySelector('[data-add]').focus()}
 }
@@ -168,10 +208,10 @@ report.addEventListener('focusout',e=>{
  const el=e.target;
  if(el.matches('[data-item]')){
    const li=el.closest('li');if(!li)return;
-   if(!el.textContent.trim()){
+   if(!fields(li).some(Boolean)){
      // Let the adjacent remove button receive its click before discarding an empty row.
-     requestAnimationFrame(()=>{if(li.isConnected&&!el.textContent.trim()&&!li.contains(document.activeElement))removeRow(li,false)});
-   }else el.textContent=el.textContent.trim();
+     requestAnimationFrame(()=>{if(li.isConnected&&!fields(li).some(Boolean)&&!li.contains(document.activeElement))removeRow(li,false)});
+   }else el.textContent=cell(el.textContent);
    return;
  }
  if(!el.matches('[data-key]')||isList(el))return;
@@ -182,7 +222,8 @@ report.addEventListener('focusout',e=>{
 report.addEventListener('click',e=>{
  const btn=e.target.closest('[data-add],[data-remove]');
  if(!btn||mode!=='edit')return;
- const group=btn.closest('.point-list');
+ const group=btn.closest(listSelector);
+ if(!group)return;
  if(btn.hasAttribute('data-remove'))removeRow(btn.closest('li'),false);
  else placeCaret(insertRow(group));
 });
@@ -204,22 +245,34 @@ function splitPoint(el,parts){
  record(group.dataset.key,valueOf(group),parts);
  placeCaret(dest,offset);
 }
+function nextItem(el){
+ const group=el.closest(listSelector);
+ if(!isCompare(group)){if(el.textContent.trim())splitPoint(el,['','']);return}
+ const row=el.closest('li');
+ if(el.matches('strong'))placeCaret(row.querySelector('p'));
+ else if(fields(row).some(Boolean))placeCaret(insertRow(group,row));
+ else placeCaret(row.querySelector('strong'));
+}
 report.addEventListener('keydown',e=>{
  if(mode!=='edit'||!e.target.matches('[data-item]')||e.isComposing||e.keyCode===229)return;
  if(e.key==='Enter'){
    e.preventDefault();
-   if(e.target.textContent.trim())splitPoint(e.target,['','']);
+   nextItem(e.target);
  }else if(e.key==='Backspace'&&!e.target.textContent.trim()){
-   e.preventDefault();removeRow(e.target.closest('li'),true);
+   const row=e.target.closest('li');
+   if(!fields(row).some(Boolean)){e.preventDefault();removeRow(row,true)}
+   else if(e.target.matches('p')){
+     e.preventDefault();const title=row.querySelector('strong');placeCaret(title,title.textContent.length);
+   }
  }
 });
 report.addEventListener('beforeinput',e=>{
  if(mode==='edit'&&e.target.matches('[data-item]')&&!e.isComposing&&['insertParagraph','insertLineBreak'].includes(e.inputType)){
-  e.preventDefault();if(e.target.textContent.trim())splitPoint(e.target,['','']);
+  e.preventDefault();nextItem(e.target);
  }
 });
 report.addEventListener('paste',e=>{
- if(mode!=='edit'||!e.target.matches('[data-item]'))return;
+ if(mode!=='edit'||!e.target.matches('[data-item]')||e.target.hasAttribute('data-part'))return;
  const raw=e.clipboardData?.getData('text/plain');
  if(raw&&/[\r\n]/.test(raw)){
   e.preventDefault();const parts=raw.split(/\r?\n|\r/).map(s=>s.trim()).filter(Boolean);

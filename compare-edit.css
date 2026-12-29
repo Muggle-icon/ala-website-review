@@ -1,0 +1,27 @@
+/* Keep corresponding entries aligned on wide screens even when the columns
+   have different lengths. A column's add button follows its own last entry. */
+#balance{grid-template-rows:none;--compare-rows:4;--editor-rows:0}
+.writing #balance{--editor-rows:1}
+#balance .ala-side{min-width:0;grid-row:auto}
+#balance .compare-list{display:contents}
+#balance .compare-list ol:empty{display:none}
+@supports (grid-template-rows:subgrid){
+ @media(min-width:641px){
+   #balance .ala-side{grid-row:span calc(var(--compare-rows) + 1 + var(--editor-rows))}
+   #balance .compare-list ol{grid-row:span var(--own-rows,4)}
+ }
+}
+#balance li{padding-left:var(--number-space,2em)}
+#balance [data-part]{white-space:pre-line;overflow-wrap:anywhere}
+body:not(.writing) #balance [data-part]:empty{display:none}
+#balance button{display:none}
+.writing #balance li{padding-right:2.1em}
+.writing #balance [data-part]{min-height:1.55em;scroll-margin-block:1em}
+.writing #balance [data-part]:empty::before,
+.writing #balance [data-part]:has(>br:only-child)::before{content:"输入" attr(data-part);color:#77859d;pointer-events:none;font-weight:400}
+.writing #balance button{display:inline-flex;align-items:center;justify-content:center}
+.writing #balance [data-remove]{position:absolute;right:-.3em;top:-.18em;color:#63718c;font:400 20px/1 Arial;width:1.55em;height:1.55em;border-radius:50%}
+.writing #balance [data-remove]:hover,.writing #balance [data-remove]:focus-visible{background:#fff1ee;color:#ba3135}
+.writing #balance [data-add]{place-self:start;line-height:1.55;font-size:.94em;font-weight:550;color:var(--blue);padding:.35em .65em;border:1px dashed #8ba2ef;border-radius:6px}
+.writing #balance [data-add]:hover,.writing #balance [data-add]:focus-visible{background:#fff;border-style:solid}
+@media print{.writing #balance button,.writing #balance [data-part]:empty{display:none}}

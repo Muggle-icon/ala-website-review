@@ -1,5 +1,5 @@
 'use strict';
-// Compare the 28 December baseline with the proposed website. Each pair shares a row.
+// Seed the two independently editable lists from the 28 December comparison.
 const contrasts=[
  ['brand',
   '品牌卖点缺少辨识度','首屏同时展示额度、下载量和评分。“快、灵活”说得多，却很少说明 ALA 能帮用户解决哪种资金周转问题。',
@@ -14,14 +14,19 @@ const contrasts=[
   '遇到异常，用户得自己拼凑答案','安全说明强调数据保护，却少有识别假客服的具体方法。已还款但余额没更新，还要到催款问答里找解释。',
   '按用户遇到的问题给出处理步骤','安全页说明授权用途和预付费骗局。帮助中心解释还款未更新时该保留哪些凭证，催收专题另列身份核验和投诉办法。']
 ];
+function contrastRow(title='',detail=''){
+ return '<li><strong data-item data-part="标题">'+escapeText(title)+'</strong>'+
+   '<p data-item data-part="说明">'+escapeText(detail)+'</p>'+
+   '<button type="button" data-remove aria-label="删除此条" title="删除此条">×</button></li>';
+}
 function overview(){
  return '<div id="balance">'+['问题','优化后'].map((title,i)=>{
-   const side=i?'after':'before',offset=i?3:1;
+   const side=i?'after':'before',offset=i?3:1,label=i?'优化项':'问题';
+   const keys=contrasts.flatMap(([name])=>['title','detail'].map(part=>'ala-'+name+'-'+side+'-'+part));
    return '<div class="ala-side '+side+'">'+field('compare-'+side,title,'h3')+
-    '<ol>'+contrasts.map(row=>{
-      const key='ala-'+row[0]+'-'+side;
-      return '<li>'+field(key+'-title',row[offset],'strong')+field(key+'-detail',row[offset+1],'p')+'</li>';
-    }).join('')+'</ol></div>';
+    '<div class="compare-list" data-key="points-ala-'+side+'" data-legacy="'+keys.join(' ')+'" data-label="'+label+'">'+
+    '<ol>'+contrasts.map(row=>contrastRow(row[offset],row[offset+1])).join('')+'</ol>'+
+    '<button type="button" data-add>＋ 添加'+label+'</button></div></div>';
  }).join('')+'</div>';
 }
 const liveRoot='https://muggle-icon.github.io/ala-official-website-demo-v5/';
