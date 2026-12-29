@@ -1,6 +1,8 @@
 'use strict';
 (()=>{
-const repo='https://github.com/Muggle-icon/ala-website-review';
+// The service only accepts versioned text patches. No repository credentials.
+const api='https://script.google.com/macros/s/AKfycbzWwBwb1cWLmu2x7Tg48rSRcLD1I7FUAcJ9dD8VRsURY_K1XrHamx3UkTXEueQgAaU/exec';
+const offline=location.protocol==='file:',cacheKey='ala-mx-review/published-v1';
 const nodes=$$('[data-key]'), refs=Object.fromEntries(nodes.map(e=>[e.dataset.key,e]));
 const listSelector='.point-list,.compare-list';
 const isList=el=>el?.matches(listSelector);
@@ -57,7 +59,7 @@ function renderList(group,value){
 }
 const initial=snapshot(), draftKey='ala-mx-review/draft-v1';
 let versions=[],live={...initial},working={...initial},undo=[],mode='read',timer,busy=false;
-let base='base',seen={},conflicts=[];
+let base=-1,archive,reading,updated=0,draftOK=true,unsynced=false;
 function notify(message){const t=$('#toast');clearTimeout(timer);t.hidden=false;t.textContent=message;timer=setTimeout(()=>t.hidden=true,4900)}
 function show(title,content){$('#topic').textContent=title;$('#body').innerHTML=content;if(!$('#panel').open)$('#panel').showModal()}
 function close(){$('#panel').close()}
@@ -82,7 +84,7 @@ else if(p&&row.startsWith('｜'))p.lines.push(row.slice(1))
 }
 return {name,id:name.slice(0,-4),list};
 };
-async function readAll(){
+async function readArchive(){
 if(location.protocol==='file:')return {data:{...initial},stamp:{},history:[{name:'离线会议稿',data:initial}],rejects:[],id:'base'};
 const paths=JSON.parse(await fetchFile('./history.json?check='+Date.now()));
 const selected=paths.filter(n=>/^\d{13}-[a-z0-9]{6}\.txt$/.test(n)).sort();
@@ -110,11 +112,64 @@ data=next;history.push({name:dateText(v.id)+'　·　'+v.list.length+' 处修订
 }
 return {data,stamp,history,rejects,id:selected.at(-1)||'base'};
 }
-function setLive(x){live=x.data;versions=x.history;seen=x.stamp;base=x.id;conflicts=x.rejects}
+// Read the original GitHub revision archive first. New versions are independent
+// of Pages deployments and overlay only the fields the editor actually changed.
+function baseline(){
+ if(!archive)archive=readArchive().catch(e=>{archive=null;throw e});
+ return archive;
+}
+async function request(patch){
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
+ try{
+  const options={credentials:'omit',cache:'no-store',signal:controller.signal};
+  if(patch)Object.assign(options,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(patch)});
+  const response=await fetch(api,options);
+  if(!response.ok)throw Error('network');
+  const value=await response.json();
+  if(value.ok!==true)throw Error(value.code||'network');
+  return value;
+ }finally{clearTimeout(timeout)}
+}
+function compose(seed,payload){
+ const {version,revisions}=payload;
+ if(!Number.isSafeInteger(version)||version<0||!Array.isArray(revisions)||version!==(revisions.at(-1)?.id??0))throw Error('data');
+ let data=seed.data,history=seed.history.slice(),previous;
+ for(const r of revisions){
+  if(!Number.isSafeInteger(r.id)||r.id<1||(previous!==undefined&&r.id!==previous+1)||!Number.isFinite(r.at))throw Error('data');
+  previous=r.id;
+  const next={...data};
+  let count=0;
+  for(const [key,text] of Object.entries(r.changes)){
+   if(!Object.hasOwn(initial,key))continue;
+   if(typeof text!=='string'||(!isList(refs[key])&&!text.trim())||
+      (isCompare(refs[key])&&text&&text.split('\n').length%2))throw Error('data');
+   next[key]=text;
+   count++;
+  }
+  data=next;
+  history.push({name:dateText(String(r.at))+'　·　'+(r.checkpoint?'早期汇总':count+' 处修改'),data});
+ }
+ return {version,data,history,payload};
+}
+async function readAll(){
+ if(!reading)reading=Promise.all([baseline(),offline?{version:0,revisions:[]}:request()])
+  .then(([seed,payload])=>compose(seed,payload)).finally(()=>{reading=null});
+ return reading;
+}
+function setLive(x,cached=false){
+ live=x.data;versions=x.history;base=x.version;unsynced=cached;
+ if(!cached&&!offline){
+  updated=Date.now();
+  try{localStorage.setItem(cacheKey,JSON.stringify(x.payload))}catch{}
+ }
+}
 function mark(){
-const num=diff(live,working).length;
-$('#status').textContent=(mode==='preview'?'预览':'编辑')+'　'+(num?num+' 处改动 · 尚未发布':'只有仓库协作者可发布');
-$('#undo').disabled=!undo.length;$('#publish').disabled=!num||busy;
+ const num=diff(live,working).length;
+ $('#status').textContent=busy?'正在同步…':offline?'离线草稿':unsynced?'暂未连上同步服务':
+  num?num+' 处改动 · '+(draftOK?'草稿已自动保存':'草稿未保存'):'有链接的人都可编辑和发布';
+ $('#undo').disabled=!undo.length||busy;$('#publish').disabled=!num||busy;
+ $('#publish').textContent=busy?'发布中…':'发布';
+ $('#edit').disabled=$('#history').disabled=$('#preview').disabled=busy;
 }
 function switchMode(to){
 mode=to;
@@ -128,8 +183,29 @@ $('#edit').setAttribute('aria-label',$('#edit span').textContent);
 $('#preview').textContent=to==='preview'?'继续编辑':'预览';
 document.documentElement.style.scrollPaddingTop=($('header').offsetHeight+20)+'px';mark();
 }
+// Each editor tab has a private backup. The shared fallback permits recovery
+// after closing a tab and is only cleared if it still holds this tab's draft.
+let lastDraft=null;
+function loadDraft(){
+ lastDraft=null;
+ try{lastDraft=sessionStorage.getItem(draftKey)}catch{}
+ if(!lastDraft)try{lastDraft=localStorage.getItem(draftKey)}catch{}
+ try{return JSON.parse(lastDraft)}catch{return null}
+}
 function persist(){
-try{if(diff(live,working).length)localStorage.setItem(draftKey,JSON.stringify({data:working,parent:live,base}));else localStorage.removeItem(draftKey);return true}catch{return false}
+ const draft=diff(live,working).length?JSON.stringify({data:working,parent:live,base}):null;
+ draftOK=false;
+ for(const type of ['sessionStorage','localStorage']){
+  try{
+   const storage=window[type];
+   if(draft)storage.setItem(draftKey,draft);
+   else if(lastDraft&&storage.getItem(draftKey)===lastDraft)storage.removeItem(draftKey);
+   draftOK=true;
+  }catch{}
+ }
+ lastDraft=draft;
+ mark();
+ return draftOK;
 }
 function refreshDoc(next){undo.push({...working});working=next;apply(working);mark();persist()}
 function merge(parent,copy,current){
@@ -140,39 +216,55 @@ data[k]=copy[k];
 }
 return {data,collide};
 }
-function conflictFlow(parent,copy){
-let {data,collide}=merge(parent,copy,live);
-const choose=()=>{
-if(!collide.length){undo=[];working=data;switchMode('edit');apply(working);persist();close();return}
-const k=collide.shift();
-show('同一段有两次修改','<small>线上最新</small><p>'+escapeText(live[k])+'</p><small>你的改动</small><p>'+escapeText(copy[k])+'</p><div class="row"><button id="theirs">采用线上</button><button class="primary" id="mine">保留我的修改</button></div>');
-$('#theirs').onclick=()=>{data[k]=live[k];choose()};$('#mine').onclick=choose;
-};choose()
+function conflictFlow(parent,copy,fresh){
+ const current=fresh?.data||live;
+ const {data,collide}=merge(parent,copy,current);
+ const choose=()=>{
+  if(!collide.length){
+   if(fresh)setLive(fresh);
+   undo=[];working=data;switchMode('edit');apply(working);persist();close();
+   return;
+  }
+  const key=collide.shift();
+  show('这段文字有两份修改','<small>已发布</small><p>'+escapeText(current[key])+'</p><small>你的改动</small><p>'+escapeText(copy[key])+'</p><div class="row"><button id="theirs">采用已发布版本</button><button class="primary" id="mine">保留我的修改</button></div>');
+  $('#theirs').onclick=()=>{data[key]=current[key];choose()};
+  $('#mine').onclick=choose;
+ };
+ choose();
 }
 async function openEditor(){
-if(busy)return;busy=true;
-try{
-const now=await readAll();setLive(now);apply(live);working={...live};undo=[];let saved;
-try{saved=JSON.parse(localStorage.getItem(draftKey))}catch{}
-if(saved?.parent&&saved?.data){
- saved.data=migrate(saved.data,saved.parent);
- for(const el of lists)if(saved.parent[el.dataset.key]===undefined)saved.parent[el.dataset.key]=initial[el.dataset.key];
+ if(busy)return;
+ busy=true;mark();$('#edit span').textContent='同步中…';
+ try{
+  if(base<0||unsynced||Date.now()-updated>15000){
+   try{setLive(await readAll())}catch{unsynced=true}
+  }
+  apply(live);working={...live};undo=[];const saved=loadDraft();
+  if(saved?.parent&&saved?.data){
+   saved.data=migrate(saved.data,saved.parent);
+   for(const el of lists)if(saved.parent[el.dataset.key]===undefined)saved.parent[el.dataset.key]=initial[el.dataset.key];
+  }
+  if(saved?.parent&&saved?.data&&diff(live,merge(saved.parent,saved.data,live).data).length){
+   show('发现本机草稿','<p>继续上次的修改，或从已发布版本开始。</p><div class="row"><button id="discard">放弃草稿</button><button id="resume" class="primary">继续编辑</button></div>');
+   $('#discard').onclick=()=>{close();switchMode('edit');persist()};
+   $('#resume').onclick=()=>conflictFlow(saved.parent,saved.data);
+  }else{
+   switchMode('edit');persist();
+   if(unsynced)notify('暂时无法读取共享文案。可先修改，发布时会重试同步。');
+  }
+ }finally{
+  busy=false;mark();
+  if(mode==='read')$('#edit span').textContent='编辑文案';
+ }
 }
-if(saved?.parent&&saved?.data&&diff(live,merge(saved.parent,saved.data,live).data).length){
-show('发现本机草稿','<p>继续上次的改稿，或从当前公开版本开始。</p><div class="row"><button id="discard">放弃草稿</button><button id="resume" class="primary">继续改稿</button></div>');
-$('#discard').onclick=()=>{close();switchMode('edit');persist()};$('#resume').onclick=()=>conflictFlow(saved.parent,saved.data);
-}else{switchMode('edit');persist();notify(conflicts.length?'有并发修订待核对，请查看历史版本。':'点击文字改稿，回车新增一条，点 × 删除。草稿仅存本机。')}
-}catch{notify('暂时无法读取线上版本，为防止覆盖改稿，请联网后重试。')}finally{busy=false;mark()}
-}
-function exit(){if(mode==='read')return;const ok=persist();if(!ok&&diff(live,working).length&&!confirm('浏览器无法保存草稿，确认退出并放弃修改？'))return;const hadDraft=diff(live,working).length;working={...live};apply(live);switchMode('read');undo=[];if(hadDraft)notify('已切回公开版本，本机草稿已保留。')}
-$('#edit').onclick=()=>mode==='read'?openEditor():exit();$('#exit').onclick=exit;
+function exit(){if(mode==='read')return;const ok=persist();if(!ok&&diff(live,working).length&&!confirm('浏览器无法保存草稿，确认退出并放弃修改？'))return;const hadDraft=diff(live,working).length;working={...live};apply(live);switchMode('read');undo=[];if(hadDraft&&ok)notify('已切回公开版本，本机草稿已保留。')}
+$('#edit').onclick=()=>mode==='read'?openEditor():exit();
 $('#preview').onclick=()=>switchMode(mode==='edit'?'preview':'edit');
-$('#save').onclick=()=>notify(persist()?'草稿已保存在此浏览器，发布后才会同步给其他人。':'此浏览器无法保存草稿。');
 $('#undo').onclick=()=>{if(undo.length){lastFocus=null;working=undo.pop();apply(working);mark();persist()}};
 const report=$('#report');
 let lastFocus=null;
 function record(key,value,token){
- if(working[key]===value)return;
+ if(busy||working[key]===value)return;
  if(lastFocus!==token){undo.push({...working});if(undo.length>150)undo.shift();lastFocus=token}
  working[key]=value;mark();persist();
 }
@@ -210,7 +302,7 @@ report.addEventListener('focusout',e=>{
    const li=el.closest('li');if(!li)return;
    if(!fields(li).some(Boolean)){
      // Let the adjacent remove button receive its click before discarding an empty row.
-     requestAnimationFrame(()=>{if(li.isConnected&&!fields(li).some(Boolean)&&!li.contains(document.activeElement))removeRow(li,false)});
+     requestAnimationFrame(()=>{if(!busy&&mode==='edit'&&li.isConnected&&!fields(li).some(Boolean)&&!li.contains(document.activeElement))removeRow(li,false)});
    }else el.textContent=cell(el.textContent);
    return;
  }
@@ -280,43 +372,79 @@ report.addEventListener('paste',e=>{
  }
 });
 $('#history').onclick=()=>{
-show('已发布版本','<p>选取一个版本恢复到编辑区。再次发布后才会更新公开页面。</p>'+versions.map((v,i)=>'<button class="revision" data-number="'+i+'">'+escapeText(v.name)+(i===versions.length-1?'　·　当前':'')+'</button>').reverse().join('')+
-(conflicts.length?'<p>以下修订与前一版本冲突，未覆盖正文。请对照原文重新提交。</p>'+conflicts.map(f=>'<a target="_blank" rel="noreferrer" href="'+repo+'/blob/main/revisions/'+f+'">'+f+'</a>').join(''):'')+
-'<div class="row"><a target="_blank" rel="noreferrer" href="'+repo+'/commits/main/">GitHub 提交历史 ↗</a></div>');
-$$('.revision').forEach(b=>b.onclick=()=>{const next=versions[Number(b.dataset.number)];refreshDoc({...next.data});close();switchMode('edit');notify('已载入所选版本，可撤销或重新发布。')})
+ show('已发布版本','<p>选择版本载入编辑区，点「发布」后才会同步给其他人。</p>'+
+  versions.map((v,i)=>'<button class="revision" data-number="'+i+'">'+escapeText(v.name)+(i===versions.length-1?'　·　当前':'')+'</button>').reverse().join(''));
+ $$('.revision').forEach(b=>b.onclick=()=>{
+  const next=versions[Number(b.dataset.number)];
+  refreshDoc({...next.data});close();switchMode('edit');notify('已载入所选版本，可撤销或重新发布。');
+ });
 };
-let oldObjectUrl;
-function preparePublish(){
-const keys=diff(live,working);if(!keys.length)return;
-const name=Date.now()+'-'+Math.random().toString(36).slice(2,8).padEnd(6,'0')+'.txt';
-const note=['ALA 官网改版汇报 · 文案修订',...keys.map(k=>'【'+k+' · '+(seen[k]||'base')+'】\n｜'+working[k].split('\n').join('\n｜'))].join('\n\n')+'\n';
-const params=new URLSearchParams({filename:'revisions/'+name,value:note});
-const url=repo+'/new/main?'+params.toString();
-const short=url.length<=7000;
-if(oldObjectUrl)URL.revokeObjectURL(oldObjectUrl);oldObjectUrl=URL.createObjectURL(new Blob([note],{type:'text/plain;charset=utf-8'}));
-const alt='<p>下载修订文件，原名上传到已指定的文件夹。点击 GitHub 的 Commit changes 确认。</p><div class="row"><a download="'+name+'" href="'+oldObjectUrl+'">下载修订文件</a><a target="_blank" rel="noreferrer" href="'+repo+'/upload/main/revisions">前往上传 ↗</a></div>';
-show('发布 '+keys.length+' 处改动','<p>发布后所有访客都能看到。请使用有写入权限的 GitHub 账号确认。无需向本页提供账号或密钥。</p><div class="diff">'+keys.map(k=>'<div><small>'+escapeText(live[k])+'</small>'+escapeText(working[k]||'（删除本组全部观点）')+'</div>').join('')+'</div>'+
-(short?'<div class="row"><a id="confirmGit" class="primary" target="_blank" rel="noreferrer" href="'+escapeText(url)+'">在 GitHub 确认发布 ↗</a><button id="copy">复制修订内容</button></div><p>新窗口会预填修订。确认文字齐全后，点击 Commit changes，直接提交到 main。若内容为空，可复制后粘贴。</p><details><summary>改用修订文件上传</summary>'+alt+'</details>':alt)+
-'<div class="row"><button id="checkLive">检查公开版本</button></div><small id="syncInfo">GitHub 部署需要一些时间。确认完成后，在此检查同步状态。</small>');
-if($('#copy'))$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(note);$('#copy').textContent='已复制'}catch{$('#syncInfo').textContent='剪贴板不可用，请改用修订文件上传。'}};
-$('#checkLive').onclick=async()=>{
-try{let now=await readAll();if(now.rejects.includes(name)){$('#syncInfo').textContent='已收到其他人对同一段的修改。请关闭此窗口并再次点发布，逐段核对。';return}
-if(keys.every(k=>now.data[k]===working[k])){setLive(now);working={...live};apply(live);persist();close();switchMode('read');notify('已核对公开版本，所有改动都已同步。')}
-else $('#syncInfo').textContent='尚未检测到全部改动。请确认 GitHub 已提交，稍后再检查。'}catch{$('#syncInfo').textContent='版本暂时不可用，请稍后重试。'}
-};
+function published(state){
+ setLive(state);working={...live};undo=[];lastFocus=null;
+ apply(live);switchMode('read');persist();notify('已发布，其他人打开原链接即可看到。');
 }
 $('#publish').onclick=async()=>{
-if(busy)return;busy=true;mark();
-try{
-const data=await readAll();
-if(data.id!==base){let parent=live;setLive(data);conflictFlow(parent,working);notify('已合并最新版本。请核对后再发布。');return}
-preparePublish();
-}catch{notify('无法核对当前版本，未发布。请稍后再试。')}finally{busy=false;mark()}
+ if(busy||offline||!diff(live,working).length)return;
+ const previous=mode,parent=live,copy={...working};
+ busy=true;persist();switchMode('preview');
+ try{
+  const seed=await baseline();
+  // A server-side lock compares base and version in a single write. If another
+  // tab won the race, retry only non-overlapping edits against its revision.
+  let state=unsynced||base<0?await readAll():{version:base,data:live};
+  for(let attempt=0;attempt<3;attempt++){
+   const proposal=merge(parent,copy,state.data);
+   if(proposal.collide.length){
+    switchMode(previous);conflictFlow(parent,copy,state);return;
+   }
+   const keys=diff(state.data,proposal.data);
+   if(!keys.length){published(state);return}
+   const changes=Object.fromEntries(keys.map(k=>[k,proposal.data[k]]));
+   try{
+    const result=compose(seed,await request({base:state.version,changes}));
+    if(result.version!==state.version+1||!keys.every(k=>result.data[k]===changes[k]))throw Error('unverified');
+    published(result);return;
+   }catch(error){
+    if(error.message==='size'||error.message==='invalid')throw error;
+    const fresh=await readAll();
+    if(fresh.version<=state.version)throw error;
+    state=fresh;
+   }
+  }
+  throw Error('busy');
+ }catch(error){
+  switchMode(previous);persist();
+  const reason=error.message==='size'||error.message==='invalid'?'请检查文案长度与格式。':'暂未确认发布，请重试。';
+  notify(reason+(draftOK?'修改已保留在本机。':'请先保留此窗口。'));
+ }finally{busy=false;mark()}
 };
 async function sync(){
-if(mode!=='read'||busy)return;
-try{const data=await readAll();if(mode==='read'&&!busy){setLive(data);apply(live)}}catch{notify('暂时无法读取修订记录，当前展示基准稿。')}
+ if(mode!=='read'||busy||document.hidden||$('#panel').open)return;
+ try{
+  const fresh=await readAll();
+  if(mode!=='read'||busy||$('#panel').open||fresh.version<base)return;
+  const changed=base!==fresh.version||unsynced;
+  setLive(fresh);
+  if(changed)apply(live);
+ }catch{
+  if(mode!=='read'||busy||unsynced)return;
+  unsynced=true;
+  if(base<0){
+   try{
+    const seed=await baseline();
+    if(mode!=='read'||busy)return;
+    const saved=JSON.parse(localStorage.getItem(cacheKey));
+    setLive(compose(seed,saved||{version:0,revisions:[]}),true);
+    apply(live);
+   }catch{}
+  }
+  notify('暂时无法同步，当前显示上次读取的版本。');
+ }
 }
-if(location.protocol==='file:')$('#publish').hidden=true;
-sync();document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+if(offline)$('#publish').hidden=true;
+else{
+ setInterval(sync,45000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)return sync()});
+}
+sync();
 })();

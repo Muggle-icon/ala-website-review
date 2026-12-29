@@ -37,7 +37,10 @@
 .ala-side li p{color:#425066;line-height:1.62;margin-top:.18em;font-size:.98em;text-wrap:pretty}
 @supports not (grid-template-rows:subgrid){.ala-side,.ala-side ol{display:flex;flex-direction:column;gap:1.1em}}
 #designs{margin-top:clamp(30px,2.8vw,56px)}
-.ala-filters{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));background:#fff;border-bottom:1px solid #dfe4ec}
+.ala-controls{display:grid;grid-template-columns:minmax(0,1fr) 8em;align-items:center;border-bottom:1px solid #dfe4ec}
+.ala-filters{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));background:#fff}
+#alaLength{justify-self:end;color:#53617a;font-size:clamp(14px,1vw,17px);font-weight:550;white-space:nowrap;padding:.55em .12em}
+#alaLength:is([aria-pressed=true],:hover){color:var(--blue)}
 .ala-filters button{position:relative;padding:.77em .12em;font-size:clamp(14px,1.05vw,18px);color:#384253;font-weight:550}
 .ala-filters button:hover{background:#f6f8fb}
 .ala-filters button[aria-pressed=true]{color:#173ce0;font-weight:680}
@@ -45,8 +48,8 @@
 .ala-boards figcaption h4{line-height:1.4;font-size:1.08em;margin:0 0 .55em}
 .ala-boards figcaption .point-list{font-size:clamp(14px,.98vw,17px);line-height:1.59;color:#405067;font-weight:400}
 .ala-boards:not(.single) figure{display:grid;grid-template-rows:subgrid;grid-row:span 2;align-self:start;align-items:start;row-gap:0}
-.ala-boards:not(.single) figure:first-child{grid-row:span 4}
-.ala-boards:not(.single) figure:first-child>[data-enlarge]{grid-row:2 / -1}
+.ala-boards:not(.single,.compact) figure:first-child{grid-row:span 4}
+.ala-boards:not(.single,.compact) figure:first-child>.art-window{grid-row:2 / -1}
 .ala-boards.single{display:block}
 .ala-boards.single figure{display:grid;align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr);gap:4%}
 .ala-boards.single figcaption{position:sticky;top:calc(var(--head-room,72px) + 1.45em)}
@@ -63,13 +66,28 @@
 .board .letter-mask,.board .photo-copy{position:absolute;display:block;pointer-events:none}
 .ala-boards.single .board{overflow:hidden}
 @supports not (grid-template-rows:subgrid){.ala-boards:not(.single) figure{display:block}}
-/* The homepage is as long as two rows. The other six keep their native proportions. */
+/* Two rows of independent previews. Only in full view does the homepage span both rows. */
 .ala-boards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(24px,2vw,42px) clamp(14px,1.55vw,30px);align-items:start;margin-top:clamp(20px,1.7vw,32px)}
 .ala-boards figure{margin:0;min-width:0}
 
 .ala-boards figcaption{padding:0 0 .75em;font-weight:650;font-size:clamp(16px,1.11vw,20px);letter-spacing:0;color:#1c2535}
-.ala-boards [data-enlarge]{outline:1px solid #dfe5ee;display:block;cursor:zoom-in;width:100%;background:white;transition:outline-color .18s}
-.ala-boards [data-enlarge]:is(:focus-visible,:hover){outline:2px solid #173cff;outline-offset:1px}
+.art-window{width:100%;min-width:0;min-height:0;outline:1px solid #dfe5ee;transition:outline-color .18s}
+.art-window:is(:focus-within,:hover){outline:2px solid #173cff;outline-offset:1px}
+.ala-boards [data-enlarge]{display:block;cursor:zoom-in;width:100%;background:white}
+.ala-boards [data-enlarge]:focus-visible{outline:0}
+@media screen{
+ .ala-boards.compact:not(.single) .art-window{position:relative;aspect-ratio:var(--blog-ratio);overflow:auto;scrollbar-width:none}
+ .ala-boards.compact:not(.single) .art-window::-webkit-scrollbar{display:none}
+ .ala-boards.compact:not(.single) .art-window:after{position:absolute;content:"";pointer-events:none;right:2px;top:0;width:4px;height:var(--size,0);transform:translateY(var(--pos,0));border-radius:3px;background:#1d294960;box-shadow:0 0 0 1px #fff7}
+ .ala-boards.compact:not(.single) .art-window:is(:hover,:focus-within):after{background:#1d2949ab}
+}
+@media(forced-colors:active){
+ .ala-boards.compact:not(.single) .art-window{scrollbar-width:auto}
+ .ala-boards.compact:not(.single) .art-window:after{display:none}
+}
+@media print{#alaLength{display:none}.ala-controls{grid-template-columns:1fr}}
+.board.shared-foot{background:#1e1f23}
+.collection-body{display:block;overflow:hidden;width:100%}
 .ala-boards .collection-art,#artPage .collection-art{display:block;width:100%;height:auto}
 .demo-slot{margin-top:clamp(36px,3vw,64px)}
 #demo{border-top:1px solid #cfd7e2;padding-top:clamp(24px,2vw,36px)}
@@ -80,7 +98,7 @@
 #alaZoom>.row{position:static;padding:.55em 1.1em;flex:none}
 #alaZoom .row b{margin-right:auto}
 #artPage{overflow:auto;overscroll-behavior:contain;outline:none;width:100%;min-height:0}
-#artPage>.board,#artPage>.collection-art{min-width:min(900px,138vw)}
+#artPage>.board,#artPage>.collection-body{min-width:min(900px,138vw)}
 #artLang{display:flex;gap:.9em;font-size:.84em}
 #artLang [aria-pressed=true]{color:var(--blue);font-weight:600}
 #toc a.major{font-size:1.1em;font-weight:650}
@@ -93,7 +111,7 @@
  .ala-side{padding:1.3em 1em 1.5em}
  .ala-side li{padding-left:1.65em}
  .ala-boards{grid-template-columns:repeat(2,minmax(0,1fr))}
- .ala-boards:not(.single) figure:first-child{grid-row:span 4}
+ .ala-controls{grid-template-columns:minmax(0,1fr) 7em}
  .ala-filters{grid-template-columns:repeat(4,minmax(0,1fr))}
  .ala-filters button{padding:.55em .1em}
  .ala-boards.single figure{grid-template-columns:1fr}
@@ -114,6 +132,9 @@
  .ala-boards:not(.single){grid-template-columns:1fr}
  .ala-boards:not(.single) figure,.ala-boards:not(.single) figure:first-child{display:block;grid-row:auto}
  .ala-boards figcaption .point-list{font-size:14px}
+ .ala-controls{grid-template-columns:1fr;border-bottom:0}
+ .ala-filters{border-bottom:1px solid #dfe4ec}
+ #alaLength{font-size:13px;margin-top:.35em}
  .ala-filters button{font-size:13px;line-height:1.65}
  .ala-boards.single h4{font-size:18px}
  .ala-boards figcaption{font-size:15px}

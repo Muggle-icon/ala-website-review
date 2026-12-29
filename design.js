@@ -24,19 +24,28 @@ const alaPages=[
   '把逾期前后会发生什么、暂时还不上时如何联系 ALA，整理成独立专题。',
   '先说明怎么核实来电身份，再列出还款未入账、遭遇威胁等情况需要保留的投诉凭证。']]
 ];
-function artboard(id,label,h){
- if(id===9)return '<img class="collection-art" decoding="async" alt="催收、逾期与还款帮助专题设计" width="1920" height="3964">';
- return '<span class="board" data-page="'+id+'" style="aspect-ratio:1920/'+h+'">'+
+// Work in the original 1920px coordinate system. Only the home proof contains
+// the current footer. The collection proof has an older one below y=3058.
+const homeHeight=alaPages.find(([id])=>id===1)[2],footerTop=14694;
+const footerHeight=homeHeight-footerTop,collectionEnd=3058;
+const blogHeight=alaPages.find(([id])=>id===3)[2]+footerHeight;
+function proof(id,label,h,footer=false){
+ if(id===9)return '<span class="collection-body" style="aspect-ratio:1920/'+collectionEnd+'"><img class="collection-art" decoding="async" alt="催收、逾期与还款帮助专题设计" width="1920" height="'+h+'"></span>';
+ return '<span class="board'+(footer?' shared-foot':'')+'" data-page="'+id+'" style="aspect-ratio:1920/'+(footer?footerHeight:h)+'">'+
   '<span class="canvas" style="width:1920px;height:'+h+'px;top:0"><img decoding="async" alt="'+label+'设计稿" width="1920" height="'+h+'"><span class="layers" aria-hidden="true"></span></span></span>';
+}
+function artboard(id,label,h){
+ return proof(id,label,h)+(id===1?'':proof(1,'ALA 页尾',homeHeight,true));
 }
 function renderBoards(){
  const filters=[[0,'全部'],...alaPages].map(([id,label])=>
   '<button type="button" aria-pressed="'+(id===0)+'" aria-controls="ala-sheets" data-category="'+id+'">'+label+'</button>').join('');
- return '<div id="designs"><div class="ala-filters" role="group" aria-label="ALA 页面分类">'+filters+'</div>'+
-  '<div class="ala-boards" id="ala-sheets">'+alaPages.map(([id,label,h,changes])=>
+ return '<div id="designs"><div class="ala-controls"><div class="ala-filters" role="group" aria-label="ALA 页面分类">'+filters+'</div>'+
+  '<button type="button" id="alaLength" aria-pressed="true" aria-controls="ala-sheets">显示完整长图</button></div>'+
+  '<div class="ala-boards compact" id="ala-sheets" style="--blog-ratio:1920/'+blogHeight+'">'+alaPages.map(([id,label,h,changes])=>
    '<figure data-sheet="'+id+'"><figcaption>'+field('ala-page-'+id,label,'h4')+
     pointList('ala-changes-'+id,label+'改动点',changes)+'</figcaption>'+
-   '<button type="button" data-enlarge="'+id+'" aria-haspopup="dialog" aria-label="放大'+label+'长图">'+artboard(id,label,h)+'</button></figure>'
+   '<div class="art-window"><button type="button" data-enlarge="'+id+'" aria-haspopup="dialog" aria-label="放大'+label+'长图">'+artboard(id,label,h)+'</button></div></figure>'
  ).join('')+'</div></div>';
 }
 function renderEnlargement(){
@@ -47,6 +56,31 @@ function renderEnlargement(){
 function setupDesign(){
  const zoom=$('#alaZoom'),page=$('#artPage'),grid=$('#ala-sheets'),area=$('#designs');
  const filters=$$('.ala-filters button'),sheets=$$('.ala-boards figure');
+ const length=$('#alaLength'),windows=$$('#ala-sheets .art-window');
+ // Overlay the indicator so a native scrollbar cannot change the blog ratio.
+ function positionThumb(el){
+   const h=el.clientHeight,full=el.scrollHeight;
+   if(!h||full<=h){el.style.removeProperty('--size');return}
+   el.style.setProperty('--size',h*h/full+'px');
+   el.style.setProperty('--pos',el.scrollTop*(1+h/full)+'px');
+ }
+ const tracks=new ResizeObserver(rows=>rows.forEach(row=>positionThumb(row.target)));
+ for(const el of windows){
+   tracks.observe(el);
+   el.addEventListener('scroll',()=>positionThumb(el),{passive:true});
+   el.addEventListener('keydown',e=>{
+     if(el.scrollHeight<=el.clientHeight||e.altKey||e.ctrlKey||e.metaKey)return;
+     const h=el.clientHeight;
+     const delta={ArrowDown:55,ArrowUp:-55,PageDown:h*.9,PageUp:-h*.9,Home:-el.scrollHeight,End:el.scrollHeight}[e.key];
+     if(delta!==undefined){e.preventDefault();el.scrollTop+=delta}
+   });
+ }
+ length.onclick=()=>{
+   const compact=grid.classList.toggle('compact');
+   length.setAttribute('aria-pressed',String(compact));
+   length.textContent=compact?'显示完整长图':'分列滚动';
+   for(const el of windows)el.scrollTop=0;
+ };
  function syncNames(){
    sheets.forEach((sheet,i)=>{
      const title=sheet.querySelector('h4').textContent;
@@ -62,6 +96,8 @@ function setupDesign(){
    for(const b of filters)b.setAttribute('aria-pressed',String(b===btn));
    for(const s of sheets)s.hidden=active!=='0'&&s.dataset.sheet!==active;
    grid.classList.toggle('single',active!=='0');
+   length.hidden=active!=='0';
+   for(const el of windows)el.scrollTop=0;
    for(const sheet of sheets){
      if(sheet.hidden)continue;
      if(active!=='0'||!near)loadArt(sheet,active!=='0');
@@ -69,19 +105,39 @@ function setupDesign(){
    }
    if(top<$('header').offsetHeight||top>window.innerHeight*.36)area.scrollIntoView({block:'start'});
  };
+ // Reuse the same image URL and only the footer's typeset nodes. No additional
+ // image export, and no six copies of the rest of the homepage's lettering.
+ const footerLayers=new Map();
  function scale(board){
    const width=board.getBoundingClientRect().width;
    if(width<=0)return;
    const canvas=board.querySelector('.canvas');
-   canvas.style.transform='scale('+width/1920+')';
+   const footer=board.classList.contains('shared-foot');
+   canvas.style.transform='scale('+width/1920+')'+(footer?' translateY(-'+footerTop+'px)':'');
    const img=canvas.querySelector('img');
-   if(img.complete&&img.naturalWidth)paintWords(board,board.dataset.lang||'zh');
+   if(!img.complete||!img.naturalWidth)return;
+   const lang=board.dataset.lang||'zh',layer=board.querySelector('.layers');
+   if(layer.dataset.painted===lang)return;
+   const prepared=img.hasAttribute('data-prepared');
+   if(footer&&prepared&&footerLayers.has(lang)){
+     layer.replaceChildren(...footerLayers.get(lang).map(node=>node.cloneNode(true)));
+     layer.dataset.painted=lang;
+     return;
+   }
+   paintWords(board,lang);
+   if(board.dataset.page!=='1')return;
+   const nodes=Array.from(layer.children).filter(node=>parseFloat(node.style.top)>=footerTop);
+   if(footer)layer.replaceChildren(...nodes);
+   if(prepared&&!footerLayers.has(lang))footerLayers.set(lang,nodes.map(node=>node.cloneNode(true)));
  }
  const observer=new ResizeObserver(entries=>entries.forEach(e=>scale(e.target)));
  // The small and large images share the exact same 1920-unit type layer.
  // Only an explicit request for the original should fetch the unmodified JPG.
  function loadArt(container,large,lang='zh'){
-   const board=container.querySelector('.board'),img=container.querySelector('img');
+   for(const img of container.querySelectorAll('.canvas>img, .collection-art'))loadImage(img,large,lang);
+ }
+ function loadImage(img,large,lang){
+   const board=img.closest('.board');
    const id=board?.dataset.page||'9';
    const source=id==='9'?'images/ala-collection-zh.webp':'images/page-0'+id+'.jpg';
    const asset=lang==='src'?source:'images/view-ala-'+id+'-'+lang+(large?'':'-sm')+'.webp';
@@ -111,8 +167,7 @@ function setupDesign(){
    }
  },{rootMargin:'400px 0px'}):null;
  for(const sheet of sheets){
-   const board=sheet.querySelector('.board');
-   if(board)observer.observe(board);
+   for(const board of sheet.querySelectorAll('.board'))observer.observe(board);
    if(near)near.observe(sheet);else loadArt(sheet,false);
  }
  window.addEventListener('beforeprint',()=>sheets.forEach(s=>{if(!s.hidden)loadArt(s,true)}));
@@ -123,17 +178,16 @@ function setupDesign(){
  for(const btn of $$('#artLang button'))btn.onclick=()=>switchLanguage(btn.dataset.lang);
  for(const btn of $$('[data-enlarge]'))btn.onclick=()=>{
    const [id,label,h]=alaPages.find(([id])=>String(id)===btn.dataset.enlarge);
-   $('#artName').textContent=btn.parentElement.querySelector('h4').textContent;
+   $('#artName').textContent=btn.closest('figure').querySelector('h4').textContent;
    $('#artLang').hidden=id===9;
    page.innerHTML=artboard(id,label,h);
    openLayer(zoom);
-   const board=page.querySelector('.board');
-   if(board){observer.observe(board);scale(board)}
+   for(const board of page.querySelectorAll('.board')){observer.observe(board);scale(board)}
    switchLanguage('zh');
    page.scrollTo(0,0);page.focus({preventScroll:true});
  };
  zoom.addEventListener('close',()=>{
-   const board=page.querySelector('.board');if(board)observer.unobserve(board);
+   for(const board of page.querySelectorAll('.board'))observer.unobserve(board);
    page.replaceChildren();
  });
 }
