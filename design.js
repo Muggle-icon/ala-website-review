@@ -3,7 +3,7 @@
 // exists only once, so changing category never loses unpublished edits.
 const helpHeight=5249;
 const alaPages=[
- [1,'首页',16004,[
+ [1,'首页',10437,[
   '把借款额度和下载入口留在首屏，评分、下载量和用户评价移到后面。',
   '增加运营公司全称、登记编号和 SIPRES 查询入口，让用户能自己核实 ALA 的身份。']],
  [7,'科技与安全',7000,[
@@ -25,9 +25,9 @@ const alaPages=[
   '把逾期前后会发生什么、暂时还不上时如何联系 ALA，整理成独立专题。',
   '先说明怎么核实来电身份，再列出还款未入账、遭遇威胁等情况需要保留的投诉凭证。']]
 ];
-// Both the home and help proofs include their footer. The collection proof
-// has an older footer below y=3058. All source coordinates are 1920px wide.
-const homeHeight=alaPages.find(([id])=>id===1)[2],footerTop=14694;
+// These coordinates belong to the archived artwork, also used by the
+// help page and shared footers. The live Demo captures have their own footer.
+const homeHeight=16004,footerTop=14694;
 const footerHeight=homeHeight-footerTop,collectionEnd=3058;
 const blogHeight=alaPages.find(([id])=>id===3)[2]+footerHeight;
 function proof(id,label,h,footer=false){
@@ -36,6 +36,8 @@ function proof(id,label,h,footer=false){
   '<span class="canvas" style="width:1920px;height:'+h+'px;top:0"><img decoding="async" alt="'+label+'设计稿" width="1920" height="'+h+'"><span class="layers" aria-hidden="true"></span></span></span>';
 }
 function artboard(id,label,h){
+ // The new home captures already contain the translated lettering.
+ if(id===1)return '<img class="home-capture" decoding="async" alt="ALA 首页长图" width="1920" height="'+h+'">';
  return proof(id,label,h)+(id===1||id===8?'':proof(1,'ALA 页尾',homeHeight,true));
 }
 function renderBoards(){
@@ -130,6 +132,18 @@ function setupDesign(){
  // The small and large images share the exact same 1920-unit type layer.
  // Only an explicit request for the original should fetch the full source.
  function loadArt(container,large,lang='zh'){
+   const home=container.querySelector('.home-capture');
+   if(home){
+     // Only the report origin has this edition. Keep the previous original
+     // available under 原稿 and use the other Chinese size on network errors.
+     const zh='./images/ala-home-1230-zh.webp',small='./images/ala-home-1230-zh-sm.webp';
+     const src='images/page-01.jpg';
+     const paths=lang==='src'?[src]:lang==='es'?['./images/ala-home-1230-es.webp',src]:large?[zh,small]:[small,zh];
+     if(!large&&reportRoutes.current(home)===zh&&home.naturalWidth>=1920)return;
+     const next=()=>reportRoutes.image(home,paths.shift(),paths.length?next:undefined);
+     next();
+     return;
+   }
    for(const img of container.querySelectorAll('.canvas>img, .collection-art'))loadImage(img,large,lang);
  }
  function loadImage(img,large,lang){

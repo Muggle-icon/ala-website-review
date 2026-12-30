@@ -99,7 +99,8 @@
 #alaZoom>.row{position:static;padding:.55em 1.1em;flex:none}
 #alaZoom .row b{margin-right:auto}
 #artPage{overflow:auto;overscroll-behavior:contain;outline:none;width:100%;min-height:0}
-#artPage>.board,#artPage>.collection-body{min-width:min(900px,138vw)}
+.home-capture{display:block;width:100%;height:auto;max-width:none}
+#artPage>.home-capture,#artPage>.board,#artPage>.collection-body{min-width:min(900px,138vw)}
 #artLang{display:flex;gap:.9em;font-size:.84em}
 #artLang [aria-pressed=true]{color:var(--blue);font-weight:600}
 #toc a.major{font-size:1.1em;font-weight:650}
