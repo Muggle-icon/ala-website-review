@@ -7,6 +7,22 @@
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Tala、Nu、Baubap、Credmex、Duxi 五家官网对比与 ALA 墨西哥官网改版决策。">
 <title>ALA 官网改版汇报 · 墨西哥</title>
+<script>
+if ('serviceWorker' in navigator && location.pathname.startsWith('/ala-website-review/') &&
+    (location.hostname === 'muggle-icon.github.io' || location.hostname === '127.0.0.1')) {
+  const workers=navigator.serviceWorker;
+  const firstVisit=!workers.controller;
+  workers.register('./report-sw.js', {scope:'./',updateViaCache:'none'}).then(()=>workers.ready).then(reg=>{
+    if(!firstVisit || reg.scope!==new URL('./',location.href).href)return;
+    const prime=()=>reg.active?.postMessage({type:'report-open',images:Array.from(document.images)
+      .filter(i=>i.complete&&i.naturalWidth&&i.currentSrc.startsWith(reg.scope))
+      .map(i=>i.currentSrc)});
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',prime,{once:true});
+    else prime();
+    if(document.readyState!=='complete')window.addEventListener('load',prime,{once:true});
+  }).catch(()=>{});
+}
+</script>
 <link rel="icon" type="image/png" sizes="144x144" href="images/ala-tab-blue.png?v=20">
 <link rel="stylesheet" href="style.css?v=14">
 <link rel="stylesheet" href="market.css?v=14">

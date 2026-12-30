@@ -4,7 +4,7 @@
 const api='https://script.google.com/macros/s/AKfycbzWwBwb1cWLmu2x7Tg48rSRcLD1I7FUAcJ9dD8VRsURY_K1XrHamx3UkTXEueQgAaU/exec';
 const secondary='https://ala-website-review.pages.dev/api/copy';
 let writeApi=api;
-const releaseVersion=122;
+const releaseVersion=128;
 const offline=location.protocol==='file:',cacheKey='ala-mx-review/published-v1';
 const nodes=$$('[data-key]'), refs=Object.fromEntries(nodes.map(e=>[e.dataset.key,e]));
 const listSelector='.point-list,.compare-list';
@@ -85,8 +85,11 @@ const fetchFile=async url=>{
  }finally{clearTimeout(timeout)}
 };
 const dateText=key=>new Date(Number(key.slice(0,13))).toLocaleString('zh-CN',{hour12:false});
+// The published HTML includes the repository's public revision files. A slow
+// GitHub connection must not block either of the live text feeds.
+const archiveFiles=JSON.parse(document.getElementById?.('report-archive')?.textContent||'null');
 const readFile=async name=>{
-const raw=await fetchFile('./revisions/'+name);
+const raw=archiveFiles?.[name]??await fetchFile('./revisions/'+name);
 const rows=raw.replaceAll('\r','').trim().split('\n');
 if(rows.shift()!=='ALA 官网改版汇报 · 文案修订')throw Error('修订文件格式不正确');
 let list=[],p=null;
@@ -99,7 +102,7 @@ return {name,id:name.slice(0,-4),list};
 };
 async function readArchive(){
 if(location.protocol==='file:')return {data:{...initial},stamp:{},history:[{name:'离线会议稿',data:initial}],rejects:[],id:'base'};
-const paths=JSON.parse(await fetchFile('./history.json?check='+Date.now()));
+const paths=archiveFiles?Object.keys(archiveFiles):JSON.parse(await fetchFile('./history.json?check='+Date.now()));
 const selected=paths.filter(n=>/^\d{13}-[a-z0-9]{6}\.txt$/.test(n)).sort();
 const docs=await Promise.all(selected.map(readFile));
 let data={...initial},stamp={},history=[{name:'初始评审稿',data:initial}],rejects=[];
@@ -562,12 +565,11 @@ else{
  };
  restorePublished();
  if(base<0){
-   loadRelease();
-   // Do not block the first view on an unreachable service. The shared
-   // version is still checked before any write, even on a cold visit.
-   setTimeout(()=>showRelease(false),1200);
+   // Render the bundled checkpoint immediately, even on the first visit.
+   // A cached snapshot is never accepted as a confirmed publishing base.
+   showRelease(false);
    setTimeout(()=>{
-     if(unsynced&&mode==='read'&&reading)notify('正在同步，暂时显示已发布的第 '+base+' 版。');
+     if(base>=0&&unsynced&&mode==='read'&&reading)notify('正在同步，暂时显示已发布的第 '+base+' 版。');
    },6000);
  }
  setInterval(sync,45000);

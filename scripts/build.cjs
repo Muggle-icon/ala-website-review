@@ -15,6 +15,9 @@ function inline(name){
 }
 const icons=Object.fromEntries(['brand-tala.svg',...['nu','baubap','cred','duxi'].map(k=>'view-'+k+'.webp')]
  .map(file=>['images/'+file,inline('images/'+file)]));
+const archive=Object.fromEntries(fs.readdirSync(path.join(base,'revisions'))
+ .filter(name=>/^\d{13}-[a-z0-9]{6}\.txt$/.test(name)).sort()
+ .map(name=>[name,read('revisions/'+name)]));
 const scripts=[];
 const bundle=read('scripts/template.html')
  .replace(/<link rel="stylesheet" href="([\w-]+\.css)\?[^"]+">/g,(_,file)=>{
@@ -35,7 +38,9 @@ const bundle=read('scripts/template.html')
    return '';
  })
  .replace(/src="(images\/view-(?:type|symbol)\.webp)"/g,(_,file)=>'src="'+inline(file)+'"')
- .replace('</body>',()=>'<script type="application/json" id="released-copy">'+
+ .replace('</body>',()=>'<script type="application/json" id="report-archive">'+
+   JSON.stringify(archive).replaceAll('<','\\u003c')+'</script>\n'+
+   '<script type="application/json" id="released-copy">'+
    JSON.stringify(release).replaceAll('<','\\u003c')+'</script>\n'+scripts.join('\n')+'\n</body>');
 assert.equal(scripts.length,14);
 assert(!bundle.includes('<script src='));
