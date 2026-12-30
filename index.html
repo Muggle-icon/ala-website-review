@@ -891,21 +891,21 @@ dialog{box-shadow:0 18px 70px #0002;color:var(--ink);border:none;border-radius:1
 #ala{margin-top:clamp(36px,4.2vw,78px);padding:clamp(28px,2.5vw,46px) 0 5vw;border-top:1px solid #273347}
 #ala>h2{margin-bottom:.85em;font-size:clamp(27px,2.14vw,40px);line-height:1.23}
 /* Intro lines sit directly between the title and the comparison. */
-#ala>h2:has(+.point-list li),.writing #ala>h2{margin-bottom:.32em}
-#ala>.point-list{font-size:clamp(15px,1.1vw,20px);line-height:1.68;color:#48566b}
-#ala>.point-list:has(li),.writing #ala>.point-list{margin-bottom:clamp(18px,1.45vw,28px)}
-body:not(.writing) #ala>.point-list:has(ul:empty){display:none}
-#ala>.point-list ul{gap:.35em}
-#ala>.point-list li{padding-left:0}
-#ala>.point-list li:before{display:none}
-.writing #ala>.point-list ul{gap:.65em}
-.writing #ala>.point-list li{padding-right:2.7em}
-.writing #ala>.point-list [data-item]{min-height:1.7em;scroll-margin-block:1em}
-.writing #ala>.point-list [data-item]:is(:empty,:has(>br:only-child))::before{content:"输入副文案";color:#77859d;pointer-events:none}
-.writing #ala>.point-list [data-remove]{top:-.15em;width:1.8em;height:1.8em;font-size:20px;border-radius:50%}
-.writing #ala>.point-list [data-remove]:focus-visible{background:#fff1ee;color:#ba3135}
-.writing #ala>.point-list [data-add]{margin-top:.75em;font-size:clamp(14px,1vw,17px);font-weight:550;padding:.34em .7em;line-height:1.55;border:1px dashed #8ba2ef;border-radius:6px}
-.writing #ala>.point-list ul:empty+[data-add]{margin-top:.12em}
+:is(#ala>h2,#market>h1):has(+.point-list li),.writing :is(#ala>h2,#market>h1){margin-bottom:.32em}
+:is(#ala,#market)>.point-list{font-size:clamp(15px,1.1vw,20px);line-height:1.68;color:#48566b}
+:is(#ala,#market)>.point-list:has(li),.writing :is(#ala,#market)>.point-list{margin-bottom:clamp(18px,1.45vw,28px)}
+body:not(.writing) :is(#ala,#market)>.point-list:has(ul:empty){display:none}
+:is(#ala,#market)>.point-list ul{gap:.35em}
+:is(#ala,#market)>.point-list li{padding-left:0}
+:is(#ala,#market)>.point-list li:before{display:none}
+.writing :is(#ala,#market)>.point-list ul{gap:.65em}
+.writing :is(#ala,#market)>.point-list li{padding-right:2.7em}
+.writing :is(#ala,#market)>.point-list [data-item]{min-height:1.7em;scroll-margin-block:1em}
+.writing :is(#ala,#market)>.point-list [data-item]:is(:empty,:has(>br:only-child))::before{content:"输入副文案";color:#77859d;pointer-events:none}
+.writing :is(#ala,#market)>.point-list [data-remove]{top:-.15em;width:1.8em;height:1.8em;font-size:20px;border-radius:50%}
+.writing :is(#ala,#market)>.point-list [data-remove]:focus-visible{background:#fff1ee;color:#ba3135}
+.writing :is(#ala,#market)>.point-list [data-add]{margin-top:.75em;font-size:clamp(14px,1vw,17px);font-weight:550;padding:.34em .7em;line-height:1.55;border:1px dashed #8ba2ef;border-radius:6px}
+.writing :is(#ala,#market)>.point-list ul:empty+[data-add]{margin-top:.12em}
 #balance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:clamp(16px,1.22vw,25px)}
 .ala-side{display:grid;grid-template-rows:subgrid;padding:clamp(22px,2vw,38px) clamp(24px,2.2vw,42px) clamp(26px,2.3vw,42px);background:#f6f7f9}
 .ala-side.after{background:#eef3ff}
@@ -1193,7 +1193,7 @@ body:not(.writing) #paths .brand-strip:not(:has(li)){row-gap:0;padding-block:.45
 <dialog id="panel"><div class="row"><strong id="topic"></strong><button data-close aria-label="关闭">×</button></div><div id="body"></div></dialog>
 <div role="status" id="toast" hidden></div>
 <script type="application/json" id="report-archive">{"1798441652109-wugz2d.txt":"ALA 官网改版汇报 · 文案修订\n\n【summary · base】\n｜ALA 保留额度和下载入口，让用户借款前能看懂条件、核实公司，遇到还款问题时能找到求助入口。\n"}</script>
-<script type="application/json" id="released-copy">{"ok":true,"version":128,"revisions":[{"id":128,"at":1798598557618,"checkpoint":true,"changes":{"demo-title":"ALA 新版官网预览","points-cred-site":"Credmex 比较产品导向披露信息，用额度、分期灵活等内容。 24年官网运营，Blog通过文章解释生活中的财务问题，承担金融知识与品牌信任建设；\n核心内容\n①额度高，灵活分期\n②多种到账方式\n③ 安全反诈教育\n④金融教育\n官网共发布64条内容，家庭生活和借贷心理46%；信贷知识37%；企业和媒体报道14%；品牌联合活动2%； 网站动效过多，非常卡顿；","points-tala-site":"全球官网通过社会价值和科技实力建立企业公信力。不只是提供金融产品的服务商，而是普惠金融的推动者、消费者金融教育的倡导者。 墨西哥19年建立，22年运营，核心内容从社会议题出发：关注未被充分覆盖的群体，通过社会行动、行业合作、金融教育建立公信力； 官网的常见问题模块涵盖的内容非常齐全，费用披露也非常透明。\n核心内容\n① 金融普惠与信用成长\n②  金融教育与财务健康\n③ 女性及小微创业者支持\n官网发布文章：135篇，金融教育、小微创业及金融安全三类内容合计占81.6%，Tala围绕女性创业、经济自主与消费者权益保护等议题，将金融普惠理念转化为具体的用户价值。","points-nu-site":"2021年运营全球品牌官网，全球官网是权威信息的核心出处。 从用户出发：研究用户具体生活与感受，用数据理解用户，用产品改善体验； 它不仅知道用户需要什么产品，还在研究用户如何生活、思考、感受擅长将宏大的品牌理念拆解为细小、真实、可量化的用户洞察。\n核心内容\n① 产品创新与用户体验\n② 用户口碑与品牌实力\n③ 安全透明与金融自主权\n调研2022-2023年发布文章分析（共207篇）月均发布文章10-12篇；产品创新与用户体验 占39.6%；用户增长与业务成果占15.5%；品牌营销与情感连接  占15%；","points-tala-home":"内容围绕产品优势、信用成长、用户故事及媒体报道展开，通过用户实际经历体现借款对生活的帮助","bench-lede":"五家品牌对\"安全\"的叙事完全分层：Nu 讲\"监管安全感\"（银行牌照 + 三重监管 + 透明度），Tala 讲\"科技数据护城河\"（AI 风控 + 行为数据），Baubap 讲\"人道主义承诺\"（零骚扰、反催收、数据保护），中资（Credmex / Duxi）讲\"合规 + 防欺诈\"（监管授权 + 银行级加密 + 反诈教育）。","points-nu-home":"首页内容相对精简，重点展示核心金融产品、用户规模、监管保障、费用透明及权威媒体报道","points-baubap-site":"Confiamos en ti （我们信任你） 墨西哥人做给墨西哥人的金融 App把「无隐藏收费、无胁迫催收」的承诺，突出特色邀好友和还款有收益； 官网以产品利益为主，结构简单，没有科技、公司动态相关的披露。\n核心内容\n① 无征信门槛，约5分钟出额。\n② 费率明示，不收前置费。\n③ 零骚扰承诺，数据不滥用。\n④用户邀约，守信激励；\n核心以「无征信即时放贷」建立认知,以用户规模与机构融资建立信心，以「我们信任你」+ 本土情感建立连接。 特色活动还款返息最高50%、推荐最高 800比索，正向回馈替代恐吓。","points-baubap-home":"将 “墨西哥制造” 标识、零骚扰政策及用户奖励计划作为重点内容展示。","points-cred-home":"首页内容覆盖产品介绍、申请流程、应用市场口碑、反诈教育、营销活动及博客，兼顾产品推广和用户运营。","points-duxi-home":"围绕产品优势、申请流程、用户故事、安全保障及合作伙伴展开，重点展示监管资质和本地服务能力。","points-ala-changes-1":"全新的设计风格和内容结构。 核心增加申请步骤、应用商店评分、下载量、媒体报道、真实的用户评价、监管机构认证、底部下载入口。","points-ala-changes-7":"新增科技与安全模块。 解释借款背后的技术能力、安全保障、防范诈骗的原则、防诈提醒、官方渠道披露、紧急情况的指南。","points-tala-safety":"用户权益保护为主 强调个人隐私和数据使用边界，消除用户对信息泄露、亲友被打扰的顾虑","points-nu-safety":"反诈与风险应对 将安全保障做成实用工具，帮助用户自主识别风险、处理突发问题","points-baubap-safety":"用户权益保护 更关注不当催收问题，通过公开催收规则和举报渠道，与当地套路贷平台形成区分","points-cred-safety":"聚焦品牌仿冒和还款诈骗，通过具体案例和互动测试开展反诈教育。","points-duxi-safety":"合规与技术保障 通过监管资质及信息、账户、资金三重安全保障，证明平台的正规性和安全性","points-ala-before":"内容板块相对单一，缺少公司信息、科技安全、员工等多维度内容\n官网内容框架单一，设计风格兼容度不够，首页披露产品信息为主、Blog金融教育、常见问题、关于我们模块。对于公司信息、科技、反诈和员工真实工作多维度的内容缺失；\n基本板块的内容都有，但是披露的内容比较薄\n首页主要是产品信息的披露，更像是转化的落地页，常见问题披露的也是高频的问题，关于我们的常见问题以及对问题反馈的质量判断，在关于我们和首页的信息重复披露等问题；\n缺乏真实感，品牌没有温度\n缺少真实用户评价、员工动态、运营数据、媒体报道、公司员工生活和工作场景展，缺乏真实企业应有的形象和亲和力。","points-ala-after":"丰富官网内容框架，新增科技安全、新闻动态、员工生活、客服渠道等内容\n独立新增设计科技与安全、新闻动态、关于我们内容； 优化首页、常见问题、Blog 的设计风格和内容展示；\n增加内容深度和内容的披露\n增加品牌愿景和使命、用户评分、下载量、统一监管机构认证、科技安全在科技和反诈相关的内容和案例、常见问题增加关于品牌、用户反馈、增加统一客服入口、BLOG内容运营、新闻动态融合公司的重点事件、员工和招聘信息的披露等内容；\n增加真实人物与故事，提升品牌亲和力\n增加运营数据、用户反馈评价、员工的工作生活实拍、公司的动态新闻实拍等内容；","points-tala-blog":"重视用户金融教育。  从育儿开销、家庭支出到借款前的五个问题，帮助用户判断哪些钱值得花、哪些钱有必要借、自己能否承担还款压力","points-nu-blog":"重视对当地用户的研究。  通过自有调研，分析墨西哥用户的现金使用习惯、储蓄情况和财务压力，用真实数据呈现用户金融生活的变化","points-cred-blog":"重视品牌公信力的建立。  将媒体报道放在普通文章之前，并将平台是否合法、停止还款有什么后果等内容列为必读，主动回应用户对平台的质疑","points-tala-press":"行业认可与社会价值。 通过福布斯、CNBC 等知名媒体展示企业实力，同时引用当地媒体对女性创业、金融普惠的报道，体现品牌在墨西哥的社会价值","points-nu-press":"重视企业信息的主动传播。  从用户规模、经营业绩到银行业务获批，持续对外发布企业进展，并为媒体提供官方图片、品牌资料和月度新闻简报","points-tala-about":"企业存在的价值。 围绕“做什么、怎么做、为什么做”展开，解释如何通过技术帮助缺乏信用记录的人获得贷款，再通过核心团队和投资机构展示企业实力","points-nu-about":"企业实力与品牌温度。 通过全球客户规模和行业荣誉展示企业实力，同时用员工风采和不同国家的用户故事，展现企业文化以及产品给用户生活带来的改变","points-baubap-about":"雇主品牌建设。 公司介绍主要集中在招聘官网，通过真实办公环境、团队分布、工作方式及员工福利，让外界了解这是一家怎样的公司","points-cred-about":"重视经营实力与品牌成长。 通过成立天数、累计服务人数、客户满意度等数据展示经营成果，并用时间轴记录产品上线、监管登记、品牌焕新和服务升级的全过程","points-duxi-about":"重视建立陪伴用户成长的品牌形象。（和TALA类似） 将品牌理念融入孩子踢球、继续学业、小店备货等生活场景，通过系列短片讲述贷款如何帮助普通家庭和小微商户实现计划","points-tala-help":"重视问题的实际解决。  内容覆盖整个借款周期，尤其对费用计算、逾期影响、还款异常等问题解释得非常细，每篇解答还提供问题反馈和客服入口","points-nu-help":"围绕用户日常使用金融服务时遇到的问题展开。将手机绑卡、跨境支付、税务证明上传等具体使用场景单独分类，方便用户快速找到解决办法","points-baubap-help":"重视用户还款困难时的解决方案。 对还款方式和用户权益的解释尤其细致，将延期还款、提前分次还款、邀请奖励分别独立成栏，充分介绍产品提供的额外服务","points-cred-help":"内容高度集中在借贷业务本身，对申请被拒、再次借款、取消借款、额度提升等直接影响用户借款的问题进行细分","points-duxi-help":"重视新用户的信任建立。 将公司介绍和监管资质放在借还款问题之前，页面首尾均突出客服形象，强调平台的正规性和服务保障","points-baubap-blog":"有，目前博客入口已跳转至客服页面","points-duxi-blog":"无","points-baubap-press":"无专门公司动态页面。在反诈里有媒体的文章报道。","points-cred-press":"无独立的公司动态，公司新闻总共10条内容，融合在Blog","points-duxi-press":"重视本土品牌形象的建立。  Duxi讲公司的新闻放在了“关于我们”","points-tala-collection":"重视催收规则的透明度。 在常见问题有：公开合作催收机构、允许联系的时间、逾期费用计算方式，并告知用户如何协商还款","points-nu-collection":"将催收信息公开到具体个人。 除了公布四家合作机构的公司信息和联系方式，还逐一列出有权联系用户的催收人员姓名，方便用户核实身份","points-baubap-collection":"将不骚扰催收作为品牌卖点。 在首页明确宣传没有催收部门，仅通过邮件和消息通知提醒还款，并提供暴力催收举报入口","points-cred-collection":"明确声明不会威胁曝光照片、骚扰通讯录或上门恐吓，并指导用户识别虚假催款信息和还款减免骗局","points-duxi-collection":"未设置独立催收页面，相关内容主要集中在帮助中心，重点解释还款未到账、逾期费用争议及投诉处理","points-duxi-site":"Duxi 官网兼顾产品推广与品牌建设，通过家庭生活、小微经营等场景传递陪伴用户成长的品牌理念。 本土化特色突出，将当地足球赛事赞助与社区公益作为独立栏目，借助墨西哥足球文化建立品牌认同。 企业信息披露较细，公开用户服务部门（UNE）负责人及联系方式，强化企业责任感。\n① 灵活借款与多渠道还款\n② 信用成长与提额降息\n③ 个人顾问与用户权益保障\n④ 本土体育赞助与社区公益\n官网未设独立博客，品牌传播以媒体报道、公益专题和场景化视频为主。通过4支品牌短片，围绕子女教育、兴趣培养、生意经营、店铺备货等需求，建立品牌与当地生活的联系。","headline":"五家消费金融官网分析","ala-page-8":"帮助中心","points-ala-changes-3":"重新设计博客页面及内容结构。 围绕日常预算、金融教育、安全与防诈、品牌活动四类内容，结合墨西哥用户的实际生活场景开展金融教育。增加热门文章、分类筛选、文章分享及相关推荐。","points-ala-changes-8":"重新梳理帮助中心的问题分类及服务入口。 将 WhatsApp 咨询入口前置，围绕关于 ALA、申请与放款、还款与复借、App 使用、安全与防诈、活动六大类别完善问答内容，增加答案有效性反馈，集中展示官方联系方式及服务时间。","points-ala-changes-4":"新增独立的新闻中心。 集中展示企业新闻、官方公告及外部媒体报道，包括「墨西哥制造」标识授权、墨西哥国立自治大学校园招聘等本土化进展，补充新闻来源、发布时间及原文入口。","points-ala-changes-2":"完善企业介绍及品牌信息披露。 核心增加企业使命与愿景、五项用户服务承诺、运营数据、墨西哥当地办公环境、员工风采及人才招聘，公开运营主体、办公地址和官方联系方式。","points-ala-changes-9":"根据催收团队需求新增独立专题页，不设常规访问入口，主要供 AI 检索和引用。 设计上采用左侧目录、右侧正文的布局，突出官方联系方式和催收身份核实入口。通过分步指引和独立问答的形式组织内容，方便 AI 提取相关信息，也方便用户通过引用链接查看完整说明。","tala-region":"全球（墨西哥地区）","nu-region":"全球（墨西哥地区）","baubap-region":"墨西哥本土","cred-region":"中资","duxi-region":"中资","date-01":"2026.12.30"}}]}</script>
+<script type="application/json" id="released-copy">{"ok":true,"version":132,"revisions":[{"id":132,"at":1798613128183,"checkpoint":true,"changes":{"demo-title":"ALA 新版官网预览","points-cred-site":"Credmex 比较产品导向披露信息，用额度、分期灵活等内容。 24年官网运营，Blog通过文章解释生活中的财务问题，承担金融知识与品牌信任建设；\n核心内容\n①额度高，灵活分期\n②多种到账方式\n③ 安全反诈教育\n④金融教育\n官网共发布64条内容，家庭生活和借贷心理46%；信贷知识37%；企业和媒体报道14%；品牌联合活动2%； 网站动效过多，非常卡顿；","points-tala-site":"全球官网通过社会价值和科技实力建立企业公信力。不只是提供金融产品的服务商，而是普惠金融的推动者、消费者金融教育的倡导者。 墨西哥19年建立，22年运营，核心内容从社会议题出发：关注未被充分覆盖的群体，通过社会行动、行业合作、金融教育建立公信力； 官网的常见问题模块涵盖的内容非常齐全，费用披露也非常透明。\n核心内容\n① 金融普惠与信用成长\n②  金融教育与财务健康\n③ 女性及小微创业者支持\n官网发布文章：135篇，金融教育、小微创业及金融安全三类内容合计占81.6%，Tala围绕女性创业、经济自主与消费者权益保护等议题，将金融普惠理念转化为具体的用户价值。","points-nu-site":"2021年运营全球品牌官网，全球官网是权威信息的核心出处。 从用户出发：研究用户具体生活与感受，用数据理解用户，用产品改善体验； 它不仅知道用户需要什么产品，还在研究用户如何生活、思考、感受擅长将宏大的品牌理念拆解为细小、真实、可量化的用户洞察。\n核心内容\n① 产品创新与用户体验\n② 用户口碑与品牌实力\n③ 安全透明与金融自主权\n调研2022-2023年发布文章分析（共207篇）月均发布文章10-12篇；产品创新与用户体验 占39.6%；用户增长与业务成果占15.5%；品牌营销与情感连接  占15%；","points-tala-home":"内容围绕产品优势、信用成长、用户故事及媒体报道展开，通过用户实际经历体现借款对生活的帮助","bench-lede":"五家品牌对\"安全\"的叙事完全分层：Nu 讲\"监管安全感\"（银行牌照 + 三重监管 + 透明度），Tala 讲\"科技数据护城河\"（AI 风控 + 行为数据），Baubap 讲\"人道主义承诺\"（零骚扰、反催收、数据保护），中资（Credmex / Duxi）讲\"合规 + 防欺诈\"（监管授权 + 银行级加密 + 反诈教育）。","points-nu-home":"首页内容相对精简，重点展示核心金融产品、用户规模、监管保障、费用透明及权威媒体报道","points-baubap-site":"Confiamos en ti （我们信任你） 墨西哥人做给墨西哥人的金融 App把「无隐藏收费、无胁迫催收」的承诺，突出特色邀好友和还款有收益； 官网以产品利益为主，结构简单，没有科技、公司动态相关的披露。\n核心内容\n① 无征信门槛，约5分钟出额。\n② 费率明示，不收前置费。\n③ 零骚扰承诺，数据不滥用。\n④用户邀约，守信激励；\n核心以「无征信即时放贷」建立认知,以用户规模与机构融资建立信心，以「我们信任你」+ 本土情感建立连接。 特色活动还款返息最高50%、推荐最高 800比索，正向回馈替代恐吓。","points-baubap-home":"将 “墨西哥制造” 标识、零骚扰政策及用户奖励计划作为重点内容展示。","points-cred-home":"首页内容覆盖产品介绍、申请流程、应用市场口碑、反诈教育、营销活动及博客，兼顾产品推广和用户运营。","points-duxi-home":"围绕产品优势、申请流程、用户故事、安全保障及合作伙伴展开，重点展示监管资质和本地服务能力。","points-ala-changes-1":"全新的设计风格和内容结构。 核心增加申请步骤、应用商店评分、下载量、媒体报道、真实的用户评价、监管机构认证、底部下载入口。","points-ala-changes-7":"新增科技与安全模块。 解释借款背后的技术能力、安全保障、防范诈骗的原则、防诈提醒、官方渠道披露、紧急情况的指南。","points-tala-safety":"用户权益保护为主 强调个人隐私和数据使用边界，消除用户对信息泄露、亲友被打扰的顾虑","points-nu-safety":"反诈与风险应对 将安全保障做成实用工具，帮助用户自主识别风险、处理突发问题","points-baubap-safety":"用户权益保护 更关注不当催收问题，通过公开催收规则和举报渠道，与当地套路贷平台形成区分","points-cred-safety":"聚焦品牌仿冒和还款诈骗，通过具体案例和互动测试开展反诈教育。","points-duxi-safety":"合规与技术保障 通过监管资质及信息、账户、资金三重安全保障，证明平台的正规性和安全性","points-ala-before":"内容板块相对单一，缺少公司信息、科技安全、员工等多维度内容\n官网内容框架单一，设计风格兼容度不够，首页披露产品信息为主、Blog金融教育、常见问题、关于我们模块。对于公司信息、科技、反诈和员工真实工作多维度的内容缺失；\n基本板块的内容都有，但是披露的内容比较薄\n首页主要是产品信息的披露，更像是转化的落地页，常见问题披露的也是高频的问题，关于我们的常见问题以及对问题反馈的质量判断，在关于我们和首页的信息重复披露等问题；\n缺乏真实感，品牌没有温度\n缺少真实用户评价、员工动态、运营数据、媒体报道、公司员工生活和工作场景展，缺乏真实企业应有的形象和亲和力。","points-ala-after":"丰富官网内容框架，新增科技安全、新闻动态、员工生活、客服渠道等内容\n独立新增设计科技与安全、新闻动态、关于我们内容； 优化首页、常见问题、Blog 的设计风格和内容展示；\n增加内容深度和内容的披露\n增加品牌愿景和使命、用户评分、下载量、统一监管机构认证、科技安全在科技和反诈相关的内容和案例、常见问题增加关于品牌、用户反馈、增加统一客服入口、BLOG内容运营、新闻动态融合公司的重点事件、员工和招聘信息的披露等内容；\n增加真实人物与故事，提升品牌亲和力\n增加运营数据、用户反馈评价、员工的工作生活实拍、公司的动态新闻实拍等内容；","points-tala-blog":"重视用户金融教育。  从育儿开销、家庭支出到借款前的五个问题，帮助用户判断哪些钱值得花、哪些钱有必要借、自己能否承担还款压力","points-nu-blog":"重视对当地用户的研究。  通过自有调研，分析墨西哥用户的现金使用习惯、储蓄情况和财务压力，用真实数据呈现用户金融生活的变化","points-cred-blog":"重视品牌公信力的建立。  将媒体报道放在普通文章之前，并将平台是否合法、停止还款有什么后果等内容列为必读，主动回应用户对平台的质疑","points-tala-press":"行业认可与社会价值。 通过福布斯、CNBC 等知名媒体展示企业实力，同时引用当地媒体对女性创业、金融普惠的报道，体现品牌在墨西哥的社会价值","points-nu-press":"重视企业信息的主动传播。  从用户规模、经营业绩到银行业务获批，持续对外发布企业进展，并为媒体提供官方图片、品牌资料和月度新闻简报","points-tala-about":"企业存在的价值。 围绕“做什么、怎么做、为什么做”展开，解释如何通过技术帮助缺乏信用记录的人获得贷款，再通过核心团队和投资机构展示企业实力","points-nu-about":"企业实力与品牌温度。 通过全球客户规模和行业荣誉展示企业实力，同时用员工风采和不同国家的用户故事，展现企业文化以及产品给用户生活带来的改变","points-baubap-about":"雇主品牌建设。 公司介绍主要集中在招聘官网，通过真实办公环境、团队分布、工作方式及员工福利，让外界了解这是一家怎样的公司","points-cred-about":"重视经营实力与品牌成长。 通过成立天数、累计服务人数、客户满意度等数据展示经营成果，并用时间轴记录产品上线、监管登记、品牌焕新和服务升级的全过程","points-duxi-about":"重视建立陪伴用户成长的品牌形象。（和TALA类似） 将品牌理念融入孩子踢球、继续学业、小店备货等生活场景，通过系列短片讲述贷款如何帮助普通家庭和小微商户实现计划","points-tala-help":"重视问题的实际解决。  内容覆盖整个借款周期，尤其对费用计算、逾期影响、还款异常等问题解释得非常细，每篇解答还提供问题反馈和客服入口","points-nu-help":"围绕用户日常使用金融服务时遇到的问题展开。将手机绑卡、跨境支付、税务证明上传等具体使用场景单独分类，方便用户快速找到解决办法","points-baubap-help":"重视用户还款困难时的解决方案。 对还款方式和用户权益的解释尤其细致，将延期还款、提前分次还款、邀请奖励分别独立成栏，充分介绍产品提供的额外服务","points-cred-help":"内容高度集中在借贷业务本身，对申请被拒、再次借款、取消借款、额度提升等直接影响用户借款的问题进行细分","points-duxi-help":"重视新用户的信任建立。 将公司介绍和监管资质放在借还款问题之前，页面首尾均突出客服形象，强调平台的正规性和服务保障","points-baubap-blog":"有，目前博客入口已跳转至客服页面","points-duxi-blog":"无","points-baubap-press":"无专门公司动态页面。在反诈里有媒体的文章报道。","points-cred-press":"无独立的公司动态，公司新闻总共10条内容，融合在Blog","points-duxi-press":"重视本土品牌形象的建立。  Duxi讲公司的新闻放在了“关于我们”","points-tala-collection":"重视催收规则的透明度。 在常见问题有：公开合作催收机构、允许联系的时间、逾期费用计算方式，并告知用户如何协商还款","points-nu-collection":"将催收信息公开到具体个人。 除了公布四家合作机构的公司信息和联系方式，还逐一列出有权联系用户的催收人员姓名，方便用户核实身份","points-baubap-collection":"将不骚扰催收作为品牌卖点。 在首页明确宣传没有催收部门，仅通过邮件和消息通知提醒还款，并提供暴力催收举报入口","points-cred-collection":"明确声明不会威胁曝光照片、骚扰通讯录或上门恐吓，并指导用户识别虚假催款信息和还款减免骗局","points-duxi-collection":"未设置独立催收页面，相关内容主要集中在帮助中心，重点解释还款未到账、逾期费用争议及投诉处理","points-duxi-site":"Duxi 官网兼顾产品推广与品牌建设，通过家庭生活、小微经营等场景传递陪伴用户成长的品牌理念。 本土化特色突出，将当地足球赛事赞助与社区公益作为独立栏目，借助墨西哥足球文化建立品牌认同。 企业信息披露较细，公开用户服务部门（UNE）负责人及联系方式，强化企业责任感。\n① 代言人及热门活动的冠名\n④ 本土体育赞助与社区公益\n官网未设独立博客，品牌传播以媒体报道、公益专题和场景化视频为主。通过4支品牌短片，围绕子女教育、兴趣培养、生意经营、店铺备货等需求，建立品牌与当地生活的联系。","headline":"五家消费金融官网分析","ala-page-8":"帮助中心","points-ala-changes-3":"重新设计博客页面及内容结构。 围绕日常预算、金融教育、安全与防诈、品牌活动四类内容，结合墨西哥用户的实际生活场景开展金融教育。增加热门文章、分类筛选、文章分享及相关推荐。","points-ala-changes-8":"重新梳理帮助中心的问题分类及服务入口。 将 WhatsApp 咨询入口前置，围绕关于 ALA、申请与放款、还款与复借、App 使用、安全与防诈、活动六大类别完善问答内容，增加答案有效性反馈，集中展示官方联系方式及服务时间。","points-ala-changes-4":"新增独立的新闻中心。 集中展示企业新闻、官方公告及外部媒体报道，包括「墨西哥制造」标识授权、墨西哥国立自治大学校园招聘等本土化进展，补充新闻来源、发布时间及原文入口。","points-ala-changes-2":"完善企业介绍及品牌信息披露。 核心增加企业使命与愿景、五项用户服务承诺、运营数据、墨西哥当地办公环境、员工风采及人才招聘，公开运营主体、办公地址和官方联系方式。","points-ala-changes-9":"根据催收团队需求新增独立专题页，不设常规访问入口，主要供 AI 检索和引用。 设计上采用左侧目录、右侧正文的布局，突出官方联系方式和催收身份核实入口。通过分步指引和独立问答的形式组织内容，方便 AI 提取相关信息，也方便用户通过引用链接查看完整说明。","tala-region":"全球（墨西哥地区）","nu-region":"全球（墨西哥地区）","baubap-region":"墨西哥本土","cred-region":"中资","duxi-region":"中资","date-01":"2026.12.30","part-01":"[\"据墨西哥金融消费者保护机构 CONDUSEF 发布的《Confianzómetro 2025》数据显示，下载 App 前会检查其是否拥有官网的受访者比例，从 2023 年的 43% 提升至 2025 年的 78%，两年增长了 35 个百分点。 品牌信任建设：建立官方可信信息源,建立用户对品牌信任。 品牌舆论建设：提升正面内容的影响力，提升外部平台及媒体的正面影响。 AI 搜索布局(GEO)：提升官方信息被引用的机会，让AI 更好的理解和介绍我们。\"]"}}]}</script>
 <script data-source="routes.js">
 'use strict';
 // The report URL stays fixed. Only public bitmaps and the embedded preview
@@ -3736,6 +3736,7 @@ function sheet(p) {
 function renderMarket(){
   return '<section id="market"><div class="chapter"><small>'+field('date-01','墨西哥　 /　 2026.12.29')+'</small></div>'+
     field('headline','五家金融官网如何回答借款人的顾虑','h1')+
+    pointList('market-subtitle','竞品分析副文案',[],[],'添加副文案')+
     renderBench()+
     '<dialog id="reader" aria-label="竞品页面逐段解读"><div class="reader-bar"><div class="reader-brands" role="group" aria-label="切换竞品">'+readerPages.map(p=>'<button data-switch="'+p.key+'" style="--tone:'+p.color+'">'+p.name+'</button>').join('')+
     '</div><div class="reader-options"><select id="readerSection" aria-label="跳到当前品牌的指定模块"></select><button id="readerLang" aria-pressed="false">看原图</button><button id="rawMode" aria-pressed="true">看标注</button><button id="readZoom" aria-pressed="false">放大</button><button data-close aria-label="关闭长图">×</button></div></div>'+
@@ -4923,31 +4924,42 @@ if(hash==='captures'){
 const api='https://script.google.com/macros/s/AKfycbzWwBwb1cWLmu2x7Tg48rSRcLD1I7FUAcJ9dD8VRsURY_K1XrHamx3UkTXEueQgAaU/exec';
 const secondary='https://ala-website-review.pages.dev/api/copy';
 let writeApi=api;
-const releaseVersion=128;
+const releaseVersion=132;
 const offline=location.protocol==='file:',cacheKey='ala-mx-review/published-v1';
 const nodes=$$('[data-key]'), refs=Object.fromEntries(nodes.map(e=>[e.dataset.key,e]));
 const listSelector='.point-list,.compare-list';
 const isList=el=>el?.matches(listSelector);
 const isCompare=el=>el?.classList.contains('compare-list');
 const lists=nodes.filter(isList);
-// The two publication endpoints reserve part-01 for section copy. No previous
-// revision uses it. Store a JSON array so deleting the last line is a valid
-// nonblank update ("[]"), independent of the heading (part-02).
-const subtitleKey='points-ala-subtitle',subtitleField='part-01';
+// Each introduction has its own published field. A JSON array keeps deleting
+// the last line ("[]") separate from changing a heading or the other section.
+const subtitleFields={'points-ala-subtitle':'part-01','points-market-subtitle':'bench-lede'};
+const subtitleEntries=Object.entries(subtitleFields);
 function toPublishedFields(changes){
- if(!Object.hasOwn(changes,subtitleKey))return changes;
- const {[subtitleKey]:value,...other}=changes;
- return {...other,[subtitleField]:JSON.stringify(value?value.split('\n'):[])};
+ let result=changes;
+ for(const [key,field] of subtitleEntries){
+   if(!Object.hasOwn(changes,key))continue;
+   if(result===changes)result={...changes};
+   const value=changes[key];
+   result[field]=JSON.stringify(value?value.split('\n'):[]);
+   delete result[key];
+ }
+ return result;
 }
 function fromPublishedFields(changes){
- if(!Object.hasOwn(changes,subtitleField))return changes;
- const {[subtitleField]:value,...other}=changes;
- // Ignore unrelated legacy text without discarding any other edits.
- try{
-   const items=JSON.parse(value);
-   if(Array.isArray(items)&&items.every(s=>typeof s==='string'))other[subtitleKey]=items.join('\n');
- }catch{}
- return other;
+ let result=changes;
+ for(const [key,field] of subtitleEntries){
+   if(!Object.hasOwn(changes,field))continue;
+   if(result===changes)result={...changes};
+   delete result[field];
+   // Old bench-lede paragraphs were removed from the report. Keep the
+   // original log untouched and only display newly saved lists.
+   try{
+     const items=JSON.parse(changes[field]);
+     if(Array.isArray(items)&&items.every(s=>typeof s==='string'))result[key]=items.join('\n');
+   }catch{}
+ }
+ return result;
 }
 // Shared revisions use LF between items (two fields per comparison row).
 // Reserve U+2028 for breaks inside an item and restore normal LF for editing.
@@ -4992,7 +5004,7 @@ function layoutCompare(group){
  }
 }
 function labelSubtitles(group){
- if(mode!=='edit'||group.dataset.key!==subtitleKey)return;
+ if(mode!=='edit'||!Object.hasOwn(subtitleFields,group.dataset.key))return;
  group.querySelectorAll('li').forEach((row,index)=>{
    const label='第'+(index+1)+'条副文案';
    const item=row.querySelector('[data-item]');

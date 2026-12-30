@@ -215,6 +215,7 @@ function sheet(p) {
 function renderMarket(){
   return '<section id="market"><div class="chapter"><small>'+field('date-01','墨西哥　 /　 2026.12.29')+'</small></div>'+
     field('headline','五家金融官网如何回答借款人的顾虑','h1')+
+    pointList('market-subtitle','竞品分析副文案',[],[],'添加副文案')+
     renderBench()+
     '<dialog id="reader" aria-label="竞品页面逐段解读"><div class="reader-bar"><div class="reader-brands" role="group" aria-label="切换竞品">'+readerPages.map(p=>'<button data-switch="'+p.key+'" style="--tone:'+p.color+'">'+p.name+'</button>').join('')+
     '</div><div class="reader-options"><select id="readerSection" aria-label="跳到当前品牌的指定模块"></select><button id="readerLang" aria-pressed="false">看原图</button><button id="rawMode" aria-pressed="true">看标注</button><button id="readZoom" aria-pressed="false">放大</button><button data-close aria-label="关闭长图">×</button></div></div>'+

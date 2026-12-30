@@ -4,31 +4,42 @@
 const api='https://script.google.com/macros/s/AKfycbzWwBwb1cWLmu2x7Tg48rSRcLD1I7FUAcJ9dD8VRsURY_K1XrHamx3UkTXEueQgAaU/exec';
 const secondary='https://ala-website-review.pages.dev/api/copy';
 let writeApi=api;
-const releaseVersion=128;
+const releaseVersion=132;
 const offline=location.protocol==='file:',cacheKey='ala-mx-review/published-v1';
 const nodes=$$('[data-key]'), refs=Object.fromEntries(nodes.map(e=>[e.dataset.key,e]));
 const listSelector='.point-list,.compare-list';
 const isList=el=>el?.matches(listSelector);
 const isCompare=el=>el?.classList.contains('compare-list');
 const lists=nodes.filter(isList);
-// The two publication endpoints reserve part-01 for section copy. No previous
-// revision uses it. Store a JSON array so deleting the last line is a valid
-// nonblank update ("[]"), independent of the heading (part-02).
-const subtitleKey='points-ala-subtitle',subtitleField='part-01';
+// Each introduction has its own published field. A JSON array keeps deleting
+// the last line ("[]") separate from changing a heading or the other section.
+const subtitleFields={'points-ala-subtitle':'part-01','points-market-subtitle':'bench-lede'};
+const subtitleEntries=Object.entries(subtitleFields);
 function toPublishedFields(changes){
- if(!Object.hasOwn(changes,subtitleKey))return changes;
- const {[subtitleKey]:value,...other}=changes;
- return {...other,[subtitleField]:JSON.stringify(value?value.split('\n'):[])};
+ let result=changes;
+ for(const [key,field] of subtitleEntries){
+   if(!Object.hasOwn(changes,key))continue;
+   if(result===changes)result={...changes};
+   const value=changes[key];
+   result[field]=JSON.stringify(value?value.split('\n'):[]);
+   delete result[key];
+ }
+ return result;
 }
 function fromPublishedFields(changes){
- if(!Object.hasOwn(changes,subtitleField))return changes;
- const {[subtitleField]:value,...other}=changes;
- // Ignore unrelated legacy text without discarding any other edits.
- try{
-   const items=JSON.parse(value);
-   if(Array.isArray(items)&&items.every(s=>typeof s==='string'))other[subtitleKey]=items.join('\n');
- }catch{}
- return other;
+ let result=changes;
+ for(const [key,field] of subtitleEntries){
+   if(!Object.hasOwn(changes,field))continue;
+   if(result===changes)result={...changes};
+   delete result[field];
+   // Old bench-lede paragraphs were removed from the report. Keep the
+   // original log untouched and only display newly saved lists.
+   try{
+     const items=JSON.parse(changes[field]);
+     if(Array.isArray(items)&&items.every(s=>typeof s==='string'))result[key]=items.join('\n');
+   }catch{}
+ }
+ return result;
 }
 // Shared revisions use LF between items (two fields per comparison row).
 // Reserve U+2028 for breaks inside an item and restore normal LF for editing.
@@ -73,7 +84,7 @@ function layoutCompare(group){
  }
 }
 function labelSubtitles(group){
- if(mode!=='edit'||group.dataset.key!==subtitleKey)return;
+ if(mode!=='edit'||!Object.hasOwn(subtitleFields,group.dataset.key))return;
  group.querySelectorAll('li').forEach((row,index)=>{
    const label='第'+(index+1)+'条副文案';
    const item=row.querySelector('[data-item]');
