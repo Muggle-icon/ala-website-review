@@ -1014,6 +1014,27 @@ body:has(#demo.expanded){overflow:hidden}
 }
 @media print{#demo-full{display:none}}
 
+/* Touch columns stop at their own edges. Leave the surrounding page and
+   the horizontal brand rail free to scroll, including on short images. */
+@media screen and (max-width:850px), screen and (any-pointer:coarse){
+ #paths .compact-shots .full-scroll[data-scrollable],
+ .ala-boards.compact:not(.single) .art-window[data-scrollable]{
+   overscroll-behavior-y:none;
+ }
+ #paths .compact-shots .full-scroll,
+ .ala-boards.compact:not(.single) .art-window{
+   max-height:62vh;
+   max-height:62svh;
+ }
+ @supports (width:1cqw){
+   .ala-boards.compact:not(.single) figure{container-type:inline-size}
+   .ala-boards.compact:not(.single) .art-window{
+     aspect-ratio:auto;
+     max-height:min(var(--blog-limit),62svh);
+   }
+ }
+}
+
 </style>
 <style data-source="compare-edit.css">
 /* Keep corresponding entries aligned on wide screens even when the columns
@@ -3580,21 +3601,15 @@ function setupTopics(){
     rail.classList.toggle('compact-shots',flag);
     lengthView.setAttribute('aria-pressed',String(flag));
     lengthView.textContent=flag?'显示完整长图':'分列滚动';
-    $$('.full-scroll').forEach(el=>{el.scrollTop=0;showScroll(el)});
+    $$('.full-scroll').forEach(el=>{el.scrollTop=0;updateColumnThumb(el)});
   }
   // Overlay a position indicator without taking any width from the image.
-  function showScroll(el){
-    const h=el.clientHeight,full=el.scrollHeight;
-    if(!h||full<=h){el.style.removeProperty('--pos');el.style.removeProperty('--size');return}
-    el.style.setProperty('--size',h*h/full+'px');
-    el.style.setProperty('--pos',el.scrollTop*(1+h/full)+'px');
-  }
   const resize=typeof ResizeObserver!=='undefined'?new ResizeObserver(rows=>{
-    for(const row of rows)showScroll(row.target);
+    for(const row of rows)updateColumnThumb(row.target);
   }):null;
   for(const el of $$('.full-scroll')){
-    el.addEventListener('scroll',()=>showScroll(el),{passive:true});
-    el.querySelector('img').addEventListener('load',()=>showScroll(el));
+    el.addEventListener('scroll',()=>updateColumnThumb(el),{passive:true});
+    el.querySelector('img').addEventListener('load',()=>updateColumnThumb(el));
     resize?.observe(el);
     el.addEventListener('keydown',e=>{
       if(el.scrollHeight<=el.clientHeight||e.altKey||e.ctrlKey||e.metaKey)return;
@@ -4434,7 +4449,7 @@ function renderBoards(){
   '<button type="button" id="ala-design-'+id+'" aria-pressed="'+(id===0)+'" aria-controls="ala-sheets" data-category="'+id+'">'+label+'</button>').join('');
  return '<div id="designs"><div class="ala-controls"><div class="ala-filters" role="group" aria-label="ALA 页面分类">'+filters+'</div>'+
   '<button type="button" id="alaLength" aria-pressed="true" aria-controls="ala-sheets">显示完整长图</button></div>'+
-  '<div class="ala-boards compact" id="ala-sheets" style="--blog-ratio:1920/'+blogHeight+'">'+alaPages.map(([id,label,h,changes])=>
+  '<div class="ala-boards compact" id="ala-sheets" style="--blog-limit:'+(100*blogHeight/1920)+'cqw;--blog-ratio:1920/'+blogHeight+'">'+alaPages.map(([id,label,h,changes])=>
    '<figure data-sheet="'+id+'"><figcaption>'+field('ala-page-'+id,label,'h4')+
     pointList('ala-changes-'+id,label+'改动点',changes)+'</figcaption>'+
    '<div class="art-window"><button type="button" data-enlarge="'+id+'" aria-haspopup="dialog" aria-label="放大'+label+'长图">'+artboard(id,label,h)+'</button></div></figure>'
@@ -4450,16 +4465,10 @@ function setupDesign(){
  const filters=$$('.ala-filters button'),sheets=$$('.ala-boards figure');
  const length=$('#alaLength'),windows=$$('#ala-sheets .art-window');
  // Overlay the indicator so a native scrollbar cannot change the blog ratio.
- function positionThumb(el){
-   const h=el.clientHeight,full=el.scrollHeight;
-   if(!h||full<=h){el.style.removeProperty('--size');return}
-   el.style.setProperty('--size',h*h/full+'px');
-   el.style.setProperty('--pos',el.scrollTop*(1+h/full)+'px');
- }
- const tracks=new ResizeObserver(rows=>rows.forEach(row=>positionThumb(row.target)));
+ const tracks=new ResizeObserver(rows=>rows.forEach(row=>updateColumnThumb(row.target)));
  for(const el of windows){
    tracks.observe(el);
-   el.addEventListener('scroll',()=>positionThumb(el),{passive:true});
+   el.addEventListener('scroll',()=>updateColumnThumb(el),{passive:true});
    el.addEventListener('keydown',e=>{
      if(el.scrollHeight<=el.clientHeight||e.altKey||e.ctrlKey||e.metaKey)return;
      const h=el.clientHeight;
@@ -4471,7 +4480,7 @@ function setupDesign(){
    const compact=grid.classList.toggle('compact');
    length.setAttribute('aria-pressed',String(compact));
    length.textContent=compact?'显示完整长图':'分列滚动';
-   for(const el of windows)el.scrollTop=0;
+   for(const el of windows){el.scrollTop=0;updateColumnThumb(el)}
  };
  function syncNames(){
    sheets.forEach((sheet,i)=>{
@@ -4490,7 +4499,7 @@ function setupDesign(){
    for(const s of sheets)s.hidden=active!=='0'&&s.dataset.sheet!==active;
    grid.classList.toggle('single',active!=='0');
    length.hidden=active!=='0';
-   for(const el of windows)el.scrollTop=0;
+   for(const el of windows){el.scrollTop=0;updateColumnThumb(el)}
    for(const sheet of sheets){
      if(sheet.hidden)continue;
      if(active!=='0'||!near)loadArt(sheet,active!=='0');
@@ -4821,6 +4830,25 @@ new ResizeObserver(()=>{
  document.documentElement.style.setProperty('--head-room',head+'px');
  document.documentElement.style.scrollPaddingTop=head+18+'px';
 }).observe($('header'));
+// Measure the actual artwork, never scrollHeight. The translated indicator
+// itself contributes to scrollHeight during elastic scrolling and resizing.
+function updateColumnThumb(el){
+ const h=el.clientHeight,full=el.firstElementChild.offsetHeight;
+ const range=full-h;
+ const scrollable=h>0&&range>1;
+ el.toggleAttribute('data-scrollable',scrollable);
+ if(!scrollable){
+   el.style.removeProperty('--pos');
+   el.style.removeProperty('--size');
+   return;
+ }
+ const size=Math.floor(h*h/full);
+ const y=Math.max(0,Math.min(range,el.scrollTop));
+ // Leave a pixel for rounded CSS dimensions at fractional zoom.
+ const pos=Math.min(full-size-1,Math.floor(y*(1+h/full)));
+ el.style.setProperty('--size',size+'px');
+ el.style.setProperty('--pos',pos+'px');
+}
 setupMarket();
 setupDemo();
 setupDesign();

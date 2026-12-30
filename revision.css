@@ -163,3 +163,24 @@ body:has(#demo.expanded){overflow:hidden}
   #demo-full{font-size:13px;padding:.6em .75em}
 }
 @media print{#demo-full{display:none}}
+
+/* Touch columns stop at their own edges. Leave the surrounding page and
+   the horizontal brand rail free to scroll, including on short images. */
+@media screen and (max-width:850px), screen and (any-pointer:coarse){
+ #paths .compact-shots .full-scroll[data-scrollable],
+ .ala-boards.compact:not(.single) .art-window[data-scrollable]{
+   overscroll-behavior-y:none;
+ }
+ #paths .compact-shots .full-scroll,
+ .ala-boards.compact:not(.single) .art-window{
+   max-height:62vh;
+   max-height:62svh;
+ }
+ @supports (width:1cqw){
+   .ala-boards.compact:not(.single) figure{container-type:inline-size}
+   .ala-boards.compact:not(.single) .art-window{
+     aspect-ratio:auto;
+     max-height:min(var(--blog-limit),62svh);
+   }
+ }
+}

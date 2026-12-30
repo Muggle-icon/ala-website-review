@@ -121,6 +121,25 @@ new ResizeObserver(()=>{
  document.documentElement.style.setProperty('--head-room',head+'px');
  document.documentElement.style.scrollPaddingTop=head+18+'px';
 }).observe($('header'));
+// Measure the actual artwork, never scrollHeight. The translated indicator
+// itself contributes to scrollHeight during elastic scrolling and resizing.
+function updateColumnThumb(el){
+ const h=el.clientHeight,full=el.firstElementChild.offsetHeight;
+ const range=full-h;
+ const scrollable=h>0&&range>1;
+ el.toggleAttribute('data-scrollable',scrollable);
+ if(!scrollable){
+   el.style.removeProperty('--pos');
+   el.style.removeProperty('--size');
+   return;
+ }
+ const size=Math.floor(h*h/full);
+ const y=Math.max(0,Math.min(range,el.scrollTop));
+ // Leave a pixel for rounded CSS dimensions at fractional zoom.
+ const pos=Math.min(full-size-1,Math.floor(y*(1+h/full)));
+ el.style.setProperty('--size',size+'px');
+ el.style.setProperty('--pos',pos+'px');
+}
 setupMarket();
 setupDemo();
 setupDesign();

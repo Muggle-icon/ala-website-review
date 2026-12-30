@@ -114,21 +114,15 @@ function setupTopics(){
     rail.classList.toggle('compact-shots',flag);
     lengthView.setAttribute('aria-pressed',String(flag));
     lengthView.textContent=flag?'显示完整长图':'分列滚动';
-    $$('.full-scroll').forEach(el=>{el.scrollTop=0;showScroll(el)});
+    $$('.full-scroll').forEach(el=>{el.scrollTop=0;updateColumnThumb(el)});
   }
   // Overlay a position indicator without taking any width from the image.
-  function showScroll(el){
-    const h=el.clientHeight,full=el.scrollHeight;
-    if(!h||full<=h){el.style.removeProperty('--pos');el.style.removeProperty('--size');return}
-    el.style.setProperty('--size',h*h/full+'px');
-    el.style.setProperty('--pos',el.scrollTop*(1+h/full)+'px');
-  }
   const resize=typeof ResizeObserver!=='undefined'?new ResizeObserver(rows=>{
-    for(const row of rows)showScroll(row.target);
+    for(const row of rows)updateColumnThumb(row.target);
   }):null;
   for(const el of $$('.full-scroll')){
-    el.addEventListener('scroll',()=>showScroll(el),{passive:true});
-    el.querySelector('img').addEventListener('load',()=>showScroll(el));
+    el.addEventListener('scroll',()=>updateColumnThumb(el),{passive:true});
+    el.querySelector('img').addEventListener('load',()=>updateColumnThumb(el));
     resize?.observe(el);
     el.addEventListener('keydown',e=>{
       if(el.scrollHeight<=el.clientHeight||e.altKey||e.ctrlKey||e.metaKey)return;

@@ -43,7 +43,7 @@ function renderBoards(){
   '<button type="button" id="ala-design-'+id+'" aria-pressed="'+(id===0)+'" aria-controls="ala-sheets" data-category="'+id+'">'+label+'</button>').join('');
  return '<div id="designs"><div class="ala-controls"><div class="ala-filters" role="group" aria-label="ALA 页面分类">'+filters+'</div>'+
   '<button type="button" id="alaLength" aria-pressed="true" aria-controls="ala-sheets">显示完整长图</button></div>'+
-  '<div class="ala-boards compact" id="ala-sheets" style="--blog-ratio:1920/'+blogHeight+'">'+alaPages.map(([id,label,h,changes])=>
+  '<div class="ala-boards compact" id="ala-sheets" style="--blog-limit:'+(100*blogHeight/1920)+'cqw;--blog-ratio:1920/'+blogHeight+'">'+alaPages.map(([id,label,h,changes])=>
    '<figure data-sheet="'+id+'"><figcaption>'+field('ala-page-'+id,label,'h4')+
     pointList('ala-changes-'+id,label+'改动点',changes)+'</figcaption>'+
    '<div class="art-window"><button type="button" data-enlarge="'+id+'" aria-haspopup="dialog" aria-label="放大'+label+'长图">'+artboard(id,label,h)+'</button></div></figure>'
@@ -59,16 +59,10 @@ function setupDesign(){
  const filters=$$('.ala-filters button'),sheets=$$('.ala-boards figure');
  const length=$('#alaLength'),windows=$$('#ala-sheets .art-window');
  // Overlay the indicator so a native scrollbar cannot change the blog ratio.
- function positionThumb(el){
-   const h=el.clientHeight,full=el.scrollHeight;
-   if(!h||full<=h){el.style.removeProperty('--size');return}
-   el.style.setProperty('--size',h*h/full+'px');
-   el.style.setProperty('--pos',el.scrollTop*(1+h/full)+'px');
- }
- const tracks=new ResizeObserver(rows=>rows.forEach(row=>positionThumb(row.target)));
+ const tracks=new ResizeObserver(rows=>rows.forEach(row=>updateColumnThumb(row.target)));
  for(const el of windows){
    tracks.observe(el);
-   el.addEventListener('scroll',()=>positionThumb(el),{passive:true});
+   el.addEventListener('scroll',()=>updateColumnThumb(el),{passive:true});
    el.addEventListener('keydown',e=>{
      if(el.scrollHeight<=el.clientHeight||e.altKey||e.ctrlKey||e.metaKey)return;
      const h=el.clientHeight;
@@ -80,7 +74,7 @@ function setupDesign(){
    const compact=grid.classList.toggle('compact');
    length.setAttribute('aria-pressed',String(compact));
    length.textContent=compact?'显示完整长图':'分列滚动';
-   for(const el of windows)el.scrollTop=0;
+   for(const el of windows){el.scrollTop=0;updateColumnThumb(el)}
  };
  function syncNames(){
    sheets.forEach((sheet,i)=>{
@@ -99,7 +93,7 @@ function setupDesign(){
    for(const s of sheets)s.hidden=active!=='0'&&s.dataset.sheet!==active;
    grid.classList.toggle('single',active!=='0');
    length.hidden=active!=='0';
-   for(const el of windows)el.scrollTop=0;
+   for(const el of windows){el.scrollTop=0;updateColumnThumb(el)}
    for(const sheet of sheets){
      if(sheet.hidden)continue;
      if(active!=='0'||!near)loadArt(sheet,active!=='0');
