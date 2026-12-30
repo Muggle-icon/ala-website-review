@@ -890,6 +890,22 @@ dialog{box-shadow:0 18px 70px #0002;color:var(--ink);border:none;border-radius:1
 /* Independently editable points, followed by real, uncropped artwork. */
 #ala{margin-top:clamp(36px,4.2vw,78px);padding:clamp(28px,2.5vw,46px) 0 5vw;border-top:1px solid #273347}
 #ala>h2{margin-bottom:.85em;font-size:clamp(27px,2.14vw,40px);line-height:1.23}
+/* Intro lines sit directly between the title and the comparison. */
+#ala>h2:has(+.point-list li),.writing #ala>h2{margin-bottom:.32em}
+#ala>.point-list{font-size:clamp(15px,1.1vw,20px);line-height:1.68;color:#48566b}
+#ala>.point-list:has(li),.writing #ala>.point-list{margin-bottom:clamp(18px,1.45vw,28px)}
+body:not(.writing) #ala>.point-list:has(ul:empty){display:none}
+#ala>.point-list ul{gap:.35em}
+#ala>.point-list li{padding-left:0}
+#ala>.point-list li:before{display:none}
+.writing #ala>.point-list ul{gap:.65em}
+.writing #ala>.point-list li{padding-right:2.7em}
+.writing #ala>.point-list [data-item]{min-height:1.7em;scroll-margin-block:1em}
+.writing #ala>.point-list [data-item]:is(:empty,:has(>br:only-child))::before{content:"输入副文案";color:#77859d;pointer-events:none}
+.writing #ala>.point-list [data-remove]{top:-.15em;width:1.8em;height:1.8em;font-size:20px;border-radius:50%}
+.writing #ala>.point-list [data-remove]:focus-visible{background:#fff1ee;color:#ba3135}
+.writing #ala>.point-list [data-add]{margin-top:.75em;font-size:clamp(14px,1vw,17px);font-weight:550;padding:.34em .7em;line-height:1.55;border:1px dashed #8ba2ef;border-radius:6px}
+.writing #ala>.point-list ul:empty+[data-add]{margin-top:.12em}
 #balance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:clamp(16px,1.22vw,25px)}
 .ala-side{display:grid;grid-template-rows:subgrid;padding:clamp(22px,2vw,38px) clamp(24px,2.2vw,42px) clamp(26px,2.3vw,42px);background:#f6f7f9}
 .ala-side.after{background:#eef3ff}
@@ -4734,6 +4750,7 @@ const escapeText=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').rep
 const field=(key,t,tag='span')=>'<'+tag+' data-key="'+key+'">'+escapeText(t)+'</'+tag+'>';
 const ext=(link,label)=>'<a class="ext" rel="noreferrer" target="_blank" href="'+link+'">'+label+'</a>';
 const html=renderMarket()+'<section id="ala">'+field('part-02','ALA 官网改版','h2')+
+ pointList('ala-subtitle','ALA 官网改版副文案',[],[],'添加副文案')+
  overview()+renderBoards()+demoPanel()+'</section>'+renderEnlargement();
 $('#report').innerHTML=html;
 
@@ -4913,6 +4930,25 @@ const listSelector='.point-list,.compare-list';
 const isList=el=>el?.matches(listSelector);
 const isCompare=el=>el?.classList.contains('compare-list');
 const lists=nodes.filter(isList);
+// The two publication endpoints reserve part-01 for section copy. No previous
+// revision uses it. Store a JSON array so deleting the last line is a valid
+// nonblank update ("[]"), independent of the heading (part-02).
+const subtitleKey='points-ala-subtitle',subtitleField='part-01';
+function toPublishedFields(changes){
+ if(!Object.hasOwn(changes,subtitleKey))return changes;
+ const {[subtitleKey]:value,...other}=changes;
+ return {...other,[subtitleField]:JSON.stringify(value?value.split('\n'):[])};
+}
+function fromPublishedFields(changes){
+ if(!Object.hasOwn(changes,subtitleField))return changes;
+ const {[subtitleField]:value,...other}=changes;
+ // Ignore unrelated legacy text without discarding any other edits.
+ try{
+   const items=JSON.parse(value);
+   if(Array.isArray(items)&&items.every(s=>typeof s==='string'))other[subtitleKey]=items.join('\n');
+ }catch{}
+ return other;
+}
 // Shared revisions use LF between items (two fields per comparison row).
 // Reserve U+2028 for breaks inside an item and restore normal LF for editing.
 const cell=text=>text.trim().replace(/\r\n?|\n/g,'\u2028');
@@ -4955,6 +4991,18 @@ function layoutCompare(group){
    }
  }
 }
+function labelSubtitles(group){
+ if(mode!=='edit'||group.dataset.key!==subtitleKey)return;
+ group.querySelectorAll('li').forEach((row,index)=>{
+   const label='第'+(index+1)+'条副文案';
+   const item=row.querySelector('[data-item]');
+   item.setAttribute('role','textbox');
+   item.setAttribute('aria-label',label);
+   const remove=row.querySelector('[data-remove]');
+   remove.setAttribute('aria-label','删除'+label);
+   remove.title='删除'+label;
+ });
+}
 function renderList(group,value){
  const lines=value?value.split('\n').map(displayText):[];
  if(isCompare(group)){
@@ -4964,6 +5012,7 @@ function renderList(group,value){
    layoutCompare(group);
  }else group.querySelector('ul').innerHTML=lines.filter(t=>t.trim()).map(pointRow).join('');
  for(const el of group.querySelectorAll('[data-item]'))setEditable(el,mode==='edit');
+ labelSubtitles(group);
 }
 const initial=snapshot(), draftKey='ala-mx-review/draft-v1';
 let versions=[],live={...initial},working={...initial},undo=[],mode='read',timer,busy=false;
@@ -5040,7 +5089,8 @@ async function request(patch,url=writeApi,controller=new AbortController()){
  const timeout=setTimeout(()=>controller.abort(),20000);
  try{
   const options={credentials:'omit',cache:'no-store',signal:controller.signal};
-  if(patch)Object.assign(options,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(patch)});
+  if(patch)Object.assign(options,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},
+    body:JSON.stringify({...patch,changes:toPublishedFields(patch.changes)})});
   const response=await fetch(url,options);
   if(!response.ok)throw Error('network');
   const value=await response.json();
@@ -5058,7 +5108,7 @@ function compose(seed,payload){
   previous=r.id;
   const next={...data};
   let count=0;
-  for(const [key,text] of Object.entries(r.changes)){
+  for(const [key,text] of Object.entries(fromPublishedFields(r.changes))){
    if(!Object.hasOwn(initial,key))continue;
    if(typeof text!=='string'||(!isList(refs[key])&&!text.trim())||
       (isCompare(refs[key])&&text&&text.split('\n').length%2))throw Error('data');
@@ -5114,6 +5164,11 @@ function mark(){
  $('#edit').disabled=$('#history').disabled=$('#preview').disabled=busy;
 }
 function switchMode(to){
+// Edit controls also change the height of the comparison above ALA. Keep
+// the introduction in view when switching to edit, preview or read mode.
+const heading=$('#ala>h2'),bounds=heading?.getBoundingClientRect();
+const keepIntro=bounds&&bounds.top>=$('header').offsetHeight-1&&bounds.top<innerHeight&&
+ (location.hash==='#ala'||bounds.top<innerHeight/2);
 mode=to;
 document.body.classList.toggle('writing',to==='edit');
 for(const el of nodes){
@@ -5124,6 +5179,7 @@ $('#bar').hidden=to==='read';$('#edit span').textContent=to==='read'?'编辑文�
 $('#edit').setAttribute('aria-label',$('#edit span').textContent);
 $('#preview').textContent=to==='preview'?'继续编辑':'预览';
 document.documentElement.style.scrollPaddingTop=($('header').offsetHeight+20)+'px';mark();
+if(keepIntro)heading.scrollIntoView({block:'start',behavior:'instant'});
 }
 // Each editor tab has a private backup. The shared fallback permits recovery
 // after closing a tab and is only cleared if it still holds this tab's draft.
@@ -5247,6 +5303,7 @@ function insertRow(group,after,text=''){
  const items=(after?after.nextElementSibling:list.lastElementChild).querySelectorAll('[data-item]');
  for(const el of items)setEditable(el,true);
  if(compare)layoutCompare(group);
+ labelSubtitles(group);
  return items[0];
 }
 function removeRow(li,move){
@@ -5254,6 +5311,7 @@ function removeRow(li,move){
  const next=(li.nextElementSibling||li.previousElementSibling)?.querySelector('[data-item]');
  li.remove();
  if(isCompare(group))layoutCompare(group);
+ labelSubtitles(group);
  record(group.dataset.key,valueOf(group),li);
  if(move){if(next)placeCaret(next,next.textContent.length);else group.querySelector('[data-add]').focus()}
 }

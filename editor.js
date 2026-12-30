@@ -11,6 +11,25 @@ const listSelector='.point-list,.compare-list';
 const isList=el=>el?.matches(listSelector);
 const isCompare=el=>el?.classList.contains('compare-list');
 const lists=nodes.filter(isList);
+// The two publication endpoints reserve part-01 for section copy. No previous
+// revision uses it. Store a JSON array so deleting the last line is a valid
+// nonblank update ("[]"), independent of the heading (part-02).
+const subtitleKey='points-ala-subtitle',subtitleField='part-01';
+function toPublishedFields(changes){
+ if(!Object.hasOwn(changes,subtitleKey))return changes;
+ const {[subtitleKey]:value,...other}=changes;
+ return {...other,[subtitleField]:JSON.stringify(value?value.split('\n'):[])};
+}
+function fromPublishedFields(changes){
+ if(!Object.hasOwn(changes,subtitleField))return changes;
+ const {[subtitleField]:value,...other}=changes;
+ // Ignore unrelated legacy text without discarding any other edits.
+ try{
+   const items=JSON.parse(value);
+   if(Array.isArray(items)&&items.every(s=>typeof s==='string'))other[subtitleKey]=items.join('\n');
+ }catch{}
+ return other;
+}
 // Shared revisions use LF between items (two fields per comparison row).
 // Reserve U+2028 for breaks inside an item and restore normal LF for editing.
 const cell=text=>text.trim().replace(/\r\n?|\n/g,'\u2028');
@@ -53,6 +72,18 @@ function layoutCompare(group){
    }
  }
 }
+function labelSubtitles(group){
+ if(mode!=='edit'||group.dataset.key!==subtitleKey)return;
+ group.querySelectorAll('li').forEach((row,index)=>{
+   const label='第'+(index+1)+'条副文案';
+   const item=row.querySelector('[data-item]');
+   item.setAttribute('role','textbox');
+   item.setAttribute('aria-label',label);
+   const remove=row.querySelector('[data-remove]');
+   remove.setAttribute('aria-label','删除'+label);
+   remove.title='删除'+label;
+ });
+}
 function renderList(group,value){
  const lines=value?value.split('\n').map(displayText):[];
  if(isCompare(group)){
@@ -62,6 +93,7 @@ function renderList(group,value){
    layoutCompare(group);
  }else group.querySelector('ul').innerHTML=lines.filter(t=>t.trim()).map(pointRow).join('');
  for(const el of group.querySelectorAll('[data-item]'))setEditable(el,mode==='edit');
+ labelSubtitles(group);
 }
 const initial=snapshot(), draftKey='ala-mx-review/draft-v1';
 let versions=[],live={...initial},working={...initial},undo=[],mode='read',timer,busy=false;
@@ -138,7 +170,8 @@ async function request(patch,url=writeApi,controller=new AbortController()){
  const timeout=setTimeout(()=>controller.abort(),20000);
  try{
   const options={credentials:'omit',cache:'no-store',signal:controller.signal};
-  if(patch)Object.assign(options,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(patch)});
+  if(patch)Object.assign(options,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},
+    body:JSON.stringify({...patch,changes:toPublishedFields(patch.changes)})});
   const response=await fetch(url,options);
   if(!response.ok)throw Error('network');
   const value=await response.json();
@@ -156,7 +189,7 @@ function compose(seed,payload){
   previous=r.id;
   const next={...data};
   let count=0;
-  for(const [key,text] of Object.entries(r.changes)){
+  for(const [key,text] of Object.entries(fromPublishedFields(r.changes))){
    if(!Object.hasOwn(initial,key))continue;
    if(typeof text!=='string'||(!isList(refs[key])&&!text.trim())||
       (isCompare(refs[key])&&text&&text.split('\n').length%2))throw Error('data');
@@ -212,6 +245,11 @@ function mark(){
  $('#edit').disabled=$('#history').disabled=$('#preview').disabled=busy;
 }
 function switchMode(to){
+// Edit controls also change the height of the comparison above ALA. Keep
+// the introduction in view when switching to edit, preview or read mode.
+const heading=$('#ala>h2'),bounds=heading?.getBoundingClientRect();
+const keepIntro=bounds&&bounds.top>=$('header').offsetHeight-1&&bounds.top<innerHeight&&
+ (location.hash==='#ala'||bounds.top<innerHeight/2);
 mode=to;
 document.body.classList.toggle('writing',to==='edit');
 for(const el of nodes){
@@ -222,6 +260,7 @@ $('#bar').hidden=to==='read';$('#edit span').textContent=to==='read'?'编辑文�
 $('#edit').setAttribute('aria-label',$('#edit span').textContent);
 $('#preview').textContent=to==='preview'?'继续编辑':'预览';
 document.documentElement.style.scrollPaddingTop=($('header').offsetHeight+20)+'px';mark();
+if(keepIntro)heading.scrollIntoView({block:'start',behavior:'instant'});
 }
 // Each editor tab has a private backup. The shared fallback permits recovery
 // after closing a tab and is only cleared if it still holds this tab's draft.
@@ -345,6 +384,7 @@ function insertRow(group,after,text=''){
  const items=(after?after.nextElementSibling:list.lastElementChild).querySelectorAll('[data-item]');
  for(const el of items)setEditable(el,true);
  if(compare)layoutCompare(group);
+ labelSubtitles(group);
  return items[0];
 }
 function removeRow(li,move){
@@ -352,6 +392,7 @@ function removeRow(li,move){
  const next=(li.nextElementSibling||li.previousElementSibling)?.querySelector('[data-item]');
  li.remove();
  if(isCompare(group))layoutCompare(group);
+ labelSubtitles(group);
  record(group.dataset.key,valueOf(group),li);
  if(move){if(next)placeCaret(next,next.textContent.length);else group.querySelector('[data-add]').focus()}
 }

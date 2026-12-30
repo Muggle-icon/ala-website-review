@@ -24,6 +24,22 @@
 /* Independently editable points, followed by real, uncropped artwork. */
 #ala{margin-top:clamp(36px,4.2vw,78px);padding:clamp(28px,2.5vw,46px) 0 5vw;border-top:1px solid #273347}
 #ala>h2{margin-bottom:.85em;font-size:clamp(27px,2.14vw,40px);line-height:1.23}
+/* Intro lines sit directly between the title and the comparison. */
+#ala>h2:has(+.point-list li),.writing #ala>h2{margin-bottom:.32em}
+#ala>.point-list{font-size:clamp(15px,1.1vw,20px);line-height:1.68;color:#48566b}
+#ala>.point-list:has(li),.writing #ala>.point-list{margin-bottom:clamp(18px,1.45vw,28px)}
+body:not(.writing) #ala>.point-list:has(ul:empty){display:none}
+#ala>.point-list ul{gap:.35em}
+#ala>.point-list li{padding-left:0}
+#ala>.point-list li:before{display:none}
+.writing #ala>.point-list ul{gap:.65em}
+.writing #ala>.point-list li{padding-right:2.7em}
+.writing #ala>.point-list [data-item]{min-height:1.7em;scroll-margin-block:1em}
+.writing #ala>.point-list [data-item]:is(:empty,:has(>br:only-child))::before{content:"输入副文案";color:#77859d;pointer-events:none}
+.writing #ala>.point-list [data-remove]{top:-.15em;width:1.8em;height:1.8em;font-size:20px;border-radius:50%}
+.writing #ala>.point-list [data-remove]:focus-visible{background:#fff1ee;color:#ba3135}
+.writing #ala>.point-list [data-add]{margin-top:.75em;font-size:clamp(14px,1vw,17px);font-weight:550;padding:.34em .7em;line-height:1.55;border:1px dashed #8ba2ef;border-radius:6px}
+.writing #ala>.point-list ul:empty+[data-add]{margin-top:.12em}
 #balance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:clamp(16px,1.22vw,25px)}
 .ala-side{display:grid;grid-template-rows:subgrid;padding:clamp(22px,2vw,38px) clamp(24px,2.2vw,42px) clamp(26px,2.3vw,42px);background:#f6f7f9}
 .ala-side.after{background:#eef3ff}
